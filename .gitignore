@@ -9,3 +9,12 @@ go.work.sum
 *.exe
 __debug_*
 .DS_Store
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+*.log.*

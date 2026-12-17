@@ -1,0 +1,34 @@
+name: taf
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: taf
+      MYSQL_USER: taf
+      MYSQL_PASSWORD: ${TAF_DB_PASSWORD:?Run make init first}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${TAF_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -utaf taf -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDISCLI_AUTH: ${TAF_REDIS_PASSWORD:?Run make init first}
+    command: ["sh", "-ec", 'exec redis-server --requirepass "$$REDISCLI_AUTH" --save "" --appendonly no --maxmemory 128mb --maxmemory-policy noeviction']
+    ports:
+      - "127.0.0.1:${TAF_REDIS_PORT:-16379}:6379"
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+volumes:
+  mysql-data:

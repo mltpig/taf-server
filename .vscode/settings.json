@@ -1,0 +1,6 @@
+{
+    "commentTranslate.targetLanguage": "en",
+    "go.testEnvVars": {
+        "DUE_ETC": "${workspaceFolder}/etc"
+    }
+}

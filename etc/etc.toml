@@ -1,0 +1,7 @@
+mode = "release"
+pid = "./run/taf.pid"
+shutdownMaxWaitTime = "5s"
+
+[log]
+level = "info"
+terminals = ["console"]
