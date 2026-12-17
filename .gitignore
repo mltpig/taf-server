@@ -1,0 +1,11 @@
+.env
+/bin/
+/run/
+*.log
+*.pid
+.idea
+go.work
+go.work.sum
+*.exe
+__debug_*
+.DS_Store
