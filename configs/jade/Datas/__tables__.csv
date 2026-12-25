@@ -1,0 +1,9 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbBattle,Battle,true,battle.csv,,one,s,战斗规则,,
+,TbSkill,Skill,true,skill.csv,id,map,,侠客技能与数值,,
+,TbEnemy,Enemy,true,enemy.csv,id,map,,敌方阵容和技能,,
+,TbTier,Tier,true,tier.csv,id,map,s,难度系数,,
+,TbPose,PoseFrame,true,pose.csv,id,map,c,纸片动作关键帧,,
+,TbStage,Stage,true,stage.csv,,one,c,纸影演出参数,,
+,TbBoard,Board,true,board.csv,,one,,布阵与战场坐标,,
+,TbStyle,Style,true,style.csv,id,map,c,战斗动作编排,,

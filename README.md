@@ -1,6 +1,6 @@
 # TAF 小游戏服务端
 
-[客户端仓库](https://github.com/mltpig/taf-client) · [数据库结构](internal/store/schema.sql) · [全服聊天](#全服聊天)
+[客户端仓库](https://github.com/mltpig/taf-client) · [数据库结构](internal/store/schema.sql) · [全服聊天](#全服聊天) · [《墨渡》魂玉与深渊协议](docs/jade.md)
 
 项目保留 Due v2.5 容器和 HTTP 组件，通过 HTTP 和 WebSocket 为 Cocos 客户端提供服务。MySQL 8.4 存储游客、会话、排行榜、兑换记录和全服聊天。Redis 7.4 缓存最近消息、保存一次性连接票据、限制发送频率，并用 Pub/Sub 通知各服务实例。
 
@@ -19,6 +19,7 @@ make run
 - `make db` 启动 MySQL 和 Redis。VS Code 可随后用 **TAF Due** 调试。
 - `make stop` 停止由 `make run` 启动的服务和该项目的 MySQL 和 Redis，保留 MySQL 数据卷。
 - `make test` 运行无需数据库的测试。`make integration` 使用临时 Docker 项目、随机端口和独立数据卷，结束后销毁测试环境。
+- `make jade-preview` 使用独立 MySQL、Redis 和 18081 端口联调魂玉，退出自动清理测试数据。
 - 运行 `go vet ./...` 进行静态检查。
 
 MySQL 默认只监听 `127.0.0.1:13306`，库名与用户名均为 `taf`。请将 `.env` 内的 `TAF_DB_PASSWORD` 和数据卷一起保管。已有数据卷的密码不会随文件修改自动改变。

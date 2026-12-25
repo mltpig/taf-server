@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "skin": "lord",
+    "name": "刑天",
+    "fx": "venom",
+    "ultimate": "干戚裂岳",
+    "speed": 150,
+    "rage": 20,
+    "beats": 3,
+    "hpScale": 1,
+    "normal": 280,
+    "damage": 250,
+    "cell": 4,
+    "role": "melee"
+  }
+]

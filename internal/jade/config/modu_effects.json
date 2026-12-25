@@ -1,0 +1,206 @@
+{
+  "common": {
+    "force": 1.2,
+    "weak": 0.15,
+    "haste": 0.18,
+    "buffSeconds": 2,
+    "slow": 0.25,
+    "slowSeconds": 1.5,
+    "eliteFreeze": 0.5,
+    "eliteResist": 2,
+    "resist": 0.6,
+    "wound": {
+      "fire": 3,
+      "poison": 4,
+      "bleed": 3
+    },
+    "tick": 1,
+    "radius": 130,
+    "hits": 3,
+    "hitWindow": 3
+  },
+  "skills": {
+    "frostSword": {
+      "boss": 1.35,
+      "cooldown": 0.75,
+      "targets": 2,
+      "damage": 1.8
+    },
+    "crescent": {
+      "haste": 0.2,
+      "freeze": 0.6,
+      "targets": 3,
+      "damage": 1.4
+    },
+    "needle": {
+      "multiplier": 1.2,
+      "mark": 3,
+      "spread": 3,
+      "poison": 0.35,
+      "freeze": 0.7,
+      "interval": 0.8,
+      "targets": 2,
+      "damage": 1.2
+    },
+    "tide": {
+      "multiplier": 1.3,
+      "slow": 0.2,
+      "seconds": 3,
+      "targets": 2,
+      "damage": 1.4,
+      "push": 35
+    },
+    "wildfire": {
+      "burn": 0.4,
+      "boosted": 0.8,
+      "targets": 2,
+      "extraTargets": 5
+    },
+    "gust": {
+      "cooldown": 2,
+      "push": 32,
+      "far": 64,
+      "interval": 0.8,
+      "targets": 3,
+      "extraTargets": 6,
+      "damage": 1.2,
+      "boosted": 2.4
+    },
+    "mark": {
+      "weak": 0.15,
+      "strong": 0.28,
+      "targets": 2,
+      "extraTargets": 5,
+      "slow": 0.3,
+      "seconds": 2,
+      "damage": 1.4
+    },
+    "snow": {
+      "slow": 0.25,
+      "seconds": 1.5,
+      "interval": 0.8,
+      "targets": 4,
+      "damage": 1.8,
+      "freeze": 0.8,
+      "extraTargets": 6,
+      "frostSlow": 0.4,
+      "frostSeconds": 2
+    },
+    "cinnabar": {
+      "burn": 0.35,
+      "execute": 0.5,
+      "multiplier": 1.4,
+      "targets": 4,
+      "damage": 2.2
+    },
+    "arrow": {
+      "slow": 0.2,
+      "targets": 3,
+      "damage": 1.6,
+      "boosted": 3.2
+    },
+    "cyclone": {
+      "haste": 0.18,
+      "push": 40,
+      "targets": 3,
+      "slow": 0.35,
+      "seconds": 2,
+      "damage": 2.2
+    },
+    "armour": {
+      "seconds": 3,
+      "freeze": 0.8
+    },
+    "mirror": {
+      "interval": 0.55,
+      "targets": 1,
+      "extraTargets": 3,
+      "damage": 0.9,
+      "weak": 0.25,
+      "freeze": 0.7
+    },
+    "slash": {
+      "seconds": 2,
+      "multiplier": 1.18,
+      "targets": 3,
+      "damage": 1.8,
+      "boosted": 3.6
+    },
+    "venom": {
+      "poison": 0.35,
+      "boosted": 0.7,
+      "targets": 3,
+      "slow": 0.35,
+      "seconds": 2
+    },
+    "thread": {
+      "bleed": 0.45,
+      "targets": 3,
+      "threshold": 0.15,
+      "boosted": 0.25
+    },
+    "thunder": {
+      "cooldown": 3,
+      "freeze": 0.5,
+      "longFreeze": 0.9,
+      "interval": 0.8,
+      "wetTargets": 4,
+      "targets": 2,
+      "damage": 1.2,
+      "boosted": 2.4
+    },
+    "music": {
+      "interval": 2,
+      "rage": 8,
+      "seconds": 2
+    }
+  },
+  "combos": {
+    "rank": 2,
+    "patchCooldown": 1.1,
+    "patchSeconds": 3.1,
+    "radius": 97,
+    "venomMark": 6,
+    "cooldown": 1.25,
+    "messageInterval": 0.72,
+    "critical": 1.2,
+    "chord": {
+      "hero": 10019,
+      "name": "琴甲合鸣",
+      "count": 3,
+      "interval": 0.27,
+      "damage": 1.9
+    },
+    "shatter": {
+      "name": "碎玉",
+      "distance": 260,
+      "width": 42,
+      "spread": 0.17,
+      "damage": 1.7
+    },
+    "storm": {
+      "name": "惊蛰 · 连雷",
+      "targets": 6,
+      "radius": 180,
+      "freeze": 0.42,
+      "damage": 1.55
+    },
+    "wildfire": {
+      "name": "燎原",
+      "count": 3,
+      "interval": 0.28,
+      "step": 95,
+      "radius": 106,
+      "damage": 0.88
+    },
+    "venom": {
+      "name": "百蛊",
+      "targets": 3,
+      "radius": 238,
+      "seconds": 4,
+      "count": 3,
+      "interval": 0.65,
+      "damage": 0.75
+    }
+  }
+}

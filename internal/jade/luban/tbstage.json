@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "heroHeight": 116,
+    "heroScale": 140,
+    "lordHeight": 204,
+    "hurtMs": 175,
+    "fallMs": 240,
+    "holdMs": 94,
+    "shake": 6,
+    "shakeMs": 128,
+    "meleeStep": 21,
+    "rangedStep": 10,
+    "shotMs": 190,
+    "depthShift": 23,
+    "spanBoost": 0,
+    "calloutMs": 860,
+    "leap": 30,
+    "recoil": 12,
+    "advancePct": 85,
+    "spacingPct": 82,
+    "breathMs": 2100,
+    "recoverPose": 85,
+    "returnPct": 85,
+    "closeZoom": 142,
+    "focusInk": 99,
+    "normalFrames": [
+      12,
+      5,
+      10
+    ],
+    "ultimateFrames": [
+      17,
+      13,
+      12
+    ],
+    "restFrames": [
+      20,
+      6,
+      8
+    ]
+  }
+]

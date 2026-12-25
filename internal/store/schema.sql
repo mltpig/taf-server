@@ -67,3 +67,39 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     UNIQUE KEY dedup (uid,request_id),
     FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Exact JSON bytes are kept for digest-checked cache reads.
+CREATE TABLE IF NOT EXISTS jade_profiles (
+    uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    snapshot MEDIUMBLOB NOT NULL,
+    snapshot_hash BINARY(32) NOT NULL,
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS jade_battles (
+    uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    battle_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    timeline MEDIUMBLOB NOT NULL,
+    timeline_hash BINARY(32) NOT NULL,
+    ready_ms BIGINT NOT NULL,
+    region INT NOT NULL,
+    tier INT NOT NULL,
+    win BOOLEAN NOT NULL,
+    loot JSON NOT NULL,
+    dust INT NOT NULL,
+    settled BOOLEAN NOT NULL DEFAULT FALSE,
+    active TINYINT GENERATED ALWAYS AS (IF(settled,NULL,1)) STORED,
+    PRIMARY KEY (uid,battle_id),
+    UNIQUE KEY one_active (uid,active),
+    FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS jade_requests (
+    uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    request_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    input_hash BINARY(32) NOT NULL,
+    battle_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    PRIMARY KEY (uid,request_id),
+    FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
+) ENGINE=InnoDB;

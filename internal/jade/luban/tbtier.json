@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "name": "浅渊",
+    "enemyScale": 1
+  },
+  {
+    "id": 2,
+    "name": "幽渊",
+    "enemyScale": 1.2
+  },
+  {
+    "id": 3,
+    "name": "极渊",
+    "enemyScale": 1.5
+  }
+]

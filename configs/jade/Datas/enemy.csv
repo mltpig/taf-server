@@ -1,0 +1,4 @@
+##var,id,skin,name,fx,ultimate,speed,rage,beats,hpScale,normal,damage,cell,role
+##type,int,string,string,string,string,int,int,int,double,double,double,int,string
+##,阵位,纸影,姓名,特效,绝招,出手速度,初始怒气,绝招段数,生命系数,普攻伤害,绝招每段伤害,镜像站位格,职业
+,1,lord,刑天,venom,干戚裂岳,150,20,3,1,280,250,4,melee

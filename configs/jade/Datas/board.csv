@@ -1,0 +1,4 @@
+##var,id,defaultCells,columns,lanes
+##type,int,"(list#sep=|),int","(list#sep=|),int","(list#sep=|),int"
+##,编号,默认站位从0计,我方三列横坐标,上中下三路脚底纵坐标
+,1,2|3|6|5,-455|-325|-195,70|-60|-190

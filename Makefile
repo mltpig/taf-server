@@ -27,3 +27,7 @@ stop:
 		if test "$$(ps -p "$$pid" -o command=)" = "$(CURDIR)/bin/taf"; then kill -TERM "$$pid"; fi; \
 	fi
 	docker compose stop mysql redis
+
+.PHONY: jade-preview
+jade-preview:
+	@DUE_ETC="$(CURDIR)/etc" sh scripts/integration.sh preview

@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"taf-server/internal/jade"
+
 	http "github.com/dobyte/due/component/http/v2"
 )
 
@@ -21,6 +23,7 @@ type Config struct {
 type api struct {
 	db   *sql.DB
 	chat *Chat
+	jade *jade.Tables
 }
 
 func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
@@ -35,7 +38,11 @@ func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
 		cors.Enable = false
 	}
 	server := http.NewServer(http.WithName("taf"), http.WithAddr(cfg.Addr), http.WithBodyLimit(16384), http.WithCorsOptions(cors))
-	a := &api{db: db, chat: cfg.Chat}
+	tables, err := jade.Load()
+	if err != nil {
+		return nil, err
+	}
+	a := &api{db: db, chat: cfg.Chat, jade: tables}
 	r := server.Proxy().Router()
 	r.Get("/healthz", func(c http.Context) error {
 		ctx, cancel := context.WithTimeout(c.Context(), time.Second)
@@ -51,6 +58,10 @@ func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
 	v1.Post("/updateServerRank", a.handle(true, a.updateRank))
 	v1.Post("/getServerRank", a.handle(true, a.getRank))
 	v1.Post("/getCode", a.handle(true, a.getCode))
+	v1.Post("/jade/profile", a.handle(true, a.jadeProfile))
+	v1.Post("/jade/action", a.handle(true, a.jadeAction))
+	v1.Post("/jade/start", a.handle(true, a.jadeStart))
+	v1.Post("/jade/finish", a.handle(true, a.jadeFinish))
 	if a.chat != nil {
 		v1.Post("/chat/ticket", a.handle(true, a.chat.ticket))
 		v1.Post("/chat/history", a.handle(true, a.chat.history))

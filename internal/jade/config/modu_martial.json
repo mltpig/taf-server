@@ -1,0 +1,328 @@
+{
+  "waves": [
+    3,
+    6,
+    9,
+    12,
+    15
+  ],
+  "choices": 3,
+  "refresh": 1,
+  "skills": [
+    {
+      "id": "blade",
+      "name": "剑",
+      "hint": "分剑追击远处目标",
+      "steps": [
+        {
+          "name": "双燕分光",
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 2.5,
+          "targets": 2,
+          "radius": 330,
+          "damage": 0.48,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32
+        },
+        {
+          "name": "五剑齐发",
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 2,
+          "targets": 4,
+          "radius": 370,
+          "damage": 0.68,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32
+        },
+        {
+          "name": "万剑归宗",
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 1.6,
+          "targets": 6,
+          "radius": 440,
+          "damage": 0.86,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32
+        }
+      ]
+    },
+    {
+      "id": "snow",
+      "name": "冰",
+      "hint": "寒气扩散，冻结周围敌人",
+      "steps": [
+        {
+          "name": "霜华",
+          "mode": "burst",
+          "fx": "shatter",
+          "cooldown": 2.5,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.48,
+          "freeze": 0.45,
+          "beats": 1,
+          "interval": 0.32
+        },
+        {
+          "name": "寒江封雪",
+          "mode": "burst",
+          "fx": "shatter",
+          "cooldown": 2,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.68,
+          "freeze": 0.65,
+          "beats": 1,
+          "interval": 0.32
+        },
+        {
+          "name": "冰封千里",
+          "mode": "burst",
+          "fx": "shatter",
+          "cooldown": 1.6,
+          "targets": 6,
+          "radius": 220,
+          "damage": 0.86,
+          "freeze": 0.85,
+          "beats": 1,
+          "interval": 0.32
+        }
+      ]
+    },
+    {
+      "id": "thunder",
+      "name": "雷",
+      "hint": "落雷逐个跳向近敌",
+      "steps": [
+        {
+          "name": "引雷",
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 2.5,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.48,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32
+        },
+        {
+          "name": "连环闪电",
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 2,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.68,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32
+        },
+        {
+          "name": "九天雷劫",
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 1.6,
+          "targets": 6,
+          "radius": 220,
+          "damage": 0.86,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32
+        }
+      ]
+    },
+    {
+      "id": "flame",
+      "name": "火",
+      "hint": "点燃地面，持续灼烧",
+      "steps": [
+        {
+          "name": "燎火",
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 2.5,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.48,
+          "freeze": 0,
+          "beats": 2,
+          "interval": 0.32
+        },
+        {
+          "name": "赤焰阵",
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 2,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.68,
+          "freeze": 0,
+          "beats": 3,
+          "interval": 0.32
+        },
+        {
+          "name": "焚天火海",
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 1.6,
+          "targets": 6,
+          "radius": 220,
+          "damage": 0.86,
+          "freeze": 0,
+          "beats": 4,
+          "interval": 0.32
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "影",
+      "hint": "每位侠客携一具墨影",
+      "steps": [
+        {
+          "name": "墨影双身",
+          "mode": "echo"
+        }
+      ]
+    }
+  ],
+  "fusions": [
+    {
+      "name": "冰剑风暴",
+      "needs": [
+        "blade",
+        "snow"
+      ],
+      "mode": "fan",
+      "fx": "shatter",
+      "cooldown": 3.4,
+      "targets": 4,
+      "radius": 370,
+      "damage": 0.58,
+      "freeze": 0.45,
+      "beats": 1,
+      "interval": 0.32
+    },
+    {
+      "name": "九天雷剑",
+      "needs": [
+        "blade",
+        "thunder"
+      ],
+      "mode": "chain",
+      "fx": "storm",
+      "cooldown": 3.4,
+      "targets": 4,
+      "radius": 185,
+      "damage": 0.58,
+      "freeze": 0,
+      "beats": 1,
+      "interval": 0.32
+    },
+    {
+      "name": "流火飞刃",
+      "needs": [
+        "blade",
+        "flame"
+      ],
+      "mode": "fan",
+      "fx": "wildfire",
+      "cooldown": 3.4,
+      "targets": 4,
+      "radius": 370,
+      "damage": 0.58,
+      "freeze": 0,
+      "beats": 1,
+      "interval": 0.32
+    },
+    {
+      "name": "千影剑阵",
+      "needs": [
+        "blade",
+        "echo"
+      ],
+      "mode": "echo"
+    },
+    {
+      "name": "霜雷连锁",
+      "needs": [
+        "snow",
+        "thunder"
+      ],
+      "mode": "chain",
+      "fx": "storm",
+      "cooldown": 3.4,
+      "targets": 4,
+      "radius": 185,
+      "damage": 0.58,
+      "freeze": 0.45,
+      "beats": 1,
+      "interval": 0.32
+    },
+    {
+      "name": "冰火两仪",
+      "needs": [
+        "snow",
+        "flame"
+      ],
+      "mode": "field",
+      "fx": "wildfire",
+      "cooldown": 3.4,
+      "targets": 4,
+      "radius": 185,
+      "damage": 0.58,
+      "freeze": 0.45,
+      "beats": 3,
+      "interval": 0.32
+    },
+    {
+      "name": "玄冰镜",
+      "needs": [
+        "snow",
+        "echo"
+      ],
+      "mode": "echo"
+    },
+    {
+      "name": "寂灭雷池",
+      "needs": [
+        "thunder",
+        "flame"
+      ],
+      "mode": "field",
+      "fx": "wildfire",
+      "cooldown": 3.4,
+      "targets": 4,
+      "radius": 185,
+      "damage": 0.58,
+      "freeze": 0,
+      "beats": 3,
+      "interval": 0.32
+    },
+    {
+      "name": "逐影惊雷",
+      "needs": [
+        "thunder",
+        "echo"
+      ],
+      "mode": "echo"
+    },
+    {
+      "name": "红莲幻身",
+      "needs": [
+        "flame",
+        "echo"
+      ],
+      "mode": "echo"
+    }
+  ],
+  "fxSeconds": 0.45,
+  "fusionLevel": 2
+}

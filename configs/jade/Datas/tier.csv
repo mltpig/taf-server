@@ -1,0 +1,6 @@
+##var,id,name,enemyScale
+##type,int,string,double
+##,难度编号,名称,敌方伤害倍率
+,1,浅渊,1
+,2,幽渊,1.2
+,3,极渊,1.5

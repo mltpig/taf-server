@@ -1,0 +1,304 @@
+[
+  {
+    "id": 10001,
+    "routine": [
+      "shenRise",
+      "shenWheel",
+      "shenPierce"
+    ],
+    "finisher": "shenRain",
+    "stepPct": 115,
+    "risePct": 106,
+    "projectile": "ink",
+    "filmHeight": 228,
+    "art": "rain",
+    "folio": "shen",
+    "pin": "grip"
+  },
+  {
+    "id": 10002,
+    "routine": [
+      "hammerDrop",
+      "hammerReturn"
+    ],
+    "finisher": "hammerIdol",
+    "stepPct": 92,
+    "risePct": 86,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "hammer",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10003,
+    "routine": [
+      "needlePierce",
+      "needleReturn"
+    ],
+    "finisher": "needleRain",
+    "stepPct": 125,
+    "risePct": 68,
+    "projectile": "needle",
+    "filmHeight": 174,
+    "art": "needle",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10004,
+    "routine": [
+      "moonArc",
+      "moonReturn"
+    ],
+    "finisher": "moonTide",
+    "stepPct": 72,
+    "risePct": 109,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "moon",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10006,
+    "routine": [
+      "wheelSpin",
+      "wheelReturn"
+    ],
+    "finisher": "wheelBlaze",
+    "stepPct": 98,
+    "risePct": 118,
+    "projectile": "fire",
+    "filmHeight": 174,
+    "art": "wheel",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10007,
+    "routine": [
+      "spearSweep",
+      "spearReturn"
+    ],
+    "finisher": "spearGale",
+    "stepPct": 140,
+    "risePct": 78,
+    "projectile": "wind",
+    "filmHeight": 174,
+    "art": "spear",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10009,
+    "routine": [
+      "sealPress",
+      "sealReturn"
+    ],
+    "finisher": "sealRivers",
+    "stepPct": 55,
+    "risePct": 102,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "seal",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10010,
+    "routine": [
+      "frostFan",
+      "frostReturn"
+    ],
+    "finisher": "frostPlum",
+    "stepPct": 48,
+    "risePct": 88,
+    "projectile": "ice",
+    "filmHeight": 174,
+    "art": "frost",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10011,
+    "routine": [
+      "brushDot",
+      "brushReturn"
+    ],
+    "finisher": "brushVermilion",
+    "stepPct": 100,
+    "risePct": 90,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "brush",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10017,
+    "routine": [
+      "arrowLoose",
+      "arrowReturn"
+    ],
+    "finisher": "arrowGeese",
+    "stepPct": 136,
+    "risePct": 83,
+    "projectile": "arrow",
+    "filmHeight": 174,
+    "art": "arrow",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10018,
+    "routine": [
+      "lancePierce",
+      "lanceReturn"
+    ],
+    "finisher": "lanceFlash",
+    "stepPct": 125,
+    "risePct": 97,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "lance",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10019,
+    "routine": [
+      "halberdHack",
+      "halberdReturn"
+    ],
+    "finisher": "halberdWard",
+    "stepPct": 77,
+    "risePct": 81,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "halberd",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10021,
+    "routine": [
+      "mirrorTilt",
+      "mirrorReturn"
+    ],
+    "finisher": "mirrorNight",
+    "stepPct": 105,
+    "risePct": 100,
+    "projectile": "thread",
+    "filmHeight": 174,
+    "art": "mirror",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10023,
+    "routine": [
+      "sheathPierce",
+      "sheathReturn"
+    ],
+    "finisher": "sheathHidden",
+    "stepPct": 89,
+    "risePct": 102,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "sheath",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10024,
+    "routine": [
+      "smokeSwing",
+      "smokeReturn"
+    ],
+    "finisher": "smokeVeil",
+    "stepPct": 89,
+    "risePct": 113,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "smoke",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10025,
+    "routine": [
+      "lotusFloat",
+      "lotusReturn"
+    ],
+    "finisher": "lotusBloom",
+    "stepPct": 115,
+    "risePct": 117,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "lotus",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": 10027,
+    "routine": [
+      "stringTug",
+      "stringReturn"
+    ],
+    "finisher": "stringShadows",
+    "stepPct": 152,
+    "risePct": 96,
+    "projectile": "thread",
+    "filmHeight": 174,
+    "art": "string",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10029,
+    "routine": [
+      "fistPierce",
+      "fistReturn"
+    ],
+    "finisher": "fistThunder",
+    "stepPct": 111,
+    "risePct": 114,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "fist",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": 10030,
+    "routine": [
+      "lutePluck",
+      "luteReturn"
+    ],
+    "finisher": "luteEcho",
+    "stepPct": 62,
+    "risePct": 77,
+    "projectile": "ink",
+    "filmHeight": 174,
+    "art": "lute",
+    "folio": "",
+    "pin": "grip"
+  },
+  {
+    "id": -1,
+    "routine": [
+      "lordReap",
+      "lordTurn",
+      "lordBreak"
+    ],
+    "finisher": "lordTide",
+    "stepPct": 95,
+    "risePct": 88,
+    "projectile": "ink",
+    "filmHeight": 258,
+    "art": "tide",
+    "folio": "regent",
+    "pin": "grip"
+  }
+]

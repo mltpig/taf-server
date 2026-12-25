@@ -1,0 +1,347 @@
+{
+  "slots": [
+    "天",
+    "地",
+    "人",
+    "心",
+    "魂",
+    "神"
+  ],
+  "stats": [
+    {
+      "id": "attack",
+      "name": "攻击"
+    },
+    {
+      "id": "skill",
+      "name": "绝招"
+    },
+    {
+      "id": "proc",
+      "name": "武学"
+    }
+  ],
+  "grades": [
+    {
+      "name": "璞玉",
+      "color": "#146554",
+      "main": 2,
+      "sub": 1,
+      "dust": 3,
+      "price": 12
+    },
+    {
+      "name": "灵玉",
+      "color": "#704384",
+      "main": 3,
+      "sub": 2,
+      "dust": 7,
+      "price": 32
+    },
+    {
+      "name": "神玉",
+      "color": "#AB471F",
+      "main": 4,
+      "sub": 3,
+      "dust": 15,
+      "price": 80
+    }
+  ],
+  "sets": [
+    {
+      "name": "凝霜",
+      "bonus": 0.08,
+      "effects": [
+        {
+          "mode": "burst",
+          "fx": "shatter",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.41,
+          "freeze": 0.45,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "寒气扩散，冻结周围敌人"
+        },
+        {
+          "mode": "burst",
+          "fx": "shatter",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.58,
+          "freeze": 0.65,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "寒气扩散，冻结周围敌人"
+        }
+      ]
+    },
+    {
+      "name": "焚天",
+      "bonus": 0.1,
+      "effects": [
+        {
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 2,
+          "interval": 0.32,
+          "hint": "点燃地面，持续灼烧"
+        },
+        {
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.58,
+          "freeze": 0,
+          "beats": 3,
+          "interval": 0.32,
+          "hint": "点燃地面，持续灼烧"
+        }
+      ]
+    },
+    {
+      "name": "惊雷",
+      "bonus": 0.09,
+      "effects": [
+        {
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "落雷逐个跳向近敌"
+        },
+        {
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.58,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "落雷逐个跳向近敌"
+        }
+      ]
+    },
+    {
+      "name": "万剑",
+      "bonus": 0.1,
+      "effects": [
+        {
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 330,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "分剑追击远处目标"
+        },
+        {
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 370,
+          "damage": 0.58,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "分剑追击远处目标"
+        }
+      ]
+    },
+    {
+      "name": "归魂",
+      "bonus": 0.1,
+      "effects": [
+        {
+          "mode": "echo",
+          "hint": "墨影随身，同施普攻与绝招"
+        },
+        {
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 370,
+          "damage": 0.58,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "分剑追击远处目标"
+        }
+      ]
+    },
+    {
+      "name": "镜花",
+      "bonus": 0.09,
+      "effects": [
+        {
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 330,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "分剑追击远处目标"
+        },
+        {
+          "mode": "echo",
+          "hint": "墨影随身，同施普攻与绝招"
+        }
+      ]
+    },
+    {
+      "name": "修罗",
+      "bonus": 0.11,
+      "effects": [
+        {
+          "mode": "echo",
+          "hint": "墨影随身，同施普攻与绝招"
+        },
+        {
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.58,
+          "freeze": 0,
+          "beats": 3,
+          "interval": 0.32,
+          "hint": "点燃地面，持续灼烧"
+        }
+      ]
+    },
+    {
+      "name": "无相",
+      "bonus": 0.1,
+      "effects": [
+        {
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "落雷逐个跳向近敌"
+        },
+        {
+          "mode": "echo",
+          "hint": "墨影随身，同施普攻与绝招"
+        }
+      ]
+    },
+    {
+      "name": "寒锋",
+      "bonus": 0.09,
+      "effects": [
+        {
+          "mode": "fan",
+          "fx": "cross",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 330,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "分剑追击远处目标"
+        },
+        {
+          "mode": "burst",
+          "fx": "shatter",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.58,
+          "freeze": 0.65,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "寒气扩散，冻结周围敌人"
+        }
+      ]
+    },
+    {
+      "name": "雷池",
+      "bonus": 0.08,
+      "effects": [
+        {
+          "mode": "field",
+          "fx": "wildfire",
+          "cooldown": 3.2,
+          "targets": 2,
+          "radius": 165,
+          "damage": 0.41,
+          "freeze": 0,
+          "beats": 2,
+          "interval": 0.32,
+          "hint": "点燃地面，持续灼烧"
+        },
+        {
+          "mode": "chain",
+          "fx": "storm",
+          "cooldown": 2.6,
+          "targets": 4,
+          "radius": 185,
+          "damage": 0.58,
+          "freeze": 0,
+          "beats": 1,
+          "interval": 0.32,
+          "hint": "落雷逐个跳向近敌"
+        }
+      ]
+    }
+  ],
+  "thresholds": [
+    2,
+    4,
+    6
+  ],
+  "cost": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5
+  ],
+  "boostEvery": 3,
+  "boost": 1,
+  "starter": 3,
+  "profiles": 3,
+  "dropWaves": [
+    6,
+    12,
+    18
+  ],
+  "baseKit": 2,
+  "starterSet": 0
+}

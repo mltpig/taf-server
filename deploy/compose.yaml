@@ -1,0 +1,69 @@
+name: taf-server
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  mysql:
+    <<: *runtime
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: taf
+      MYSQL_USER: taf
+      MYSQL_PASSWORD: ${TAF_DB_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+      MYSQL_ROOT_HOST: localhost
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -utaf taf -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    <<: *runtime
+    image: redis:7.4-alpine
+    environment:
+      REDISCLI_AUTH: ${TAF_REDIS_PASSWORD:?required}
+    command: ["sh", "-ec", 'exec redis-server --requirepass "$$REDISCLI_AUTH" --save "" --appendonly no --maxmemory 128mb --maxmemory-policy noeviction']
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  api:
+    <<: *runtime
+    build: ./image
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TAF_ADDR: "0.0.0.0:18080"
+      TAF_ORIGINS: ${TAF_ORIGINS:?required}
+      TAF_DB_ADDR: mysql:3306
+      TAF_DB_PASSWORD: ${TAF_DB_PASSWORD:?required}
+      TAF_REDIS_ADDR: redis:6379
+      TAF_REDIS_PASSWORD: ${TAF_REDIS_PASSWORD:?required}
+    ports:
+      - "0.0.0.0:${TAF_PORT:-8080}:18080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  mysql-data:

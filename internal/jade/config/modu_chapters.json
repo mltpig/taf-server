@@ -1,0 +1,2751 @@
+[
+  {
+    "id": 1,
+    "name": "芦灯渡",
+    "mapId": 100001,
+    "waveId": 60101,
+    "hint": "打破信匣，全队回复怒气",
+    "victim": "阿禾",
+    "letter": [
+      "岸上有盏灯，年年为她留着。",
+      "阿禾推开院门，灯下的饭还热着。"
+    ],
+    "challenge": {
+      "kind": "train",
+      "goal": 2
+    },
+    "landing": [
+      154,
+      397
+    ],
+    "berth": [
+      106,
+      -100
+    ],
+    "boss": "沉舟客",
+    "counter": "破白签信匣卸防 · 下路援军后至，集火断锚",
+    "tactic": "守住归灯，送阿禾回家",
+    "mouths": [
+      "上口",
+      "上内口",
+      "下内口",
+      "下口"
+    ],
+    "cast": [
+      50001,
+      50002,
+      50003,
+      50003
+    ],
+    "opening": 1,
+    "fixedOpening": 1.045,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "reinforcementStart": 18,
+    "lanes": [
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        3,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        3,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        3,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ]
+    ],
+    "replace": {
+      "1": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0,
+          "hp": 0.56,
+          "tag": "normal"
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 5.5,
+          "count": 6,
+          "gap": 0.48
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 14,
+          "count": 2,
+          "gap": 1.2
+        },
+        {
+          "enemy": 50000,
+          "lane": "lead",
+          "at": 10,
+          "hp": 1.25,
+          "tag": "lamp"
+        }
+      ],
+      "2": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0,
+          "count": 3,
+          "gap": 0.52
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 2.15,
+          "count": 3,
+          "gap": 0.52
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 10.5,
+          "count": 4,
+          "gap": 0.68
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 16,
+          "count": 2,
+          "gap": 0.75
+        }
+      ],
+      "3": [
+        {
+          "enemy": 50012,
+          "lane": "lead",
+          "at": 0,
+          "hp": 1,
+          "tag": "armor"
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0.78,
+          "count": 3,
+          "gap": 0.62
+        },
+        {
+          "enemy": 50011,
+          "lane": "flank",
+          "at": 3.8,
+          "hp": 0.82,
+          "tag": "charge"
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 4.4399999999999995,
+          "count": 2,
+          "gap": 0.54
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 10.5,
+          "count": 4,
+          "gap": 0.49
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 16.8,
+          "count": 3,
+          "gap": 0.53
+        }
+      ],
+      "4": [
+        {
+          "enemy": 50012,
+          "lane": "lead",
+          "at": 0,
+          "hp": 1,
+          "tag": "armor"
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0.78,
+          "count": 3,
+          "gap": 0.62
+        },
+        {
+          "enemy": 50011,
+          "lane": "flank",
+          "at": 5.2,
+          "hp": 0.82,
+          "tag": "charge"
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 5.84,
+          "count": 2,
+          "gap": 0.54
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 7.3,
+          "hp": 1.15,
+          "tag": "ward"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 10.5,
+          "count": 4,
+          "gap": 0.49
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 16.8,
+          "count": 3,
+          "gap": 0.53
+        }
+      ],
+      "5": [
+        {
+          "enemy": 50012,
+          "lane": "lead",
+          "at": 0,
+          "hp": 1,
+          "tag": "armor"
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0.78,
+          "count": 3,
+          "gap": 0.62
+        },
+        {
+          "enemy": 50011,
+          "lane": "flank",
+          "at": 5.2,
+          "hp": 0.82,
+          "tag": "charge"
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 5.84,
+          "count": 2,
+          "gap": 0.54
+        },
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 7.3,
+          "hp": 1.15,
+          "tag": "ward"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 10.5,
+          "count": 4,
+          "gap": 0.49
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 16.8,
+          "count": 3,
+          "gap": 0.53
+        },
+        {
+          "enemy": 50000,
+          "lane": "lead",
+          "at": 3,
+          "hp": 1.25,
+          "tag": "lamp"
+        }
+      ]
+    },
+    "extra": {
+      "9": [
+        {
+          "enemy": 50000,
+          "lane": "lead",
+          "at": 3,
+          "hp": 1.25,
+          "tag": "lamp"
+        }
+      ],
+      "13": [
+        {
+          "enemy": 50000,
+          "lane": "lead",
+          "at": 3,
+          "hp": 1.25,
+          "tag": "lamp"
+        }
+      ],
+      "17": [
+        {
+          "enemy": 50000,
+          "lane": "lead",
+          "at": 3,
+          "hp": 1.25,
+          "tag": "lamp"
+        }
+      ]
+    },
+    "phases": [
+      {
+        "ward": true,
+        "spawn": [
+          {
+            "id": 50000,
+            "lane": 0,
+            "tag": "lamp",
+            "hp": 1
+          }
+        ]
+      },
+      {
+        "hint": "空舟散尽 · 下路两口来援",
+        "spawn": [
+          {
+            "id": 50002,
+            "lane": 2,
+            "tag": "normal",
+            "hp": 1
+          },
+          {
+            "id": 50002,
+            "lane": 3,
+            "tag": "normal",
+            "hp": 1
+          }
+        ]
+      },
+      {
+        "hint": "沉舟客抛锚 · 集火断索",
+        "weak": 6
+      }
+    ],
+    "rule": "lamp",
+    "maps": [
+      "map001"
+    ],
+    "tint": "F7FFF8",
+    "passage": "inkScroll/passage1",
+    "waterAlpha": 137,
+    "shore": "extend",
+    "river": "inkScroll/river1",
+    "enemyPortrait": 10001,
+    "boatScale": 1.08,
+    "boatFacing": 1
+  },
+  {
+    "id": 2,
+    "name": "走马堤",
+    "mapId": 100002,
+    "waveId": 60201,
+    "hint": "集火打掉三成血，打断骑兵冲锋",
+    "victim": "陆七",
+    "letter": [
+      "堤边老马，听见桨声就抬头。",
+      "陆七打了声唿哨，老马踏月而来。"
+    ],
+    "challenge": {
+      "kind": "rush",
+      "goal": 2
+    },
+    "landing": [
+      334,
+      536
+    ],
+    "berth": [
+      137,
+      23
+    ],
+    "boss": "飞辔侯",
+    "counter": "骑兵蓄力，集火或减速打断",
+    "tactic": "集火或减速打断骑兵冲锋",
+    "mouths": [
+      "上堤",
+      "上浅滩",
+      "下浅滩",
+      "下堤"
+    ],
+    "cast": [
+      50012,
+      50011,
+      50013,
+      50013
+    ],
+    "opening": 1,
+    "fixedOpening": 1,
+    "riverOpening": 1,
+    "fastTag": "charge",
+    "lanes": [
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ]
+    ],
+    "replace": {},
+    "extra": {},
+    "phases": [
+      {},
+      {
+        "hint": "赤骑蓄力 · 打掉 {charge}% 血量或减速打断",
+        "charge": true
+      },
+      {
+        "hint": "赤骑蓄力 · 打掉 {charge}% 血量或减速打断",
+        "charge": true
+      }
+    ],
+    "rule": "charge",
+    "maps": [
+      "map002"
+    ],
+    "tint": "FFF0D9",
+    "passage": "inkScroll/passage2",
+    "waterAlpha": 137,
+    "shore": "extend",
+    "river": "inkScroll/river2",
+    "enemyPortrait": 10012,
+    "boatScale": 0.91,
+    "boatFacing": 1
+  },
+  {
+    "id": 3,
+    "name": "回声闸",
+    "mapId": 100003,
+    "waveId": 60301,
+    "hint": "绕到首领背后打，或用定身打破防御",
+    "victim": "阿砚",
+    "letter": [
+      "闸石上刻着半个未完的字。",
+      "阿砚添了最后一笔，原来是个归字。"
+    ],
+    "challenge": {
+      "kind": "train",
+      "goal": 3
+    },
+    "landing": [
+      519,
+      313
+    ],
+    "berth": [
+      -245,
+      30
+    ],
+    "boss": "负闸翁",
+    "counter": "从背后打首领，或先定住它",
+    "tactic": "左岸出兵，守住上下两路",
+    "mouths": [
+      "左上闸",
+      "左下闸",
+      "右上闸",
+      "右下闸"
+    ],
+    "cast": [
+      50021,
+      50022,
+      50023,
+      50023
+    ],
+    "opening": 1,
+    "fixedOpening": 1,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "lanes": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ],
+      [
+        2,
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ]
+    ],
+    "replace": {},
+    "extra": {
+      "5": [
+        {
+          "enemy": "swift",
+          "lane": 2,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 2,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "6": [
+        {
+          "enemy": "swift",
+          "lane": 2,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 2,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "7": [
+        {
+          "enemy": "swift",
+          "lane": 2,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 2,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "8": [
+        {
+          "enemy": "swift",
+          "lane": 2,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 2,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "9": [
+        {
+          "enemy": "swift",
+          "lane": 2,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 2,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "10": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "11": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "12": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "13": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "14": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "15": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "16": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ],
+      "17": [
+        {
+          "enemy": "swift",
+          "lane": 3,
+          "at": 8.5,
+          "hp": 0.8,
+          "tag": "crack"
+        },
+        {
+          "enemy": "normal",
+          "lane": 3,
+          "at": 10.3,
+          "hp": 0.85,
+          "tag": "crack"
+        }
+      ]
+    },
+    "phases": [
+      {},
+      {
+        "hint": "闸门落下 · 从背后打或定身，伤害提高 {rear}%",
+        "brace": 3
+      },
+      {
+        "hint": "闸门已碎 · 两岸争流",
+        "shatter": true,
+        "spawn": [
+          {
+            "id": 50022,
+            "lane": 2,
+            "tag": "crack",
+            "hp": 1
+          },
+          {
+            "id": 50022,
+            "lane": 3,
+            "tag": "crack",
+            "hp": 1
+          }
+        ],
+        "weak": 5
+      }
+    ],
+    "rule": "gate",
+    "maps": [
+      "map003"
+    ],
+    "tint": "E8F4FF",
+    "passage": "inkScroll/passage3",
+    "waterAlpha": 137,
+    "shore": "trim",
+    "river": "inkScroll/river3",
+    "enemyPortrait": 10021,
+    "boatScale": 0.91,
+    "boatFacing": 1
+  },
+  {
+    "id": 4,
+    "name": "寄书滩",
+    "mapId": 100004,
+    "waveId": 60401,
+    "hint": "打下衔书鸦，帮全队恢复怒气",
+    "victim": "素书",
+    "letter": [
+      "雁去三秋，家书只剩半封。",
+      "素书铺平信纸，背面是母亲的回音。"
+    ],
+    "challenge": {
+      "kind": "ship",
+      "goal": 2
+    },
+    "landing": [
+      692,
+      556
+    ],
+    "berth": [
+      -583,
+      12
+    ],
+    "boss": "焚笺使",
+    "counter": "夺回红信就能继续用合招",
+    "tactic": "击落衔书鸦，队友恢复怒气",
+    "mouths": [
+      "右上滩",
+      "右上内滩",
+      "右下内滩",
+      "右下滩"
+    ],
+    "cast": [
+      50031,
+      50032,
+      50033,
+      50033
+    ],
+    "opening": 1,
+    "fixedOpening": 1.03,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "spread": 1,
+    "remap": [
+      1,
+      3
+    ],
+    "lanes": [
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        3
+      ],
+      [
+        2,
+        3,
+        1,
+        0
+      ]
+    ],
+    "replace": {},
+    "extra": {
+      "1": [
+        {
+          "enemy": 50031,
+          "lane": "flank",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "2": [
+        {
+          "enemy": 50031,
+          "lane": "flank",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "3": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "4": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "5": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "6": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "7": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "8": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "9": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "10": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "11": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "12": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "13": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "14": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "15": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "16": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ],
+      "17": [
+        {
+          "enemy": 50031,
+          "lane": "rear",
+          "at": 5,
+          "hp": 1.7,
+          "tag": "letter"
+        }
+      ]
+    },
+    "phases": [
+      {
+        "hint": "打下带红信的乌鸦，恢复合招",
+        "spawn": [
+          {
+            "id": 50031,
+            "lane": 2,
+            "tag": "letter",
+            "hp": 1.1
+          }
+        ]
+      },
+      {
+        "hint": "打下带红信的乌鸦，恢复合招",
+        "spawn": [
+          {
+            "id": 50031,
+            "lane": 3,
+            "tag": "letter",
+            "hp": 1.1
+          }
+        ]
+      },
+      {
+        "hint": "余烬化鸦 · 反扑左岸",
+        "spawn": [
+          {
+            "id": 50032,
+            "lane": 0,
+            "tag": "normal",
+            "hp": 0.55
+          },
+          {
+            "id": 50032,
+            "lane": 1,
+            "tag": "normal",
+            "hp": 0.55
+          },
+          {
+            "id": 50032,
+            "lane": 2,
+            "tag": "normal",
+            "hp": 0.55
+          }
+        ]
+      }
+    ],
+    "rule": "letter",
+    "maps": [
+      "map004",
+      "specialMap008"
+    ],
+    "tint": "FFE2DD",
+    "passage": "inkScroll/passage4",
+    "waterAlpha": 137,
+    "shore": "extend",
+    "river": "inkScroll/river4",
+    "enemyPortrait": 10031,
+    "boatScale": 0.91,
+    "boatFacing": -1
+  },
+  {
+    "id": 5,
+    "name": "双生埠",
+    "mapId": 100005,
+    "waveId": 60501,
+    "hint": "优先打双菱标记的敌人，防止它分身",
+    "victim": "双儿",
+    "letter": [
+      "一双绣鞋，分落在江的两岸。",
+      "双儿穿好了鞋，一路踩着自己的影。"
+    ],
+    "challenge": {
+      "kind": "train",
+      "goal": 3
+    },
+    "landing": [
+      938,
+      427
+    ],
+    "berth": [
+      110,
+      -95
+    ],
+    "boss": "合面君",
+    "counter": "打掉两个分身，首领也会受伤",
+    "tactic": "先打双菱标记的敌人，防止分身",
+    "mouths": [
+      "左上埠",
+      "右上埠",
+      "左下埠",
+      "右下埠"
+    ],
+    "cast": [
+      50041,
+      50042,
+      50043,
+      50043
+    ],
+    "opening": 0.97,
+    "fixedOpening": 1,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "lanes": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        0,
+        3,
+        2
+      ],
+      [
+        2,
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        0,
+        3,
+        2
+      ],
+      [
+        2,
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        0,
+        3,
+        2
+      ],
+      [
+        2,
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        0,
+        3,
+        2
+      ],
+      [
+        2,
+        3,
+        0,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        0,
+        3,
+        2
+      ]
+    ],
+    "replace": {},
+    "extra": {
+      "1": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "2": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "3": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "4": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "5": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "6": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "7": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "8": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "9": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "10": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "11": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "12": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "13": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 16,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "14": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 16,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "15": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 16,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "16": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 16,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ],
+      "17": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 1.1,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 9.8,
+          "hp": 0.9,
+          "tag": "double"
+        },
+        {
+          "enemy": "normal",
+          "lane": "flank",
+          "at": 16,
+          "hp": 0.9,
+          "tag": "double"
+        }
+      ]
+    },
+    "phases": [
+      {
+        "hint": "镜中孪生 · 破影可伤真身",
+        "spawn": [
+          {
+            "id": 50042,
+            "lane": 2,
+            "tag": "twin",
+            "hp": 1
+          },
+          {
+            "id": 50041,
+            "lane": 3,
+            "tag": "twin",
+            "hp": 1
+          }
+        ]
+      },
+      {
+        "hint": "镜中孪生 · 破影可伤真身",
+        "spawn": [
+          {
+            "id": 50042,
+            "lane": 3,
+            "tag": "twin",
+            "hp": 1
+          },
+          {
+            "id": 50041,
+            "lane": 4,
+            "tag": "twin",
+            "hp": 1
+          }
+        ]
+      },
+      {
+        "hint": "镜面破碎 · 反噬真身",
+        "weak": 6
+      }
+    ],
+    "rule": "twin",
+    "maps": [
+      "map005"
+    ],
+    "tint": "EBFBF5",
+    "passage": "inkScroll/passage5",
+    "waterAlpha": 137,
+    "shore": "keep",
+    "routeFix": {
+      "path": "80043",
+      "from": "119.103",
+      "to": "119,103"
+    },
+    "river": "inkScroll/river5",
+    "enemyPortrait": 10041,
+    "boatScale": 0.91,
+    "boatFacing": 1
+  },
+  {
+    "id": 6,
+    "name": "无名津",
+    "mapId": 100006,
+    "waveId": 60601,
+    "hint": "每波规则都不同，留意开战提示",
+    "victim": "无名客",
+    "letter": [
+      "渡簿上一行空白，墨迹未干。",
+      "无名客才下船，岸上就有人唤他。"
+    ],
+    "challenge": {
+      "kind": "rush",
+      "goal": 3
+    },
+    "landing": [
+      1116,
+      516
+    ],
+    "berth": [
+      -217,
+      -121
+    ],
+    "boss": "无名判",
+    "counter": "无名判有护甲 · 用破甲增伤",
+    "tactic": "",
+    "mouths": [
+      "左上外环",
+      "左上内环",
+      "右上外环",
+      "右上内环",
+      "左下外环",
+      "左下内环",
+      "右下外环",
+      "右下内环"
+    ],
+    "cast": [
+      50051,
+      50052,
+      50053,
+      50053
+    ],
+    "opening": 0.96,
+    "fixedOpening": 1,
+    "riverOpening": 0.86,
+    "fastTag": "normal",
+    "lanes": [
+      [
+        0,
+        6,
+        1,
+        7
+      ],
+      [
+        1,
+        7,
+        0,
+        6
+      ],
+      [
+        2,
+        4,
+        3,
+        5
+      ],
+      [
+        3,
+        5,
+        2,
+        4
+      ],
+      [
+        4,
+        2,
+        5,
+        3
+      ],
+      [
+        5,
+        3,
+        4,
+        2
+      ],
+      [
+        6,
+        0,
+        7,
+        1
+      ],
+      [
+        7,
+        1,
+        6,
+        0
+      ],
+      [
+        0,
+        6,
+        1,
+        7
+      ],
+      [
+        1,
+        7,
+        0,
+        6
+      ],
+      [
+        2,
+        4,
+        3,
+        5
+      ],
+      [
+        3,
+        5,
+        2,
+        4
+      ],
+      [
+        4,
+        2,
+        5,
+        3
+      ],
+      [
+        5,
+        3,
+        4,
+        2
+      ],
+      [
+        6,
+        0,
+        7,
+        1
+      ],
+      [
+        7,
+        1,
+        6,
+        0
+      ],
+      [
+        0,
+        6,
+        1,
+        7
+      ],
+      [
+        1,
+        7,
+        0,
+        6
+      ]
+    ],
+    "replace": {
+      "18": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0,
+          "count": 3,
+          "gap": 0.68
+        },
+        {
+          "enemy": "boss",
+          "lane": 4,
+          "at": 2.5,
+          "hp": 13,
+          "tag": "boss"
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 6,
+          "count": 4,
+          "gap": 0.58
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 10,
+          "hp": 1.15,
+          "tag": "ward"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 11,
+          "count": 4,
+          "gap": 0.6
+        },
+        {
+          "enemy": "swift",
+          "lane": "rear",
+          "at": 15.4,
+          "count": 3,
+          "gap": 0.54
+        }
+      ]
+    },
+    "extra": {},
+    "phases": [
+      {
+        "hint": "无名判有护甲 · 用破甲增伤",
+        "armor": 5
+      },
+      {
+        "decree": 2
+      },
+      {
+        "hint": "最后一页 · 全队回怒",
+        "decree": 3,
+        "rage": true
+      }
+    ],
+    "rule": "decree",
+    "maps": [
+      "map006",
+      "specialMap005",
+      "specialMap007"
+    ],
+    "tint": "E7DBF5",
+    "passage": "inkScroll/passage6",
+    "waterAlpha": 137,
+    "shore": "keep",
+    "river": "inkScroll/river6",
+    "enemyPortrait": 10051,
+    "boatScale": 0.91,
+    "boatFacing": 1
+  },
+  {
+    "id": 7,
+    "name": "夜灯浦",
+    "mapId": 10002,
+    "waveId": 100201,
+    "hint": "打破信匣，10 秒内伤害提高 50%",
+    "victim": "月娘",
+    "letter": [
+      "月下渔歌，唱到一半停了。",
+      "月娘应了下半阙，满江灯火相迎。"
+    ],
+    "challenge": {
+      "kind": "ship",
+      "goal": 2
+    },
+    "landing": [
+      847,
+      195
+    ],
+    "berth": [
+      -210,
+      41
+    ],
+    "boss": "吞灯使",
+    "counter": "吞灯使蔽月 · 破白签信匣显形",
+    "tactic": "打破白签信匣，照亮 10 秒",
+    "mouths": [
+      "左上浦",
+      "右上浦",
+      "左下浦",
+      "右下浦"
+    ],
+    "cast": [
+      90001,
+      90011,
+      90013,
+      90002
+    ],
+    "opening": 0.94,
+    "fixedOpening": 1,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "paths": [
+      910005,
+      910006,
+      910007,
+      910008
+    ],
+    "parcel": {
+      "id": 50000,
+      "startPath": 910001,
+      "hp": 0.85,
+      "at": 1,
+      "tag": "night"
+    },
+    "lanes": [
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        0,
+        3
+      ],
+      [
+        2,
+        1,
+        3,
+        0
+      ],
+      [
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        0,
+        3
+      ]
+    ],
+    "replace": {},
+    "extra": {},
+    "appendPaths": [
+      910005,
+      910006,
+      910007,
+      910008,
+      910009
+    ],
+    "phases": [
+      {},
+      {
+        "hint": "吞灯遮月 · 再破白签信匣",
+        "lit": false,
+        "spawn": [
+          {
+            "id": 50000,
+            "path": 910003,
+            "tag": "night",
+            "hp": 1
+          }
+        ]
+      },
+      {
+        "hint": "灯火长明 · 乘胜破阵",
+        "lit": true
+      }
+    ],
+    "rule": "night",
+    "maps": [
+      "specialMap001",
+      "specialMap002"
+    ],
+    "tint": "B4D5EE",
+    "passage": "inkScroll/passage7",
+    "waterAlpha": 64,
+    "shore": "keep",
+    "river": "inkScroll/river7",
+    "enemyPortrait": 90001,
+    "boatScale": 0.91,
+    "boatFacing": 1,
+    "boatTint": "C3D0F5"
+  },
+  {
+    "id": 8,
+    "name": "青崖涧",
+    "mapId": 10006,
+    "waveId": 100601,
+    "hint": "蓝圈敌人即将换岸，提前布防或定身",
+    "victim": "阿岑",
+    "letter": [
+      "洪水带走了桥，留下半截桩。",
+      "阿岑解下船绳，把两岸重新连起。"
+    ],
+    "challenge": {
+      "kind": "rush",
+      "goal": 4
+    },
+    "landing": [
+      1114,
+      316
+    ],
+    "berth": [
+      -217,
+      -74
+    ],
+    "boss": "锁江王",
+    "counter": "锁江王召潮 · 提前定身",
+    "tactic": "山洪来时，留意对岸的蓝圈",
+    "mouths": [
+      "左上涧",
+      "左下涧",
+      "右上涧",
+      "右下涧"
+    ],
+    "cast": [
+      90041,
+      90032,
+      90042,
+      90042
+    ],
+    "opening": 0.93,
+    "fixedOpening": 1,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "spread": 0.25,
+    "lanes": [
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        3
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        3
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        3
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        1,
+        3
+      ],
+      [
+        3,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        1,
+        3,
+        2,
+        0
+      ]
+    ],
+    "replace": {},
+    "extra": {},
+    "phases": [
+      {},
+      {
+        "hint": "锁江召潮 · 定身免遭改道",
+        "spawn": [
+          {
+            "id": 90041,
+            "lane": 2,
+            "tag": "normal",
+            "hp": 1
+          }
+        ],
+        "flood": 4.8
+      },
+      {
+        "hint": "锁江召潮 · 定身免遭改道",
+        "spawn": [
+          {
+            "id": 90041,
+            "lane": 3,
+            "tag": "normal",
+            "hp": 1
+          }
+        ],
+        "flood": 4.8
+      }
+    ],
+    "rule": "flood",
+    "maps": [
+      "specialMap003",
+      "specialMap004"
+    ],
+    "tint": "D5F1FB",
+    "passage": "inkScroll/passage8",
+    "waterAlpha": 137,
+    "shore": "keep",
+    "river": "inkScroll/river8",
+    "enemyPortrait": 90041,
+    "boatScale": 0.91,
+    "boatFacing": 1
+  },
+  {
+    "id": 9,
+    "name": "孤灯城",
+    "mapId": 10008,
+    "waveId": 100801,
+    "hint": "保护执灯人，先打鼓手阻止首领加速",
+    "victim": "阿尘",
+    "letter": [
+      "城门紧闭，门缝里漏出一线光。",
+      "阿尘叩了三下门，万家灯火次第明。"
+    ],
+    "challenge": {
+      "kind": "train",
+      "goal": 4
+    },
+    "landing": [
+      1316,
+      216
+    ],
+    "berth": [
+      -208,
+      63
+    ],
+    "boss": "沉舟客倒影",
+    "counter": "破阵鼓 · 重创沉舟客",
+    "tactic": "靠近执灯人或定住敌人，阻止追兵",
+    "mouths": [
+      "左上门",
+      "右上门",
+      "左下门",
+      "右下门"
+    ],
+    "cast": [
+      90061,
+      90051,
+      90062,
+      50003
+    ],
+    "opening": 0.91,
+    "fixedOpening": 1,
+    "riverOpening": 1,
+    "fastTag": "normal",
+    "lanes": [
+      [
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        3
+      ],
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        3
+      ],
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        3
+      ],
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ],
+      [
+        2,
+        1,
+        0,
+        3
+      ],
+      [
+        3,
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        2,
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        0
+      ]
+    ],
+    "replace": {
+      "18": [
+        {
+          "enemy": "normal",
+          "lane": "lead",
+          "at": 0,
+          "count": 3,
+          "gap": 0.68
+        },
+        {
+          "enemy": "boss",
+          "lane": 0,
+          "at": 2.5,
+          "hp": 13,
+          "tag": "boss"
+        },
+        {
+          "enemy": "swift",
+          "lane": "flank",
+          "at": 6,
+          "count": 4,
+          "gap": 0.58
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 10,
+          "hp": 1.15,
+          "tag": "ward"
+        },
+        {
+          "enemy": "normal",
+          "lane": "reserve",
+          "at": 11,
+          "count": 4,
+          "gap": 0.6
+        },
+        {
+          "enemy": "swift",
+          "lane": "rear",
+          "at": 15.4,
+          "count": 3,
+          "gap": 0.54
+        }
+      ]
+    },
+    "extra": {},
+    "phases": [
+      {},
+      {
+        "hint": "先斩鼓手，别让首领加速",
+        "escort": {
+          "id": 90061,
+          "leader": "drummer",
+          "tag": "retainer",
+          "hp": 1.1
+        },
+        "armor": 5
+      },
+      {
+        "hint": "面具落水 · 影破真身",
+        "weak": 5,
+        "shatter": true
+      }
+    ],
+    "rule": "escort",
+    "maps": [
+      "specialMap006"
+    ],
+    "tint": "FFEDCE",
+    "passage": "inkScroll/passage9",
+    "waterAlpha": 137,
+    "shore": "trim",
+    "river": "inkScroll/river9",
+    "enemyPortrait": 10001,
+    "boatScale": 0.91,
+    "boatFacing": 1
+  }
+]

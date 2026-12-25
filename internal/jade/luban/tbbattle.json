@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "roundLimit": 5,
+    "rageMax": 100,
+    "rageAttack": 40,
+    "rageHit": 5,
+    "normalMs": 750,
+    "ultimateMs": 1050,
+    "normalHitMs": 340,
+    "ultimateHitMs": 510,
+    "recoverMs": 250,
+    "attackScale": 3.3
+  }
+]

@@ -1,0 +1,108 @@
+{
+  "starters": [
+    10001,
+    10010,
+    10006,
+    10007
+  ],
+  "pairs": [
+    [
+      10001,
+      10010,
+      "冰剑碎玉"
+    ],
+    [
+      10006,
+      10007,
+      "风火燎原"
+    ],
+    [
+      10004,
+      10029,
+      "水雷惊蛰"
+    ],
+    [
+      10024,
+      10003,
+      "毒针百蛊"
+    ],
+    [
+      10019,
+      10030,
+      "琴甲合鸣"
+    ]
+  ],
+  "arrivals": [
+    1,
+    1,
+    3,
+    6
+  ],
+  "life": 6,
+  "stops": [
+    1,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18
+  ],
+  "rushWaves": [
+    1,
+    4,
+    7,
+    10,
+    13,
+    16
+  ],
+  "silver": 160,
+  "recruit": [
+    60,
+    60,
+    80,
+    120
+  ],
+  "train": 80,
+  "repair": 80,
+  "rushBase": 10,
+  "rushLimit": 15,
+  "kill": {
+    "captain": 14,
+    "lamp": 5,
+    "night": 5,
+    "skiff": 5
+  },
+  "commonKill": 1,
+  "clear": 10,
+  "minGain": 0.125,
+  "trained": 1.16,
+  "softCap": 10,
+  "endlessGain": 1.14,
+  "radii": {
+    "boat": 85,
+    "gate": 41,
+    "hero": 62
+  },
+  "parcelSilver": 12,
+  "attackFloor": 40,
+  "attackStep": 30,
+  "attackBase": 58,
+  "attackPeriod": 2,
+  "surplus": 0.1,
+  "ultimate": 1.3,
+  "waveRage": 0.16,
+  "maxWaveRage": 50,
+  "expPeriod": 2,
+  "ship": {
+    "id": 50003,
+    "late": 13,
+    "volley": 3,
+    "escorts": [
+      3.4,
+      5.1
+    ],
+    "hp": 2.35,
+    "at": 4.2
+  }
+}

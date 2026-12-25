@@ -1,0 +1,860 @@
+{
+  "10001": {
+    "school": "sword",
+    "seal": "Blade",
+    "ultimate": [
+      100012,
+      "bloodRain"
+    ],
+    "evolution": {
+      "base": "血雨万剑降下四轮赤剑，每轮造成 200% 范围伤害",
+      "first": "命中破甲，目标多受 15% 伤害 2 秒",
+      "second": "击中冻结敌人追加一剑，造成 180% 攻击伤害",
+      "paths": [
+        {
+          "name": "霜刃分光",
+          "desc": "碎冰追剑再打附近 2 人"
+        },
+        {
+          "name": "独剑破军",
+          "desc": "对先锋和首领伤害提高 35%"
+        }
+      ]
+    },
+    "effect": "frostSword",
+    "captions": [
+      "四轮剑雨",
+      "破甲 +15%",
+      "碎冰追剑 180%",
+      "追剑再打 2 人",
+      "首领伤害 +35%"
+    ],
+    "preview": {
+      "icons": [
+        "Rain",
+        "swords",
+        "crack",
+        "swords",
+        "swords",
+        "boss"
+      ],
+      "count": 4
+    }
+  },
+  "10002": {
+    "school": "blade",
+    "seal": "Blade",
+    "ultimate": [
+      100022,
+      "dharma"
+    ],
+    "evolution": {
+      "base": "飞白干刷斩，八面佛合掌，八方金风于 1.15 秒后汇聚，造成一次 720% 范围伤害",
+      "first": "挥刀后自身攻速提高 20%，持续 2 秒",
+      "second": "每 3 击追加一道 140% 攻击的刀弧",
+      "paths": [
+        {
+          "name": "狂刀断流",
+          "desc": "刀弧使敌人定身 0.6 秒"
+        },
+        {
+          "name": "回风扫叶",
+          "desc": "追加刀弧再扫附近 3 人"
+        }
+      ]
+    },
+    "costume": 10015,
+    "effect": "crescent",
+    "captions": [
+      "法相一击",
+      "攻速 +20%",
+      "三击追加刀弧",
+      "定身 0.6 秒",
+      "再扫 3 人"
+    ],
+    "preview": {
+      "icons": [
+        "Burst",
+        "swords",
+        "speed",
+        "swords",
+        "lock",
+        "burst"
+      ],
+      "count": 1
+    }
+  },
+  "10003": {
+    "school": "bow",
+    "seal": "Needle",
+    "ultimate": [
+      100032,
+      "brush"
+    ],
+    "evolution": {
+      "base": "骨针贯穿，绝招落下十针",
+      "first": "命中留针 3 秒，后续针伤提高 20%",
+      "second": "命中中毒敌人，向附近 3 人传毒",
+      "paths": [
+        {
+          "name": "金针封脉",
+          "desc": "第 3 针定身 0.7 秒"
+        },
+        {
+          "name": "暴雨梨花",
+          "desc": "留针时再向附近 2 人射出飞针"
+        }
+      ]
+    },
+    "effect": "needle",
+    "captions": [
+      "十针穿刺",
+      "针伤 +20%",
+      "传毒 3 人",
+      "三针定身",
+      "飞针再打 2 人"
+    ],
+    "preview": {
+      "icons": [
+        "Rain",
+        "target",
+        "target",
+        "poison",
+        "lock",
+        "swords"
+      ],
+      "count": 10
+    }
+  },
+  "10004": {
+    "school": "mage",
+    "seal": "Water",
+    "ultimate": [
+      100042,
+      "roar"
+    ],
+    "evolution": {
+      "base": "水柱轰击一片敌人，绝招连打五次",
+      "first": "挂潮 3 秒，移速降低 20%",
+      "second": "潮中再受 2 击，向附近 2 人溅射",
+      "paths": [
+        {
+          "name": "沧浪倒卷",
+          "desc": "溅射再将主目标推回 35 码"
+        },
+        {
+          "name": "万川赴海",
+          "desc": "对潮中敌人伤害提高 30%"
+        }
+      ]
+    },
+    "effect": "tide",
+    "captions": [
+      "水柱连打",
+      "减速 20%",
+      "溅射 2 人",
+      "击退 35 码",
+      "对潮增伤 30%"
+    ],
+    "preview": {
+      "icons": [
+        "Pool",
+        "wave",
+        "slow",
+        "wave",
+        "wind",
+        "up"
+      ],
+      "count": 3
+    }
+  },
+  "10005": {
+    "school": "guard",
+    "seal": "Armour"
+  },
+  "10006": {
+    "school": "mage",
+    "seal": "Flame",
+    "ultimate": [
+      100062,
+      "altar"
+    ],
+    "evolution": {
+      "base": "三轮流火反复穿过敌群",
+      "first": "灼烧 3 秒，每秒造成 40% 攻击伤害",
+      "second": "再次命中燃烧目标，火焰蔓延到附近 2 人",
+      "paths": [
+        {
+          "name": "焚江赤焰",
+          "desc": "每秒灼烧提高到 80% 攻击"
+        },
+        {
+          "name": "千灯共燃",
+          "desc": "火焰蔓延到附近 5 人"
+        }
+      ]
+    },
+    "effect": "wildfire",
+    "captions": [
+      "三轮流火",
+      "灼烧 3 秒",
+      "蔓延 2 人",
+      "每秒灼烧 80%",
+      "蔓延 5 人"
+    ],
+    "preview": {
+      "icons": [
+        "Pool",
+        "fire",
+        "fire",
+        "fire",
+        "up",
+        "fire"
+      ],
+      "count": 3
+    }
+  },
+  "10007": {
+    "school": "bow",
+    "seal": "Wind",
+    "ultimate": [
+      100072,
+      "sickle"
+    ],
+    "evolution": {
+      "base": "扇形风刃连续横扫五次",
+      "first": "击退 32 码，同一目标每 2 秒一次",
+      "second": "击中燃烧目标，向附近 3 人卷出火风",
+      "paths": [
+        {
+          "name": "长风千里",
+          "desc": "击退距离提升至 64 码"
+        },
+        {
+          "name": "焚天风卷",
+          "desc": "火风可波及 6 人，伤害翻倍"
+        }
+      ]
+    },
+    "effect": "gust",
+    "captions": [
+      "五轮风刃",
+      "击退 32 码",
+      "火风卷 3 人",
+      "击退 64 码",
+      "火风双倍伤害"
+    ],
+    "preview": {
+      "icons": [
+        "Fan",
+        "wind",
+        "wind",
+        "fire",
+        "wind",
+        "fire"
+      ],
+      "count": 3
+    }
+  },
+  "10008": {
+    "school": "mage",
+    "seal": "Spark"
+  },
+  "10009": {
+    "school": "shade",
+    "seal": "Water",
+    "ultimate": [
+      100092,
+      "taiji"
+    ],
+    "evolution": {
+      "base": "符纸爆开，绝招印击全场",
+      "first": "命中使目标易伤 15%，持续 2 秒",
+      "second": "同一目标第 3 击引爆符印，波及附近 2 人",
+      "paths": [
+        {
+          "name": "蚀骨朱印",
+          "desc": "易伤提升至 28%"
+        },
+        {
+          "name": "四海归符",
+          "desc": "符印引爆波及附近 5 人并减速 30%"
+        }
+      ]
+    },
+    "effect": "mark",
+    "captions": [
+      "符印爆开",
+      "易伤 15%",
+      "三击引爆",
+      "易伤 28%",
+      "群体减速 30%"
+    ],
+    "preview": {
+      "icons": [
+        "Mark",
+        "crack",
+        "crack",
+        "burst",
+        "up",
+        "slow"
+      ],
+      "count": 3
+    }
+  },
+  "10010": {
+    "school": "mage",
+    "seal": "Ice",
+    "ultimate": [
+      100102,
+      "snow"
+    ],
+    "evolution": {
+      "base": "寒梅十落，十次范围冰爆",
+      "first": "命中减速 25%，持续 1.5 秒",
+      "second": "连续命中同一目标 3 次，冻结 0.8 秒",
+      "paths": [
+        {
+          "name": "寒江封雪",
+          "desc": "冻结时，周围敌人减速 40% 持续 2 秒"
+        },
+        {
+          "name": "碎玉惊鸿",
+          "desc": "攻击冻结目标，碎冰对周围造成 180% 攻击伤害"
+        }
+      ]
+    },
+    "effect": "snow",
+    "captions": [
+      "十次冰爆",
+      "减速 25%",
+      "三击冻结",
+      "群体减速 40%",
+      "碎冰伤害 180%"
+    ],
+    "preview": {
+      "icons": [
+        "Rain",
+        "snow",
+        "slow",
+        "snow",
+        "slow",
+        "burst"
+      ],
+      "count": 10,
+      "ice": true
+    }
+  },
+  "10011": {
+    "school": "shade",
+    "seal": "Flame",
+    "ultimate": [
+      100112,
+      "grasp"
+    ],
+    "evolution": {
+      "base": "短暂蓄力后，朱砂在敌群中爆开",
+      "first": "命中燃烧 3 秒，每秒造成 35% 攻击伤害",
+      "second": "绝招引爆灼烧，追加 220% 攻击伤害",
+      "paths": [
+        {
+          "name": "赤砂溅火",
+          "desc": "引爆再波及附近 4 人"
+        },
+        {
+          "name": "残阳尽染",
+          "desc": "对半血以下目标伤害提高 40%"
+        }
+      ]
+    },
+    "effect": "cinnabar",
+    "captions": [
+      "朱砂爆开",
+      "燃烧 3 秒",
+      "引爆 220%",
+      "引爆再打 4 人",
+      "残血增伤 40%"
+    ],
+    "preview": {
+      "icons": [
+        "Crash",
+        "fire",
+        "fire",
+        "burst",
+        "fire",
+        "up"
+      ],
+      "count": 3
+    }
+  },
+  "10012": {
+    "school": "bard",
+    "seal": "Music"
+  },
+  "10013": {
+    "onCast": "water",
+    "school": "bard",
+    "seal": "Water"
+  },
+  "10015": {
+    "school": "sword",
+    "seal": "Blade"
+  },
+  "10016": {
+    "school": "bow",
+    "seal": "Ice"
+  },
+  "10017": {
+    "school": "bow",
+    "seal": "Needle",
+    "ultimate": [
+      100172,
+      "fan"
+    ],
+    "evolution": {
+      "base": "六支箭矢呈扇形齐射",
+      "first": "命中减速 20%，持续 1.5 秒",
+      "second": "每 3 击追射一箭，造成 160% 攻击伤害",
+      "paths": [
+        {
+          "name": "孤雁穿云",
+          "desc": "追射伤害提高至 320% 攻击"
+        },
+        {
+          "name": "雁阵横江",
+          "desc": "追射再击附近 3 人"
+        }
+      ]
+    },
+    "effect": "arrow",
+    "captions": [
+      "六箭齐发",
+      "减速 20%",
+      "追射 160%",
+      "追射 320%",
+      "追射再打 3 人"
+    ],
+    "preview": {
+      "icons": [
+        "Fan",
+        "sword",
+        "slow",
+        "arrow",
+        "up",
+        "swords"
+      ],
+      "count": 6
+    }
+  },
+  "10018": {
+    "school": "blade",
+    "seal": "Wind",
+    "ultimate": [
+      100182,
+      "cyclone"
+    ],
+    "evolution": {
+      "base": "快刀扫击，绝招踏风旋斩",
+      "first": "出手后自身攻速提高 18%，持续 2 秒",
+      "second": "每 3 击将目标击退 40 码",
+      "paths": [
+        {
+          "name": "踏雪追魂",
+          "desc": "每 3 击追加 220% 攻击伤害"
+        },
+        {
+          "name": "踏浪无痕",
+          "desc": "击退时令附近 3 人减速 35%，持续 2 秒"
+        }
+      ]
+    },
+    "effect": "cyclone",
+    "captions": [
+      "旋风快刀",
+      "攻速 +18%",
+      "击退 40 码",
+      "追击 220%",
+      "群体减速 35%"
+    ],
+    "preview": {
+      "icons": [
+        "Burst",
+        "wind",
+        "speed",
+        "wind",
+        "sword",
+        "slow"
+      ],
+      "count": 3
+    }
+  },
+  "10019": {
+    "school": "guard",
+    "seal": "Armour",
+    "ultimate": [
+      100192,
+      "rain"
+    ],
+    "evolution": {
+      "base": "落甲直击，绝招连落十五次",
+      "first": "命中使目标易伤 15%，持续 2 秒",
+      "second": "出手使首位队友伤害提高 20%，持续 3 秒",
+      "paths": [
+        {
+          "name": "金甲护阵",
+          "desc": "强化全队，伤害提高 20%"
+        },
+        {
+          "name": "伏魔怒目",
+          "desc": "每 3 击使目标定身 0.8 秒"
+        }
+      ]
+    },
+    "effect": "armour",
+    "captions": [
+      "连落金甲",
+      "易伤 15%",
+      "首位增伤 20%",
+      "全队增伤 20%",
+      "定身 0.8 秒"
+    ],
+    "preview": {
+      "icons": [
+        "Rain",
+        "shield",
+        "crack",
+        "up",
+        "team",
+        "lock"
+      ],
+      "count": 15
+    }
+  },
+  "10020": {
+    "school": "puppet",
+    "seal": "Needle"
+  },
+  "10021": {
+    "school": "puppet",
+    "seal": "Blade",
+    "ultimate": [
+      100211,
+      "laser"
+    ],
+    "evolution": {
+      "base": "镜光直射，绝招扫过全场三次",
+      "first": "命中折光，弹射给附近 1 人",
+      "second": "每 3 击令目标易伤 25%，持续 2 秒",
+      "paths": [
+        {
+          "name": "镜分三界",
+          "desc": "折光可弹射给附近 3 人"
+        },
+        {
+          "name": "流光凝镜",
+          "desc": "每 3 击冻结 0.7 秒"
+        }
+      ]
+    },
+    "effect": "mirror",
+    "captions": [
+      "镜光扫射",
+      "弹射 1 人",
+      "三击易伤 25%",
+      "弹射 3 人",
+      "冻结 0.7 秒"
+    ],
+    "preview": {
+      "icons": [
+        "Line",
+        "wave",
+        "arrow",
+        "crack",
+        "arrow",
+        "snow"
+      ],
+      "count": 3,
+      "chain": 1
+    }
+  },
+  "10022": {
+    "onCast": "water",
+    "school": "bard",
+    "seal": "Water"
+  },
+  "10023": {
+    "school": "sword",
+    "seal": "Blade",
+    "ultimate": [
+      100232,
+      "voidCut"
+    ],
+    "evolution": {
+      "base": "近身剑击，绝招挥出藏锋范围斩",
+      "first": "命中后自身伤害提高 18%，持续 2 秒",
+      "second": "每 3 击追加一次 180% 攻击的重斩",
+      "paths": [
+        {
+          "name": "孤峰绝剑",
+          "desc": "重斩伤害提高至 360% 攻击"
+        },
+        {
+          "name": "剑心照影",
+          "desc": "重斩波及附近 3 人"
+        }
+      ]
+    },
+    "effect": "slash",
+    "captions": [
+      "近身剑斩",
+      "增伤 18%",
+      "重斩 180%",
+      "重斩 360%",
+      "重斩再打 3 人"
+    ],
+    "preview": {
+      "icons": [
+        "Crash",
+        "sword",
+        "up",
+        "sword",
+        "up",
+        "burst"
+      ],
+      "count": 3
+    }
+  },
+  "10024": {
+    "school": "shade",
+    "seal": "Venom",
+    "ultimate": [
+      100242,
+      "rift"
+    ],
+    "evolution": {
+      "base": "四团瘴气在敌群中炸开",
+      "first": "中毒 4 秒，每秒造成 35% 攻击伤害",
+      "second": "再命中中毒目标，毒素传播至附近 3 人",
+      "paths": [
+        {
+          "name": "七步断肠",
+          "desc": "每秒毒伤提高到 70% 攻击"
+        },
+        {
+          "name": "紫雾迷津",
+          "desc": "被传毒的敌人减速 35%，持续 2 秒"
+        }
+      ]
+    },
+    "effect": "venom",
+    "captions": [
+      "四团瘴气",
+      "中毒 4 秒",
+      "传毒 3 人",
+      "每秒毒伤 70%",
+      "传毒减速 35%"
+    ],
+    "preview": {
+      "icons": [
+        "Pool",
+        "poison",
+        "poison",
+        "poison",
+        "up",
+        "slow"
+      ],
+      "count": 3,
+      "chain": 2
+    }
+  },
+  "10025": {
+    "school": "bard",
+    "seal": "Flame",
+    "ultimate": [
+      100252,
+      "higan"
+    ],
+    "evolution": {
+      "base": "飞白干刷斩，绝招在原地铺开彼岸花海",
+      "first": "花海持续 3.6 秒，每次造成 100% 攻击伤害",
+      "second": "同一敌人每 0.6 秒最多受伤一次，重叠花海共用间隔",
+      "paths": [
+        {
+          "name": "花开",
+          "desc": "敌人进入花海后受到伤害"
+        },
+        {
+          "name": "落红",
+          "desc": "花瓣散尽时伤害结束"
+        }
+      ]
+    },
+    "effect": null,
+    "captions": [
+      "彼岸花海",
+      "原地盛放",
+      "持续 3.6 秒",
+      "入阵受伤",
+      "间隔 0.6 秒"
+    ],
+    "preview": {
+      "icons": [
+        "Pool",
+        "bleed",
+        "bleed",
+        "bleed",
+        "bleed",
+        "bleed"
+      ],
+      "count": 6
+    }
+  },
+  "10026": {
+    "school": "puppet",
+    "seal": "Wind"
+  },
+  "10027": {
+    "school": "puppet",
+    "seal": "Needle",
+    "ultimate": [
+      100272,
+      "delayCut"
+    ],
+    "evolution": {
+      "base": "纸影连攻，八影同行打出八段斩击",
+      "first": "流血 3 秒，每秒造成 45% 攻击伤害",
+      "second": "斩杀生命低于 15% 的普通敌人",
+      "paths": [
+        {
+          "name": "断命裁影",
+          "desc": "斩杀线提升到 25%"
+        },
+        {
+          "name": "血墨留痕",
+          "desc": "流血扩散到附近 3 人"
+        }
+      ]
+    },
+    "effect": "thread",
+    "captions": [
+      "八段连斩",
+      "流血 3 秒",
+      "低于 15% 斩杀",
+      "低于 25% 斩杀",
+      "流血传 3 人"
+    ],
+    "preview": {
+      "icons": [
+        "Flurry",
+        "bleed",
+        "bleed",
+        "boss",
+        "target",
+        "bleed"
+      ],
+      "count": 8
+    }
+  },
+  "10028": {
+    "school": "guard",
+    "seal": "Venom"
+  },
+  "10029": {
+    "school": "blade",
+    "seal": "Spark",
+    "ultimate": [
+      100292,
+      "storm"
+    ],
+    "evolution": {
+      "base": "近身雷击，绝招在落点爆发",
+      "first": "命中眩晕 0.5 秒，同一目标每 3 秒一次",
+      "second": "雷击传导至附近 2 人，遇水多传 2 人",
+      "paths": [
+        {
+          "name": "霹雳震野",
+          "desc": "眩晕延长至 0.9 秒"
+        },
+        {
+          "name": "雷走九霄",
+          "desc": "传导伤害翻倍"
+        }
+      ]
+    },
+    "effect": "thunder",
+    "captions": [
+      "雷击爆发",
+      "眩晕 0.5 秒",
+      "雷传 2 人",
+      "眩晕 0.9 秒",
+      "双倍雷伤"
+    ],
+    "preview": {
+      "icons": [
+        "Crash",
+        "bolt",
+        "lock",
+        "bolt",
+        "lock",
+        "bolt"
+      ],
+      "count": 3,
+      "chain": 2
+    }
+  },
+  "10030": {
+    "onCast": "chord",
+    "school": "bard",
+    "seal": "Music",
+    "ultimate": [
+      100302,
+      "cross"
+    ],
+    "evolution": {
+      "base": "琴音直击，绝招最多击中十人",
+      "first": "出手为首位队友回复 8 怒，每 2 秒一次",
+      "second": "回怒时全队攻速提高 18%，持续 2 秒",
+      "paths": [
+        {
+          "name": "高山流水",
+          "desc": "回怒扩展至全队"
+        },
+        {
+          "name": "十面埋伏",
+          "desc": "回怒时全队伤害提高 20%，持续 2 秒"
+        }
+      ]
+    },
+    "effect": "music",
+    "captions": [
+      "琴音十击",
+      "首位回 8 怒",
+      "全队攻速 +18%",
+      "全队回怒",
+      "全队增伤 20%"
+    ],
+    "preview": {
+      "icons": [
+        "Song",
+        "music",
+        "music",
+        "speed",
+        "team",
+        "up"
+      ],
+      "count": 3
+    }
+  },
+  "10031": {
+    "school": "mage",
+    "seal": "Water"
+  },
+  "10032": {
+    "school": "mage",
+    "seal": "Spark"
+  },
+  "10033": {
+    "school": "shade",
+    "seal": "Flame"
+  }
+}

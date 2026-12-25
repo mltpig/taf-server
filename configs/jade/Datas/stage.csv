@@ -1,0 +1,4 @@
+##var,id,heroHeight,heroScale,lordHeight,hurtMs,fallMs,holdMs,shake,shakeMs,meleeStep,rangedStep,shotMs,depthShift,spanBoost,calloutMs,leap,recoil,advancePct,spacingPct,breathMs,recoverPose,returnPct,closeZoom,focusInk,normalFrames,ultimateFrames,restFrames
+##type,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,"(list#sep=|),int","(list#sep=|),int","(list#sep=|),int"
+##,编号,侠客基准高度,侠客缩放百分比,首领高度,受击毫秒,退场毫秒,命中停顿毫秒,震动幅度,震动毫秒,近战跟步,远程跟步,弹道毫秒,纵深横移百分比,阵间展开百分比,绝技题字毫秒,跃进弧高,受击退让,抵达占前摇百分比,近战身位间距百分比,呼吸周期毫秒,收势进度,返阵占收势百分比,近战绝技最大镜头百分比,绝技压暗透明度,普攻蓄势打击收势帧数,绝技蓄势打击收势帧数,待机受击退场帧数
+,1,116,140,204,175,240,94,6,128,21,10,190,23,0,860,30,12,85,82,2100,85,85,142,99,12|5|10,17|13|12,20|6|8
