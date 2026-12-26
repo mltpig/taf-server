@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "镇岳龟",
+    "effect": "block",
+    "bonus": 20
+  },
+  {
+    "id": 2,
+    "name": "逐风燕",
+    "effect": "dodge",
+    "bonus": 20
+  },
+  {
+    "id": 3,
+    "name": "净心莲",
+    "effect": "immune",
+    "bonus": 20
+  },
+  {
+    "id": 4,
+    "name": "裂甲隼",
+    "effect": "crit",
+    "bonus": 20
+  }
+]

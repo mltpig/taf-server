@@ -2,6 +2,7 @@ package jade
 
 import (
 	"cmp"
+	"encoding/json"
 	"reflect"
 	"slices"
 	"testing"
@@ -9,16 +10,27 @@ import (
 
 func TestAbyssProgression(t *testing.T) {
 	tables := ledgerTables(t)
-	team := tables.Progression.Starters
+	// Isolate the equipment progression and animation budgets from the new
+	// regional counters. Vary the boss (including its hit count) while
+	// holding the defenses and ward condition at the opening region.
+	for i := range tables.Battle.Wards {
+		tables.Battle.Wards[i] = tables.Battle.Wards[0]
+	}
 	for _, stage := range []struct {
 		name         string
 		grade, level int
 		want         [3]string
 	}{
-		{"initial", -1, 0, [3]string{"kill", "limit", "limit"}},
-		{"basic", 0, 0, [3]string{"kill", "kill", ""}},
+		{"initial", -1, 0, [3]string{"kill", "wipe", "wipe"}},
+		{"basic", 0, 0, [3]string{"kill", "kill", "kill"}},
 		{"advanced", 2, 5, [3]string{"kill", "kill", "kill"}},
+		{"max", len(tables.Jade.Grades) - 1, len(tables.Jade.Cost), [3]string{"kill", "kill", "kill"}},
 	} {
+		team := tables.Progression.Starters
+		var cells []int
+		if stage.grade >= 0 {
+			team, cells = tables.Battle.Wards[0].Team, tables.Battle.Wards[0].Cells
+		}
 		d := tables.Fresh()
 		if stage.grade >= 0 {
 			for _, id := range team {
@@ -34,17 +46,68 @@ func TestAbyssProgression(t *testing.T) {
 				}
 			}
 		}
+		kits := tables.Bonuses(d)
 		for tier := range tables.Abyss.Tiers {
-			b := tables.Simulate("test", team, nil, 0, tier, tables.Bonuses(d))
+			b := tables.Simulate("test", team, cells, 0, tier, kits)
 
 			t.Logf("%s tier %d %s %dms %d rounds %d actions", stage.name, tier, b.Reason, b.DurationMs, b.Events[len(b.Events)-1].Round, len(b.Events))
-			if stage.grade < 0 && tier == 0 && (b.DurationMs != 13500 || len(b.Events) != 16) {
+			if stage.grade < 0 && tier == 0 && (b.DurationMs != 18000 || len(b.Events) != 22) {
 				t.Error("starter timing")
 			}
 			if want := stage.want[tier]; want != "" && b.Reason != want {
-				t.Errorf("expected %s", want)
+				t.Errorf("%s tier %d: got %s, want %s", stage.name, tier, b.Reason, want)
 			}
-			checkReplay(t, tables, b)
+			for region := range tables.Abyss.Regions {
+				got := tables.Simulate("test", team, cells, region, tier, kits)
+				checkReplay(t, tables, got)
+				if got.Reason != b.Reason || got.DurationMs != b.DurationMs || len(got.Events) != len(b.Events) {
+					t.Fatalf("%s region %d tier %d changed result", stage.name, region, tier)
+				}
+				for i, a := range b.Events {
+					cast := got.Events[i]
+					end, other := a.Hits[len(a.Hits)-1], cast.Hits[len(cast.Hits)-1]
+					if a.Hero != cast.Hero || a.Target != cast.Target || a.Kind != cast.Kind || end.HP != other.HP || end.HP > 0 && end.Rage != other.Rage {
+						t.Fatalf("%s region %d tier %d diverged at action %d", stage.name, region, tier, i)
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestRegionalUltimates(t *testing.T) {
+	tables := ledgerTables(t)
+	r := tables.Battle
+	want := []struct {
+		name, skin, skill, fx string
+		beats                 int
+		ranged                bool
+	}{
+		{"共工", "gonggong", "怒决天河", "river", 4, true},
+		{"毕方", "bifang", "焚羽燎原", "wildfire", 5, true},
+		{"夔牛", "kui", "震鼓崩霄", "storm", 2, false},
+		{"刑天", "lord", "干戚裂岳", "venom", 3, false},
+		{"九尾狐", "jiuwei", "九尾夺魄", "chord", 3, true},
+	}
+	if len(r.Lords) != len(want) {
+		t.Fatal("incorrect number of regions")
+	}
+	for region, w := range want {
+		e := r.Lords[region]
+		if e.Name != w.name || e.Skin != w.skin || e.Ultimate != w.skill || e.Beats != w.beats || (e.Role == "ranged") != w.ranged {
+			t.Fatalf("wrong identity in region %d: %+v", region, e)
+		}
+		for tier, total := range []int{750, 900, 1125} {
+			boss, target := Unit{ID: -1, Rage: r.RageMax}, Unit{ID: 1, HP: 2000}
+			a := tables.action(&boss, &target, nil, 1, 0, region, tier, Bonus{}, nil, nil, nil)
+			if len(a.Hits) != w.beats || target.HP != 2000-total || target.Rage != 15 {
+				t.Fatal("incorrect ultimate budget", w.name, tier, a)
+			}
+			for j, h := range a.Hits {
+				if h.At != 510+290*j/(w.beats-1) || h.FX != w.fx || h.Kind != "ultimate" {
+					t.Fatal("incorrect regional hit", w.name, tier, h)
+				}
+			}
 		}
 	}
 }
@@ -53,7 +116,7 @@ func TestAbyssProgression(t *testing.T) {
 func checkReplay(t *testing.T, tables *Tables, b Battle) map[string]bool {
 	t.Helper()
 	r := tables.Battle
-	if b.Mode != "turn" || len(b.Units) != len(b.Team)+1 || len(b.Events) == 0 || b.RageMax != r.RageMax || b.RoundLimit != r.RoundLimit || len(b.Cells) != len(b.Team) || !tables.ValidCells(b.Cells) {
+	if !r.ValidSpirit(b.Spirit) || b.Mode != "turn" || len(b.Units) != len(b.Team)+1 || len(b.Events) == 0 || b.RageMax != r.RageMax || b.RoundLimit != r.RoundLimit || len(b.Cells) != len(b.Team) || !tables.ValidCells(b.Cells) {
 		t.Fatal("incomplete battle")
 	}
 	state := map[int]Unit{}
@@ -67,7 +130,7 @@ func checkReplay(t *testing.T, tables *Tables, b Battle) map[string]bool {
 				t.Fatal("invalid hero", u)
 			}
 		} else {
-			e := r.Lord
+			e := r.Lords[b.Region]
 			if u.ID != -1 || u.Name != e.Name || u.Ultimate != e.Ultimate || u.Skin != e.Skin || u.Cell != e.Cell || u.Ranged != (e.Role == "ranged") || u.Speed != e.Speed || u.Rage != e.Rage {
 				t.Fatal("invalid enemy", u)
 			}
@@ -94,7 +157,7 @@ rounds:
 			}
 			a := b.Events[index]
 			index++
-			if a.Round != round || a.At != at || a.Hero != actor.ID || len(a.Hits) == 0 || a.Hero*a.Target >= 0 {
+			if a.Tactic == nil || a.Round != round || a.At != at || a.Hero != actor.ID || len(a.Hits) == 0 || a.Hero*a.Target >= 0 {
 				t.Fatal("invalid turn order", a)
 			}
 			kind, first, end := "normal", at+r.NormalHitMs, at+r.NormalMs
@@ -116,7 +179,14 @@ rounds:
 				}
 				last = h.At
 				target.HP -= h.Damage
-				target.Rage = min(b.RageMax, target.Rage+r.RageHit)
+				gain := r.RageHit
+				if h.Kind == "jade" && r.JadeTriggers != nil && !r.JadeTriggers[b.Tier] {
+					gain = 0
+				}
+				if actor.ID < 0 && kind == "ultimate" {
+					gain = portion(3*r.RageHit, j, r.Lords[b.Region].Beats)
+				}
+				target.Rage = min(b.RageMax, target.Rage+gain)
 				if target.HP < 0 || h.HP != target.HP || h.Rage != target.Rage {
 					t.Fatal("incorrect hp or rage", h)
 				}
@@ -176,7 +246,7 @@ func TestBattleTimeline(t *testing.T) {
 	for region, area := range tables.Abyss.Regions {
 		b := tables.Simulate("battle", team, nil, region, 0, kits)
 		chapter := tables.Chapters[area.Chapter-1]
-		if b.BossID != chapter.Cast[3] || b.Units[4].Name != "刑天" || b.Units[4].Ultimate != "干戚裂岳" || b.HP != tables.Abyss.Tiers[0].HP {
+		if b.BossID != chapter.Cast[3] || b.HP != tables.Abyss.Tiers[0].HP {
 			t.Fatal("incorrect boss")
 		}
 		kinds := checkReplay(t, tables, b)
@@ -223,14 +293,14 @@ func TestBattleEffectsAndPartners(t *testing.T) {
 	tables := ledgerTables(t)
 	pair := tables.Progression.Pairs[0]
 	move := tables.Jade.Sets[0].Effects[0]
-	move.Cooldown = 5
+	move.CooldownRounds, move.Cooldown = 0, 5 // Simulate a pre-round-cooldown snapshot.
 	kit := Bonus{Effects: []Technique{move}}
 	heroes := []Unit{{ID: pair[0], HP: 100}, {ID: pair[1], HP: 100}}
 	boss := Unit{ID: -1, HP: 1_000_000}
 	ready := []int{0}
 	run := func(at int) map[string]int {
 		heroes[0].Rage = tables.Battle.RageMax
-		a := tables.action(&heroes[0], &boss, heroes, 1, at, 0, kit, ready)
+		a := tables.action(&heroes[0], &boss, heroes, 1, at, 0, 0, kit, ready, nil, nil)
 		counts := map[string]int{}
 		for _, h := range a.Hits {
 			counts[h.Kind]++
@@ -292,7 +362,7 @@ func TestAbyssInkDouble(t *testing.T) {
 				if !shadow {
 					effects.Effects = []Technique{other}
 				}
-				return tables.action(&h, &foe, []Unit{h, {ID: pair[1], HP: 100}}, 1, 100, 0, effects, make([]int, len(effects.Effects)))
+				return tables.action(&h, &foe, []Unit{h, {ID: pair[1], HP: 100}}, 1, 100, 0, 0, effects, make([]int, len(effects.Effects)), nil, nil)
 			}
 			base, doubled := play(false, 1_000_000), play(true, 1_000_000)
 			if base.Rage != doubled.Rage || base.End != doubled.End {
@@ -348,9 +418,36 @@ func TestTargeting(t *testing.T) {
 	}
 }
 
+func TestLordUltimateTargeting(t *testing.T) {
+	r := ledgerTables(t).Battle
+	lord := Unit{ID: -1, Cell: 4, Rage: r.RageMax}
+	heroes := []Unit{
+		{ID: 10001, Cell: 6, HP: 1}, {ID: 10007, Cell: 0, HP: 1},
+		{ID: 10010, Cell: 3, HP: 1}, {ID: 10002, Cell: 5, HP: 1},
+	}
+	// A guard outside seat 1 cannot intercept, nor can a rear-line caster
+	// standing on that seat. Ignore both, even in the lord's own lane.
+	heroes[2].Cell, heroes[3].Cell = 5, 4
+	var unguarded Tactic
+	if got := r.bossTarget(&lord, heroes, &unguarded); got != &heroes[0] || unguarded.Guard {
+		t.Fatal("unguarded ultimate failed to reach the back line", got)
+	}
+	heroes[2].Cell, heroes[3].Cell = 3, 5
+	// The sentinel intercepts, then the rearmost column wins in order of
+	// lane distance. Ties go to the first living hero in lineup order.
+	for _, i := range []int{3, 2, 0, 1} {
+		var tactic Tactic
+		got := r.bossTarget(&lord, heroes, &tactic)
+		if got != &heroes[i] || tactic.Guard != (i == 3) {
+			t.Fatalf("target %v guard %t, wanted hero %d", got, tactic.Guard, heroes[i].ID)
+		}
+		got.HP = 0
+	}
+}
+
 func TestWipeAndLethalHits(t *testing.T) {
 	tables := ledgerTables(t)
-	e := &tables.Battle.Lord
+	e := &tables.Battle.Lords[0]
 	e.Speed = 1000
 	e.Damage = 1_000_000
 	e.Normal = e.Damage
@@ -448,4 +545,38 @@ func TestStarterFormations(t *testing.T) {
 		t.Fatalf("unexpected starter balance: %v wins across %d formations", wins, count)
 	}
 	t.Logf("starter wins by tier: %v of %d", wins, count)
+}
+
+func TestTwentyRoundCeiling(t *testing.T) {
+	tb := ledgerTables(t)
+	if tb.Battle.RoundLimit != 20 {
+		t.Fatalf("configured round limit = %d", tb.Battle.RoundLimit)
+	}
+	// A defensive party that survives all twenty rounds without breaking armor.
+	team := []int{10002, 10003, 10024, 10030}
+	cells := []int{5, 1, 3, 6}
+	battle := tb.SimulateWithSpirit("limit", team, cells, 0, 0, nil, 3)
+	if battle.RoundLimit != 20 || battle.Reason != "limit" || battle.Win || battle.Events[len(battle.Events)-1].Round != 20 {
+		t.Fatal("expected a completed twenty-round draw counted as a loss")
+	}
+	checkReplay(t, tb, battle)
+	// A recommended party in the second tier can end by knockout after round five.
+	w := tb.Battle.Wards[0]
+	longer := tb.SimulateWithSpirit("win", w.Team, w.Cells, 0, 1, nil, w.Spirit)
+	if !longer.Win || longer.Events[len(longer.Events)-1].Round <= 5 || longer.Events[len(longer.Events)-1].Round >= 20 {
+		t.Fatal("expected a victory after the old ceiling")
+	}
+	checkReplay(t, tb, longer)
+	// Existing five-round snapshots retain their exact limit and timeline.
+	tb.Battle.RoundLimit = 5
+	old := tb.SimulateWithSpirit("before", team, cells, 0, 0, nil, 3)
+	tb.Battle.RoundLimit = 20
+	raw, err := json.Marshal(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replayed, err := tb.Replay(raw)
+	if err != nil || string(replayed) != string(raw) || old.Reason != "limit" || old.RoundLimit != 5 || !reflect.DeepEqual(old.Events, battle.Events[:len(old.Events)]) {
+		t.Fatal("old report was extended or the first five rounds changed", err)
+	}
 }

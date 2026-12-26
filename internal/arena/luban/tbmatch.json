@@ -1,0 +1,12 @@
+[
+  {
+    "initialGap": 3,
+    "expandGap": 5,
+    "expandSeconds": 5,
+    "suggestSeconds": 15,
+    "timeoutSeconds": 45,
+    "onlineSeconds": 8,
+    "pollMs": 1400,
+    "lossStreak": 2
+  }
+]

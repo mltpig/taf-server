@@ -31,6 +31,9 @@ func main() {
 		log.Fatal(err)
 	}
 	defer cfg.Chat.Close()
+	repair, stopRepair := context.WithCancel(context.Background())
+	defer stopRepair()
+	go app.RunSnapshotRepair(repair, db, cfg.Chat)
 
 	container := due.NewContainer()
 	server, err := app.NewServer(db, cfg)

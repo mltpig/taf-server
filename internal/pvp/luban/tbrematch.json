@@ -1,0 +1,27 @@
+[
+  {
+    "untilStage": 6,
+    "hpPct": 140,
+    "damagePct": 115
+  },
+  {
+    "untilStage": 12,
+    "hpPct": 150,
+    "damagePct": 120
+  },
+  {
+    "untilStage": 18,
+    "hpPct": 175,
+    "damagePct": 125
+  },
+  {
+    "untilStage": 24,
+    "hpPct": 220,
+    "damagePct": 140
+  },
+  {
+    "untilStage": 30,
+    "hpPct": 265,
+    "damagePct": 155
+  }
+]

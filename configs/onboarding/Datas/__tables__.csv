@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbLesson,Lesson,true,lesson.csv,id,map,,首次主线决策与预告,,
+,TbGoal,Goal,true,goal.csv,id,map,,主线行动与首胜分流,,

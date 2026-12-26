@@ -1,6 +1,6 @@
-##var,id,name,enemyScale
-##type,int,string,double
-##,难度编号,名称,敌方伤害倍率
-,1,浅渊,1
-,2,幽渊,1.2
-,3,极渊,1.5
+##var,id,name,enemyScale,closedPct,jadeTriggers
+##type,int,string,double,int,bool
+##,难度编号,名称,敌方伤害倍率,未破势伤害百分比,魂玉命中触发首领受击怒气与雷怒
+,1,浅渊,1,10,true
+,2,幽渊,1.2,8,false
+,3,极渊,1.5,6,false

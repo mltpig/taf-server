@@ -35,7 +35,7 @@ publish() {
     fi
 }
 if ! $check; then mkdir -p "$out"; fi
-for name in tbbattle tbskill tbenemy tbtier tbpose tbstage tbboard tbstyle; do
+for name in tbbattle tbskill tbenemy tbtier tbpose tbstage tbboard tbstyle tbdiscipline tbspirit tbward tbspell tbchannel tbintent tbcondition tbpreset tbjadeproc tbfirstreward; do
     publish "$tmp/$name.json" "$out/$name.json"
 done
 if $sync_client; then
@@ -44,5 +44,11 @@ if $sync_client; then
     publish "$tmp/tbenemy.json" "$client/modu_enemies.json"
     publish "$tmp/tbpose.json" "$client/modu_poses.json"
     publish "$tmp/tbstage.json" "$client/modu_stage.json"
+    publish "$tmp/tbdiscipline.json" "$client/modu_disciplines.json"
+    publish "$tmp/tbspirit.json" "$client/modu_spirits.json"
+    publish "$tmp/tbward.json" "$client/modu_wards.json"
+    for item in spell channel intent condition preset jadeproc; do
+        publish "$tmp/tb$item.json" "$client/modu_${item}s.json"
+    done
     publish "$tmp/tbstyle.json" "$client/modu_styles.json"
 fi

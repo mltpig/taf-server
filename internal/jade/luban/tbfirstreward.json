@@ -1,0 +1,20 @@
+[
+  {
+    "key": "hanjiang_frost",
+    "region": 0,
+    "tier": 0,
+    "hero": 10001,
+    "set": 0,
+    "grade": 0,
+    "slots": [
+      3,
+      4,
+      5,
+      0,
+      1,
+      2
+    ],
+    "dust": 12,
+    "rematchDust": 3
+  }
+]

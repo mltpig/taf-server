@@ -1,0 +1,4 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbMirror,Mirror,true,mirror.csv,,one,,两席共用独立演练阵容,,
+,TbDrill,Drill,true,drill.csv,stage,map,,单轮演练与演练对手私有脚本,,
+,TbMatch,Match,true,match.csv,,one,,真人快配的经验差与轮询时限,,

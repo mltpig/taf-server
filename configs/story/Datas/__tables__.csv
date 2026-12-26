@@ -1,0 +1,6 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbStoryStage,StoryStage,true,stage.csv,id,map,,主线阵法与强度,,
+,TbStoryBeast,StoryBeast,true,beast.csv,id,map,,山海异兽,,
+,TbStoryStageV1,StoryStageV1,true,v1/stage.csv,id,map,,迁表前存档兼容,,
+,TbStoryBeastV1,StoryBeastV1,true,v1/beast.csv,id,map,,迁表前异兽兼容,,
+,TbRematch,Rematch,true,rematch.csv,untilStage,map,,带玉困难再战强度,,

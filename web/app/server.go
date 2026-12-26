@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"taf-server/internal/jade"
+	"taf-server/internal/pvp"
 
 	http "github.com/dobyte/due/component/http/v2"
 )
@@ -24,6 +25,7 @@ type api struct {
 	db   *sql.DB
 	chat *Chat
 	jade *jade.Tables
+	pvp  *pvp.Rules
 }
 
 func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
@@ -42,7 +44,11 @@ func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &api{db: db, chat: cfg.Chat, jade: tables}
+	rules, err := pvp.Load()
+	if err != nil {
+		return nil, err
+	}
+	a := &api{db: db, chat: cfg.Chat, jade: tables, pvp: rules}
 	r := server.Proxy().Router()
 	r.Get("/healthz", func(c http.Context) error {
 		ctx, cancel := context.WithTimeout(c.Context(), time.Second)
@@ -58,10 +64,27 @@ func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
 	v1.Post("/updateServerRank", a.handle(true, a.updateRank))
 	v1.Post("/getServerRank", a.handle(true, a.getRank))
 	v1.Post("/getCode", a.handle(true, a.getCode))
+	v1.Post("/formation/preview", a.handle(true, a.formationPreview))
 	v1.Post("/jade/profile", a.handle(true, a.jadeProfile))
+	v1.Post("/jade/loadout", a.handle(true, a.jadeLoadout))
+	if err := validateGuidance(rules); err != nil {
+		return nil, err
+	}
+	for _, op := range []string{"profile", "save", "select", "start", "order", "leave", "ack", "skip"} {
+		v1.Post("/story/"+op, a.handle(true, a.storyRoute(op)))
+	}
 	v1.Post("/jade/action", a.handle(true, a.jadeAction))
 	v1.Post("/jade/start", a.handle(true, a.jadeStart))
+	v1.Post("/jade/command", a.handle(true, a.jadeCommand))
 	v1.Post("/jade/finish", a.handle(true, a.jadeFinish))
+	v1.Post("/jade/claim", a.handle(true, a.jadeClaim))
+	a.registerJadeRematch(v1)
+	if err := a.registerPractice(v1); err != nil {
+		return nil, err
+	}
+	if err := a.registerArena(v1); err != nil {
+		return nil, err
+	}
 	if a.chat != nil {
 		v1.Post("/chat/ticket", a.handle(true, a.chat.ticket))
 		v1.Post("/chat/history", a.handle(true, a.chat.history))

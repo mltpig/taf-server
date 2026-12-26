@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "roomMs": 600000,
+    "firstMs": 55000,
+    "decisionMs": 35000,
+    "timeoutLimit": 2,
+    "roundLimit": 20,
+    "rageMax": 100,
+    "rageAttack": 40,
+    "rageHit": 5,
+    "manaMax": 5,
+    "startMana": 3,
+    "manaGain": 1,
+    "normalPower": 180,
+    "ultimatePower": 110,
+    "normalMs": 620,
+    "ultimateMs": 1050,
+    "normalHitMs": 280,
+    "ultimateHitMs": 510,
+    "recoverMs": 250,
+    "blockReductionPct": 40,
+    "critDamagePct": 150,
+    "ultimateHoldMs": 530,
+    "spiritMax": 100
+  }
+]

@@ -2,16 +2,11 @@ package app
 
 import (
 	"bytes"
-	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"log"
-	"time"
 
 	"taf-server/internal/jade"
-
-	"github.com/redis/go-redis/v9"
 )
 
 // Mutations and request receipts share the player lock and MySQL transaction.
@@ -20,18 +15,13 @@ import (
 type jadeTx struct {
 	request
 	*sql.Tx
-	cache   *redis.Client
-	writes  map[string][]byte
+	*snapshotCache
 	profile *jade.Ledger
 }
 
 func (a *api) withJade(r request, fn func(*jadeTx) (object, error)) (object, error) {
-	j := &jadeTx{request: r, writes: make(map[string][]byte)}
-	if a.chat != nil {
-		j.cache = a.chat.cache
-	}
-	data, err := a.withPlayer(r, func(tx *sql.Tx) (object, error) {
-		j.Tx = tx
+	return a.withSnapshots(r, func(tx *sql.Tx, c *snapshotCache) (object, error) {
+		j := &jadeTx{request: r, Tx: tx, snapshotCache: c}
 		raw, err := j.snapshot("")
 		switch {
 		case errors.Is(err, sql.ErrNoRows):
@@ -55,20 +45,6 @@ func (a *api) withJade(r request, fn func(*jadeTx) (object, error)) (object, err
 		}
 		return fn(j)
 	})
-	if err == nil && j.cache != nil && len(j.writes) > 0 {
-		ctx, cancel := context.WithTimeout(r, 150*time.Millisecond)
-		defer cancel()
-		_, e := j.cache.Pipelined(ctx, func(p redis.Pipeliner) error {
-			for key, value := range j.writes {
-				p.Set(ctx, key, value, 30*time.Minute)
-			}
-			return nil
-		})
-		if e != nil {
-			log.Printf("jade cache fill: %v", e)
-		}
-	}
-	return data, err
 }
 
 func (j *jadeTx) key(id string) string {
@@ -80,30 +56,13 @@ func (j *jadeTx) key(id string) string {
 }
 
 func (j *jadeTx) snapshot(id string) ([]byte, error) {
-	var hash, raw []byte
 	meta, body := "SELECT snapshot_hash FROM jade_profiles WHERE uid=?", "SELECT snapshot FROM jade_profiles WHERE uid=?"
 	args := []any{j.uid}
 	if id != "" {
 		meta, body = "SELECT timeline_hash FROM jade_battles WHERE uid=? AND battle_id=?", "SELECT UNCOMPRESS(timeline) FROM jade_battles WHERE uid=? AND battle_id=?"
 		args = append(args, id)
 	}
-	key := j.key(id)
-	if j.cache != nil {
-		if err := j.QueryRowContext(j, meta, args...).Scan(&hash); err != nil {
-			return nil, err
-		}
-		ctx, cancel := context.WithTimeout(j, 100*time.Millisecond)
-		cached, err := j.cache.Get(ctx, key).Bytes()
-		cancel()
-		if err == nil && bytes.Equal(hash, digest(string(cached))) {
-			return cached, nil
-		}
-	}
-	if err := j.QueryRowContext(j, body, args...).Scan(&raw); err != nil {
-		return nil, err
-	}
-	j.writes[key] = raw
-	return raw, nil
+	return j.readSnapshot(j, j.Tx, j.key(id), meta, body, args...)
 }
 
 func (j *jadeTx) save() error {
@@ -111,7 +70,7 @@ func (j *jadeTx) save() error {
 	if err != nil {
 		return err
 	}
-	j.writes[j.key("")] = raw
+	j.put(j.key(""), raw)
 	_, err = j.ExecContext(j, `INSERT INTO jade_profiles(uid,snapshot,snapshot_hash) VALUES(?,?,?) AS new
  ON DUPLICATE KEY UPDATE snapshot=new.snapshot,snapshot_hash=new.snapshot_hash`, j.uid, raw, digest(string(raw)))
 	return err
@@ -146,4 +105,46 @@ func (j *jadeTx) active() (string, error) {
 		return "", nil
 	}
 	return id, err
+}
+
+// Keep pre-rolled loot out of public replays. Verify the complete private
+// settlement document under the same player lock as reward delivery.
+const settlementJSON = `CAST(JSON_OBJECT('ready',ready_ms,'region',region,'tier',tier,
+	'win',win=1,'loot',loot,'dust',dust,'settled',settled=1,
+	'pending',EXISTS(SELECT 1 FROM turn_sessions t WHERE t.battle_id=jade_battles.battle_id AND t.mode='abyss'))
+	AS CHAR CHARACTER SET utf8mb4)`
+const settlementRow = " FROM jade_battles WHERE uid=? AND battle_id=?"
+const settlementBody = "SELECT " + settlementJSON + settlementRow
+
+type jadeSettlement struct {
+	Ready                 int64
+	Region, Tier, Dust    int
+	Win, Settled, Pending bool
+	Loot                  []jade.Jade
+}
+
+func (j *jadeTx) settlementKey(id string) string {
+	return "taf:jade:" + j.uid + ":settlement:" + id
+}
+
+func (j *jadeTx) cacheSettlement(id string) error {
+	if j.client == nil {
+		return nil
+	}
+	var raw []byte
+	if err := j.QueryRowContext(j, settlementBody, j.uid, id).Scan(&raw); err != nil {
+		return err
+	}
+	j.put(j.settlementKey(id), raw)
+	return nil
+}
+
+func (j *jadeTx) settlement(id string) (jadeSettlement, error) {
+	var result jadeSettlement
+	raw, err := j.readSnapshot(j, j.Tx, j.settlementKey(id),
+		"SELECT UNHEX(SHA2("+settlementJSON+",256))"+settlementRow, settlementBody, j.uid, id)
+	if err == nil {
+		err = json.Unmarshal(raw, &result)
+	}
+	return result, err
 }

@@ -1,0 +1,4 @@
+##var,key,region,tier,hero,set,grade,slots,dust,rematchDust
+##type,string,int,int,int,int,int,"(list#sep=|),int",int,int
+##,账号领取键,区域下标,难度下标,推荐侠客,套装下标,品级下标,缺位补发顺序,齐套折算玉髓,带玉再战每阵首胜玉髓
+,hanjiang_frost,0,0,10001,0,0,3|4|5|0|1|2,12,3

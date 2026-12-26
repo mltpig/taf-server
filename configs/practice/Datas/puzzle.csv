@@ -1,0 +1,10 @@
+##var,id,anchor,zone,title,stage,team,cells,spirit,opening,mana,budget,objective,survivors,goal
+##type,int,string,string,string,int,"(list#sep=|),int","(list#sep=|),int",int,int,int,int,string,int,string
+##,轮换次序,首期周一,时区,题名,关卡下标,固定阵容,格下标,守护,从第几轮接手,接手灵力,可用轮数,目标类型,最低生还人数,目标文案
+,1,2026-12-21,Asia/Shanghai,雷鼓将鸣,5,10001|10010|10006|10007|10002,2|3|6|8|5,1,2,2,2,lord,1,{budget}轮内击退{lord}
+,2,2026-12-21,Asia/Shanghai,火中同行,1,10001|10010|10006|10007|10002,2|3|6|8|5,1,6,2,1,survive,4,守住{budget}轮，至少{survivors}人生还
+,3,2026-12-21,Asia/Shanghai,绕过前卫,2,10001|10010|10006|10007|10002,2|3|6|8|5,1,3,2,2,lord,1,{budget}轮内击退{lord}
+,4,2026-12-21,Asia/Shanghai,裂岳齐归,4,10001|10010|10006|10007|10002,2|3|6|8|5,1,2,2,3,survive,5,守住{budget}轮，至少{survivors}人生还
+,5,2026-12-21,Asia/Shanghai,火雨追击,1,10001|10010|10006|10007|10002,2|3|6|8|5,1,4,2,3,lord,1,{budget}轮内击退{lord}
+,6,2026-12-21,Asia/Shanghai,寸怒之争,4,10001|10010|10006|10007|10002,2|3|6|8|5,1,4,2,2,lord,1,{budget}轮内击退{lord}
+,7,2026-12-21,Asia/Shanghai,谷雨守阵,2,10001|10010|10006|10007|10002,2|3|6|8|5,1,3,2,1,survive,5,守住{budget}轮，至少{survivors}人生还

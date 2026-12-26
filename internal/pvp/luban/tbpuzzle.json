@@ -1,0 +1,198 @@
+[
+  {
+    "id": 1,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "雷鼓将鸣",
+    "stage": 5,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 2,
+    "mana": 2,
+    "budget": 2,
+    "objective": "lord",
+    "survivors": 1,
+    "goal": "{budget}轮内击退{lord}"
+  },
+  {
+    "id": 2,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "火中同行",
+    "stage": 1,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 6,
+    "mana": 2,
+    "budget": 1,
+    "objective": "survive",
+    "survivors": 4,
+    "goal": "守住{budget}轮，至少{survivors}人生还"
+  },
+  {
+    "id": 3,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "绕过前卫",
+    "stage": 2,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 3,
+    "mana": 2,
+    "budget": 2,
+    "objective": "lord",
+    "survivors": 1,
+    "goal": "{budget}轮内击退{lord}"
+  },
+  {
+    "id": 4,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "裂岳齐归",
+    "stage": 4,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 2,
+    "mana": 2,
+    "budget": 3,
+    "objective": "survive",
+    "survivors": 5,
+    "goal": "守住{budget}轮，至少{survivors}人生还"
+  },
+  {
+    "id": 5,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "火雨追击",
+    "stage": 1,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 4,
+    "mana": 2,
+    "budget": 3,
+    "objective": "lord",
+    "survivors": 1,
+    "goal": "{budget}轮内击退{lord}"
+  },
+  {
+    "id": 6,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "寸怒之争",
+    "stage": 4,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 4,
+    "mana": 2,
+    "budget": 2,
+    "objective": "lord",
+    "survivors": 1,
+    "goal": "{budget}轮内击退{lord}"
+  },
+  {
+    "id": 7,
+    "anchor": "2026-12-21",
+    "zone": "Asia/Shanghai",
+    "title": "谷雨守阵",
+    "stage": 2,
+    "team": [
+      10001,
+      10010,
+      10006,
+      10007,
+      10002
+    ],
+    "cells": [
+      2,
+      3,
+      6,
+      8,
+      5
+    ],
+    "spirit": 1,
+    "opening": 3,
+    "mana": 2,
+    "budget": 1,
+    "objective": "survive",
+    "survivors": 5,
+    "goal": "守住{budget}轮，至少{survivors}人生还"
+  }
+]

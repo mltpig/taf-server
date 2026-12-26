@@ -15,6 +15,15 @@ import (
 //go:embed schema.sql
 var schema string
 
+//go:embed pvp.sql
+var pvpSchema string
+
+//go:embed story.sql
+var storySchema string
+
+//go:embed jade_rematch.sql
+var jadeRematchSchema string
+
 //go:embed gifts.json
 var gifts []byte
 
@@ -45,7 +54,7 @@ func Open(ctx context.Context, addr, password string) (*sql.DB, error) {
 }
 
 func initSchema(ctx context.Context, db *sql.DB) error {
-	for stmt := range strings.SplitSeq(schema, ";") {
+	for stmt := range strings.SplitSeq(schema+"\n"+pvpSchema+"\n"+storySchema+"\n"+jadeRematchSchema, ";") {
 		if strings.TrimSpace(stmt) == "" {
 			continue
 		}

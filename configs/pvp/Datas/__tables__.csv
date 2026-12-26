@@ -1,0 +1,8 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbRule,Rule,true,rule.csv,,one,,约战时限与战斗节奏,,
+,TbFormation,Formation,true,formation.csv,,one,,初始队伍及护卫,,
+,TbOrder,Order,true,order.csv,id,map,,双方暗选通灵,,
+,TbHero,Hero,true,../../jade/Datas/skill.csv,id,map,,公共侠客技能与数值只读,,
+,TbScale,Scale,true,scale.csv,id,map,,独立竞技倍率与护卫资格,,
+,TbPassive,Passive,true,passive.csv,id,map,,侠客专属被动与积势条件,,
+,TbSpirit,Spirit,true,spirit.csv,id,map,,通灵守护及额外积势,,

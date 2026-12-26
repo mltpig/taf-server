@@ -1,0 +1,6 @@
+##var,stage,side,priority,attacker,actions,allowed,hintSkill,hintTarget,visible,retry,enemySkill,targets,weights
+##type,int,int,int,int,int,"(list#sep=|),int",int,int,bool,bool,int,"(list#sep=|),int","(list#sep=|),int"
+##,演练段,玩家席,同速优先席,观察出手席,观察出手次数,可下令编号含留手,引导灵令,引导目标带席位符号,对手令明示,允许原令重试,对手令,对手可选目标带席位符号,建档抽取权重
+,1,0,1,0,2,0|1,1,-10010,true,true,0,0,1
+,2,1,0,0,2,0|2,2,-10010,true,true,1,-10010,1
+,3,0,1,0,2,0|1|2|3|4,0,0,false,true,2,-10010|-10006,4|1

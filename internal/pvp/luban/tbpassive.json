@@ -1,0 +1,192 @@
+[
+  {
+    "id": 10002,
+    "name": "铁壁",
+    "effect": "block",
+    "condition": "guard",
+    "hint": "护卫拦截",
+    "initial": 35,
+    "gain": 45,
+    "threshold": 0
+  },
+  {
+    "id": 10019,
+    "name": "金身",
+    "effect": "block",
+    "condition": "incomingNormal",
+    "hint": "受到普攻",
+    "initial": 25,
+    "gain": 38,
+    "threshold": 0
+  },
+  {
+    "id": 10023,
+    "name": "守拙",
+    "effect": "block",
+    "condition": "selfHp",
+    "hint": "气血≤{threshold}%时受击",
+    "initial": 40,
+    "gain": 45,
+    "threshold": 60
+  },
+  {
+    "id": 10007,
+    "name": "掠影",
+    "effect": "dodge",
+    "condition": "incomingNormal",
+    "hint": "受到普攻",
+    "initial": 30,
+    "gain": 35,
+    "threshold": 0
+  },
+  {
+    "id": 10018,
+    "name": "追风",
+    "effect": "dodge",
+    "condition": "incomingRanged",
+    "hint": "受到远攻",
+    "initial": 20,
+    "gain": 25,
+    "threshold": 0
+  },
+  {
+    "id": 10027,
+    "name": "残影",
+    "effect": "dodge",
+    "condition": "incomingMelee",
+    "hint": "受到近战攻击",
+    "initial": 25,
+    "gain": 42,
+    "threshold": 0
+  },
+  {
+    "id": 10010,
+    "name": "冰魄",
+    "effect": "immune",
+    "condition": "incomingUltimate",
+    "hint": "受到绝招",
+    "initial": 25,
+    "gain": 55,
+    "threshold": 0
+  },
+  {
+    "id": 10009,
+    "name": "归元",
+    "effect": "immune",
+    "condition": "selfHp",
+    "hint": "气血≤{threshold}%时受击",
+    "initial": 30,
+    "gain": 30,
+    "threshold": 50
+  },
+  {
+    "id": 10030,
+    "name": "余音",
+    "effect": "immune",
+    "condition": "selfRage",
+    "hint": "怒气≥{threshold}时受击",
+    "initial": 40,
+    "gain": 40,
+    "threshold": 75
+  },
+  {
+    "id": 10001,
+    "name": "血锋",
+    "effect": "crit",
+    "condition": "castUltimate",
+    "hint": "施放绝招",
+    "initial": 25,
+    "gain": 55,
+    "threshold": 0
+  },
+  {
+    "id": 10003,
+    "name": "穿云",
+    "effect": "crit",
+    "condition": "faster",
+    "hint": "快于目标时攻击",
+    "initial": 20,
+    "gain": 30,
+    "threshold": 0
+  },
+  {
+    "id": 10006,
+    "name": "焚心",
+    "effect": "crit",
+    "condition": "targetHp",
+    "hint": "攻击气血≤{threshold}%的目标",
+    "initial": 40,
+    "gain": 40,
+    "threshold": 50
+  },
+  {
+    "id": 10004,
+    "name": "逆潮",
+    "effect": "dodge",
+    "condition": "afterUltimate",
+    "hint": "上次出手为绝招时受击",
+    "initial": 35,
+    "gain": 45,
+    "threshold": 0
+  },
+  {
+    "id": 10011,
+    "name": "凝朱",
+    "effect": "block",
+    "condition": "beforeTurnUltimate",
+    "hint": "本轮出手前受绝招",
+    "initial": 35,
+    "gain": 50,
+    "threshold": 0
+  },
+  {
+    "id": 10017,
+    "name": "定羽",
+    "effect": "crit",
+    "condition": "sameLane",
+    "hint": "命中同路目标",
+    "initial": 10,
+    "gain": 24,
+    "threshold": 0
+  },
+  {
+    "id": 10021,
+    "name": "牵影",
+    "effect": "crit",
+    "condition": "allyUltimate",
+    "hint": "命中近两轮被队友绝招打伤的目标",
+    "initial": 60,
+    "gain": 50,
+    "threshold": 0
+  },
+  {
+    "id": 10024,
+    "name": "留瘴",
+    "effect": "crit",
+    "condition": "repeatTarget",
+    "hint": "再次命中上轮命中的目标",
+    "initial": 15,
+    "gain": 34,
+    "threshold": 0
+  },
+  {
+    "id": 10025,
+    "name": "花界",
+    "effect": "immune",
+    "condition": "afterBloom",
+    "hint": "绝招命中后至下轮末首次受击",
+    "initial": 40,
+    "gain": 60,
+    "threshold": 0
+  },
+  {
+    "id": 10029,
+    "name": "镇岸",
+    "effect": "block",
+    "condition": "frontOrLane",
+    "hint": "站前排受击或受到同路攻击",
+    "initial": 25,
+    "gain": 25,
+    "threshold": 0
+  }
+]

@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "roundLimit": 5,
+    "roundLimit": 20,
     "rageMax": 100,
     "rageAttack": 40,
     "rageHit": 5,
@@ -10,6 +10,11 @@
     "normalHitMs": 340,
     "ultimateHitMs": 510,
     "recoverMs": 250,
-    "attackScale": 3.3
+    "attackScale": 3.7,
+    "defenseBase": 100,
+    "breakCap": 80,
+    "weakenCap": 60,
+    "finishPct": 50,
+    "enemyPower": 2.5
   }
 ]

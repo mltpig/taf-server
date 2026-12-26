@@ -1,0 +1,73 @@
+[
+  {
+    "stage": 1,
+    "side": 0,
+    "priority": 1,
+    "attacker": 0,
+    "actions": 2,
+    "allowed": [
+      0,
+      1
+    ],
+    "hintSkill": 1,
+    "hintTarget": -10010,
+    "visible": true,
+    "retry": true,
+    "enemySkill": 0,
+    "targets": [
+      0
+    ],
+    "weights": [
+      1
+    ]
+  },
+  {
+    "stage": 2,
+    "side": 1,
+    "priority": 0,
+    "attacker": 0,
+    "actions": 2,
+    "allowed": [
+      0,
+      2
+    ],
+    "hintSkill": 2,
+    "hintTarget": -10010,
+    "visible": true,
+    "retry": true,
+    "enemySkill": 1,
+    "targets": [
+      -10010
+    ],
+    "weights": [
+      1
+    ]
+  },
+  {
+    "stage": 3,
+    "side": 0,
+    "priority": 1,
+    "attacker": 0,
+    "actions": 2,
+    "allowed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "hintSkill": 0,
+    "hintTarget": 0,
+    "visible": false,
+    "retry": true,
+    "enemySkill": 2,
+    "targets": [
+      -10010,
+      -10006
+    ],
+    "weights": [
+      4,
+      1
+    ]
+  }
+]

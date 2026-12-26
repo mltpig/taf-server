@@ -1,0 +1,11 @@
+##var,id,stage,round,trigger,subject,mode,level,pause,reveal,copy,feedback,period,cells
+##type,string,int,int,string,int,string,string,bool,string,string,string,int,"(list#sep=|),int"
+##,步骤,零基关号,最早轮,触发条件,优先侠客或阵主用0,建议灵令,提示级别,首次停表,允许预告已锁模式,文案,战报观察事件,周期,受威胁格下标
+,hold,0,1,opening,0,pass,demo,true,,hold,intercept,0,
+,protect,0,2,guard,0,ward,choice,true,charge,protect,absorb,0,
+,rain,1,1,positions,0,,cells,true,,rain,exposure,2,0|3|6
+,bypass,2,1,screen,0,focus,hint,false,,bypass,landings,0,
+,armor,3,2,chargeable,10010,charge,hint,false,,armor,ultimate,0,
+,reserve,4,1,reserve,0,drain,warning,false,,reserve,,0,
+,threat,4,2,full,0,drain,warning,false,,threat,rage,0,
+,drum,5,1,interval,0,,clock,false,,drum,,3,

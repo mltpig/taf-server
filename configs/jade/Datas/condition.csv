@@ -1,0 +1,12 @@
+##var,id,key,name,desc
+##type,int,string,string,string
+##,编号,代码,简称,说明
+,1,always,就绪,可用即施放
+,2,danger,濒危,我方有人生命不超过35%
+,3,ultimate,敌满怒,敌方怒气已满
+,4,closed,未破势,敌方护势仍在
+,5,rage,敌高怒,敌方怒气达到70%
+,6,wounded,负伤,我方有人生命不超过70%
+,7,fallen,阵亡,我方已有侠客阵亡
+,8,negative,受制,我方有人身中负面效果
+,9,open,已破势,敌方已破势

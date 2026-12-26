@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbPractice,Practice,true,practice.csv,id,map,,逐阵复练与印记,,
+,TbPuzzle,Puzzle,true,puzzle.csv,id,map,,山海日周同池残局,,

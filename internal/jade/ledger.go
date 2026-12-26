@@ -8,11 +8,24 @@ import (
 )
 
 type Ledger struct {
-	Next  int              `json:"next"`
-	Dust  int              `json:"dust"`
-	Bag   []Jade           `json:"bag"`
-	Plans map[string][]int `json:"plans"`
-	Best  map[int]int      `json:"best"`
+	Loadout *Loadout         `json:"loadout,omitempty"`
+	Next    int              `json:"next"`
+	Dust    int              `json:"dust"`
+	Bag     []Jade           `json:"bag"`
+	Plans   map[string][]int `json:"plans"`
+	Best    map[int]int      `json:"best"`
+}
+
+// Loadout is saved separately from an active battle's immutable formation.
+type Loadout struct {
+	Rev   int   `json:"rev"`
+	Team  []int `json:"team"`
+	Cells []int `json:"cells"`
+}
+
+func (t *Tables) DefaultLoadout() *Loadout {
+	f := t.Five.Default
+	return &Loadout{Rev: 1, Team: slices.Clone(f.Team), Cells: slices.Clone(f.Cells)}
 }
 
 type Jade struct {
@@ -69,6 +82,7 @@ func (d *Ledger) add(item Jade) Jade {
 func (t *Tables) Fresh() *Ledger {
 	j := &t.Jade
 	d := &Ledger{Next: 1, Bag: make([]Jade, 0, j.Starter), Plans: map[string][]int{}, Best: map[int]int{}}
+	d.Loadout = t.DefaultLoadout()
 	for slot := range j.Starter {
 		d.add(j.roll(j.StarterSet, slot, 0))
 	}
@@ -98,6 +112,8 @@ func (t *Tables) Apply(d *Ledger, a Action) bool {
 		return false
 	}
 	switch a.Op {
+	case "fit":
+		return validIndex(a.Set, len(j.Sets)) && d.fitSet(a.ID, *a.Set, len(j.Slots))
 	case "save", "load", "auto":
 		if a.Index < 0 || a.Index >= j.Profiles {
 			return false

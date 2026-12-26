@@ -1,0 +1,4 @@
+##var,id,roomMs,firstMs,decisionMs,timeoutLimit,roundLimit,rageMax,rageAttack,rageHit,manaMax,startMana,manaGain,normalPower,ultimatePower,normalMs,ultimateMs,normalHitMs,ultimateHitMs,recoverMs,blockReductionPct,critDamagePct,ultimateHoldMs,spiritMax
+##type,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int
+##,编号,候场毫秒,首轮决策毫秒,后续决策毫秒,连续超时判负,回合上限,怒气上限,普攻加怒,挨一招加怒,灵力上限,初始灵力,每轮回灵,普攻基础伤害,大招每段基础伤害,普攻时长,绝技时长,普攻首次命中,绝技首次命中,收势时长,格挡减伤百分比,暴击总倍率百分比,每次绝技额外演出毫秒,被动触发所需势
+,1,600000,55000,35000,2,20,100,40,5,5,3,1,180,110,620,1050,280,510,250,40,150,530,100

@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "school": "physical",
+    "armor": 130,
+    "resist": 127,
+    "trait": "armor",
+    "threshold": 60,
+    "desc": "破甲达到60%",
+    "advice": "顾雁行先手破甲，沈照红跟进",
+    "team": [
+      10002,
+      10007,
+      10001,
+      10017
+    ],
+    "cells": [
+      5,
+      1,
+      3,
+      6
+    ],
+    "spirit": 1,
+    "attackPct": [
+      100,
+      100,
+      100
+    ],
+    "rampRounds": 0,
+    "attackOnOpen": false
+  },
+  {
+    "id": 2,
+    "school": "arcane",
+    "armor": 90,
+    "resist": 145,
+    "trait": "resist",
+    "threshold": 60,
+    "desc": "破法达到60%",
+    "advice": "桑寄舟先手破法，祝飞焰跟进",
+    "team": [
+      10019,
+      10027,
+      10006,
+      10011
+    ],
+    "cells": [
+      5,
+      1,
+      3,
+      6
+    ],
+    "spirit": 2,
+    "attackPct": [
+      100,
+      100,
+      100
+    ],
+    "rampRounds": 0,
+    "attackOnOpen": false
+  },
+  {
+    "id": 3,
+    "school": "physical",
+    "armor": 49,
+    "resist": 38,
+    "trait": "weaken",
+    "threshold": 50,
+    "desc": "削攻达到50%",
+    "advice": "秦听雨削攻，高难夔牛逐轮增伤",
+    "team": [
+      10023,
+      10003,
+      10010,
+      10006
+    ],
+    "cells": [
+      5,
+      1,
+      3,
+      6
+    ],
+    "spirit": 3,
+    "attackPct": [
+      100,
+      225,
+      250
+    ],
+    "rampRounds": 5,
+    "attackOnOpen": false
+  },
+  {
+    "id": 4,
+    "school": "physical",
+    "armor": 150,
+    "resist": 35,
+    "trait": "guard",
+    "threshold": 60,
+    "desc": "前卫守1号位且破甲达到60%",
+    "advice": "陆横舟守1号位，高难破势降攻",
+    "team": [
+      10002,
+      10018,
+      10001,
+      10029
+    ],
+    "cells": [
+      5,
+      1,
+      3,
+      6
+    ],
+    "spirit": 1,
+    "attackPct": [
+      100,
+      95,
+      88
+    ],
+    "rampRounds": 0,
+    "attackOnOpen": true
+  },
+  {
+    "id": 5,
+    "school": "arcane",
+    "armor": 48,
+    "resist": 48,
+    "trait": "dual",
+    "threshold": 35,
+    "desc": "破甲和破法各达到35%",
+    "advice": "顾雁行与白凝霜同时在场",
+    "team": [
+      10019,
+      10007,
+      10010,
+      10001
+    ],
+    "cells": [
+      5,
+      1,
+      3,
+      6
+    ],
+    "spirit": 3,
+    "attackPct": [
+      100,
+      100,
+      100
+    ],
+    "rampRounds": 0,
+    "attackOnOpen": false
+  }
+]

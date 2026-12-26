@@ -1,0 +1,15 @@
+##var,id,stage,trigger,skip,complete,entry,copy,priority
+##type,string,int,string,string,string,string,string,int
+##,目标,零基关号或通配,前置事件,跳过条件,完成事件,入口,文案,优先级
+,resume,-1,playing,never,settled,resume,resume,120
+,report,-1,settled,never,leave,resume,report,110
+,defend,0,selected,skipped,win,start,defend,80
+,move,1,selected,skipped,win,start,move,80
+,lord,2,selected,skipped,win,start,lord,80
+,charge,3,selected,skipped,win,start,charge,80
+,restrain,4,selected,skipped,win,start,restrain,80
+,listen,5,selected,skipped,win,start,listen,80
+,advance,-1,selected,never,win,start,advance,10
+,again,-1,cleared,never,win,start,again,10
+,jade,2,firstWin,skipped,leave,jade,jade,60
+,arena,5,firstWin,skipped,leave,arena,arena,60

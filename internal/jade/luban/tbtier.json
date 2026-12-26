@@ -2,16 +2,22 @@
   {
     "id": 1,
     "name": "浅渊",
-    "enemyScale": 1
+    "enemyScale": 1,
+    "closedPct": 10,
+    "jadeTriggers": true
   },
   {
     "id": 2,
     "name": "幽渊",
-    "enemyScale": 1.2
+    "enemyScale": 1.2,
+    "closedPct": 8,
+    "jadeTriggers": false
   },
   {
     "id": 3,
     "name": "极渊",
-    "enemyScale": 1.5
+    "enemyScale": 1.5,
+    "closedPct": 6,
+    "jadeTriggers": false
   }
 ]

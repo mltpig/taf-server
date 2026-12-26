@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "点杀",
+    "cost": 2,
+    "mode": "focus",
+    "aim": "enemy",
+    "value": 2,
+    "hint": "前{value}次出手绕过护卫集火目标"
+  },
+  {
+    "id": 2,
+    "name": "金钟",
+    "cost": 2,
+    "mode": "ward",
+    "aim": "ally",
+    "value": 500,
+    "hint": "本回合吸收{value}伤害并抵消点杀或镇魂"
+  },
+  {
+    "id": 3,
+    "name": "镇魂",
+    "cost": 1,
+    "mode": "drain",
+    "aim": "enemy",
+    "value": 60,
+    "hint": "行动前削减目标{value}怒气"
+  },
+  {
+    "id": 4,
+    "name": "传功",
+    "cost": 2,
+    "mode": "charge",
+    "aim": "ally",
+    "value": 45,
+    "hint": "行动前为目标增加{value}怒气"
+  }
+]

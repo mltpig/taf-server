@@ -1,0 +1,7 @@
+##var,id,name,cost,mode,aim,value,hint
+##type,int,string,int,string,string,int,string
+##,编号,术名,灵力消耗,机制,目标,效果数值,选招提示
+,1,点杀,2,focus,enemy,2,前{value}次出手绕过护卫集火目标
+,2,金钟,2,ward,ally,500,本回合吸收{value}伤害并抵消点杀或镇魂
+,3,镇魂,1,drain,enemy,60,行动前削减目标{value}怒气
+,4,传功,2,charge,ally,45,行动前为目标增加{value}怒气

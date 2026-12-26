@@ -1,0 +1,122 @@
+[
+  {
+    "id": "resume",
+    "stage": -1,
+    "trigger": "playing",
+    "skip": "never",
+    "complete": "settled",
+    "entry": "resume",
+    "copy": "resume",
+    "priority": 120
+  },
+  {
+    "id": "report",
+    "stage": -1,
+    "trigger": "settled",
+    "skip": "never",
+    "complete": "leave",
+    "entry": "resume",
+    "copy": "report",
+    "priority": 110
+  },
+  {
+    "id": "defend",
+    "stage": 0,
+    "trigger": "selected",
+    "skip": "skipped",
+    "complete": "win",
+    "entry": "start",
+    "copy": "defend",
+    "priority": 80
+  },
+  {
+    "id": "move",
+    "stage": 1,
+    "trigger": "selected",
+    "skip": "skipped",
+    "complete": "win",
+    "entry": "start",
+    "copy": "move",
+    "priority": 80
+  },
+  {
+    "id": "lord",
+    "stage": 2,
+    "trigger": "selected",
+    "skip": "skipped",
+    "complete": "win",
+    "entry": "start",
+    "copy": "lord",
+    "priority": 80
+  },
+  {
+    "id": "charge",
+    "stage": 3,
+    "trigger": "selected",
+    "skip": "skipped",
+    "complete": "win",
+    "entry": "start",
+    "copy": "charge",
+    "priority": 80
+  },
+  {
+    "id": "restrain",
+    "stage": 4,
+    "trigger": "selected",
+    "skip": "skipped",
+    "complete": "win",
+    "entry": "start",
+    "copy": "restrain",
+    "priority": 80
+  },
+  {
+    "id": "listen",
+    "stage": 5,
+    "trigger": "selected",
+    "skip": "skipped",
+    "complete": "win",
+    "entry": "start",
+    "copy": "listen",
+    "priority": 80
+  },
+  {
+    "id": "advance",
+    "stage": -1,
+    "trigger": "selected",
+    "skip": "never",
+    "complete": "win",
+    "entry": "start",
+    "copy": "advance",
+    "priority": 10
+  },
+  {
+    "id": "again",
+    "stage": -1,
+    "trigger": "cleared",
+    "skip": "never",
+    "complete": "win",
+    "entry": "start",
+    "copy": "again",
+    "priority": 10
+  },
+  {
+    "id": "jade",
+    "stage": 2,
+    "trigger": "firstWin",
+    "skip": "skipped",
+    "complete": "leave",
+    "entry": "jade",
+    "copy": "jade",
+    "priority": 60
+  },
+  {
+    "id": "arena",
+    "stage": 5,
+    "trigger": "firstWin",
+    "skip": "skipped",
+    "complete": "leave",
+    "entry": "arena",
+    "copy": "arena",
+    "priority": 60
+  }
+]

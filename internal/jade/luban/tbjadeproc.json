@@ -1,0 +1,27 @@
+[
+  {
+    "mode": "burst",
+    "cooldownRounds": 1,
+    "hint": "寒霜追击当前目标"
+  },
+  {
+    "mode": "field",
+    "cooldownRounds": 1,
+    "hint": "烈焰连击当前目标"
+  },
+  {
+    "mode": "chain",
+    "cooldownRounds": 1,
+    "hint": "落雷追击当前目标"
+  },
+  {
+    "mode": "fan",
+    "cooldownRounds": 1,
+    "hint": "飞剑追击当前目标"
+  },
+  {
+    "mode": "echo",
+    "cooldownRounds": 0,
+    "hint": "墨影等额复制普攻和绝招的每一段直击"
+  }
+]

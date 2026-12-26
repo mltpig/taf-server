@@ -300,5 +300,65 @@
     "art": "tide",
     "folio": "regent",
     "pin": "grip"
+  },
+  {
+    "id": -4,
+    "routine": [
+      "floodCoil",
+      "floodRush"
+    ],
+    "finisher": "floodDeluge",
+    "stepPct": 95,
+    "risePct": 95,
+    "projectile": "ice",
+    "filmHeight": 258,
+    "art": "flood",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": -5,
+    "routine": [
+      "cinderPeck",
+      "cinderDive"
+    ],
+    "finisher": "cinderSun",
+    "stepPct": 118,
+    "risePct": 96,
+    "projectile": "fire",
+    "filmHeight": 258,
+    "art": "cinder",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": -6,
+    "routine": [
+      "thunderStamp",
+      "thunderRam"
+    ],
+    "finisher": "thunderDrum",
+    "stepPct": 106,
+    "risePct": 84,
+    "projectile": "ink",
+    "filmHeight": 258,
+    "art": "thunder",
+    "folio": "",
+    "pin": "edge"
+  },
+  {
+    "id": -7,
+    "routine": [
+      "phantomClaw",
+      "phantomWisp"
+    ],
+    "finisher": "phantomVeil",
+    "stepPct": 95,
+    "risePct": 88,
+    "projectile": "thread",
+    "filmHeight": 258,
+    "art": "phantom",
+    "folio": "",
+    "pin": "grip"
   }
 ]

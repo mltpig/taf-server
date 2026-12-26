@@ -1,0 +1,4 @@
+services:
+  mysql:
+    command: ["--innodb-buffer-pool-size=32M", "--performance-schema=OFF", "--temptable-max-ram=16M", "--max-connections=32", "--key-buffer-size=4M", "--table-open-cache=240", "--innodb-log-buffer-size=4M"]
+    mem_limit: 360m

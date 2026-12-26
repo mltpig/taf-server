@@ -1,0 +1,392 @@
+[
+  {
+    "id": 1,
+    "version": 1,
+    "highlight": 2,
+    "events": [
+      "absorb"
+    ],
+    "name": "护心",
+    "goal": "让金钟实际吸收伤害",
+    "next": "试让一面金钟接下两击",
+    "threat": ""
+  },
+  {
+    "id": 2,
+    "version": 1,
+    "highlight": 2,
+    "events": [
+      "absorb",
+      "interrupt",
+      "reposition"
+    ],
+    "name": "避火",
+    "goal": "减少后排暴露，或在火雨轮保护后排",
+    "next": "试让五人一同过阵",
+    "threat": "fire"
+  },
+  {
+    "id": 3,
+    "version": 1,
+    "highlight": 1,
+    "events": [
+      "bypass"
+    ],
+    "name": "绕卫",
+    "goal": "越过护卫打伤阵主",
+    "next": "试在前卫倒下前击退阵主",
+    "threat": ""
+  },
+  {
+    "id": 4,
+    "version": 1,
+    "highlight": 2,
+    "events": [
+      "lordUlt"
+    ],
+    "name": "破甲",
+    "goal": "用绝招打伤阵主",
+    "next": "试让两位侠客接连开大",
+    "threat": ""
+  },
+  {
+    "id": 5,
+    "version": 1,
+    "highlight": 5,
+    "events": [
+      "interrupt",
+      "lordKO"
+    ],
+    "name": "断势",
+    "goal": "压住阵主绝招或在其开大前击退",
+    "next": "试留一灵再挡第二次绝招",
+    "threat": "lord"
+  },
+  {
+    "id": 6,
+    "version": 1,
+    "highlight": 3,
+    "events": [
+      "interrupt",
+      "absorb",
+      "lordKO"
+    ],
+    "name": "听雷",
+    "goal": "首声雷鼓时压制绝招、挡下绝招或提前击退阵主",
+    "next": "试在雷鼓前先击退一兽",
+    "threat": "drum"
+  },
+  {
+    "id": 7,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "interrupt"
+    ],
+    "name": "护后",
+    "goal": "吸收伤害或截住绝招",
+    "next": "试护住后排全员",
+    "threat": ""
+  },
+  {
+    "id": 8,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "lordUlt"
+    ],
+    "name": "乘流",
+    "goal": "催出绝招或绝招伤及阵主",
+    "next": "试让前卫也提前开大",
+    "threat": ""
+  },
+  {
+    "id": 9,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "earlyKO"
+    ],
+    "name": "逐光",
+    "goal": "催出绝招或抢先击退",
+    "next": "试交替用近战与远攻收尾",
+    "threat": ""
+  },
+  {
+    "id": 10,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "accelerate"
+    ],
+    "name": "息战",
+    "goal": "压住敌方或催出己方绝招",
+    "next": "试不用点杀就过阵",
+    "threat": ""
+  },
+  {
+    "id": 11,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "absorb"
+    ],
+    "name": "裂石",
+    "goal": "抢先击退或用金钟吸伤",
+    "next": "试先清阵主身边的护卫",
+    "threat": ""
+  },
+  {
+    "id": 12,
+    "version": 1,
+    "highlight": 1,
+    "events": [
+      "accelerate",
+      "interrupt"
+    ],
+    "name": "破啼",
+    "goal": "催出己方或压住敌方绝招",
+    "next": "试让第二快的侠客率先开大",
+    "threat": ""
+  },
+  {
+    "id": 13,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "lordUlt"
+    ],
+    "name": "藏锋",
+    "goal": "吸伤或绝招伤及阵主",
+    "next": "试带盾出招",
+    "threat": ""
+  },
+  {
+    "id": 14,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "interrupt"
+    ],
+    "name": "济弱",
+    "goal": "吸收伤害或截住绝招",
+    "next": "试护住一位半血侠客",
+    "threat": ""
+  },
+  {
+    "id": 15,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "earlyKO"
+    ],
+    "name": "弄潮",
+    "goal": "催出绝招或抢先击退",
+    "next": "试连用两轮灵令",
+    "threat": ""
+  },
+  {
+    "id": 16,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "lordUlt",
+      "earlyKO"
+    ],
+    "name": "折光",
+    "goal": "绝招伤及阵主或抢先击退",
+    "next": "试让主攻和阵主站同路",
+    "threat": ""
+  },
+  {
+    "id": 17,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "earlyKO"
+    ],
+    "name": "止吞",
+    "goal": "压住绝招或抢先击退",
+    "next": "试在偶数轮前用尽灵力",
+    "threat": ""
+  },
+  {
+    "id": 18,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "absorb"
+    ],
+    "name": "解厄",
+    "goal": "截住绝招或吸收伤害",
+    "next": "试保住最快侠客的怒气",
+    "threat": ""
+  },
+  {
+    "id": 19,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "interrupt"
+    ],
+    "name": "变招",
+    "goal": "催出己方或压住敌方绝招",
+    "next": "试连换三种灵令",
+    "threat": ""
+  },
+  {
+    "id": 20,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "lordUlt"
+    ],
+    "name": "离群",
+    "goal": "抢先击退或绝招伤及阵主",
+    "next": "试先击退阵主同路的异兽",
+    "threat": ""
+  },
+  {
+    "id": 21,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "lordUlt",
+      "interrupt"
+    ],
+    "name": "留灵",
+    "goal": "绝招伤及阵主或截住绝招",
+    "next": "试让全队开大时都留有灵力",
+    "threat": ""
+  },
+  {
+    "id": 22,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "earlyKO"
+    ],
+    "name": "回锋",
+    "goal": "吸收伤害或抢先击退",
+    "next": "试给上一轮主攻套金钟",
+    "threat": ""
+  },
+  {
+    "id": 23,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "interrupt"
+    ],
+    "name": "惜雨",
+    "goal": "催出己方或压住敌方绝招",
+    "next": "试用一灵保住主攻",
+    "threat": ""
+  },
+  {
+    "id": 24,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "earlyKO"
+    ],
+    "name": "避浪",
+    "goal": "吸收伤害或抢先击退",
+    "next": "试连续两轮护住涨水一路",
+    "threat": ""
+  },
+  {
+    "id": 25,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "lordUlt"
+    ],
+    "name": "定心",
+    "goal": "催出绝招或绝招伤及阵主",
+    "next": "试在击退后接上传功",
+    "threat": ""
+  },
+  {
+    "id": 26,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "absorb"
+    ],
+    "name": "止戈",
+    "goal": "截住绝招或吸收伤害",
+    "next": "试阻止阵主连续开大",
+    "threat": ""
+  },
+  {
+    "id": 27,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "accelerate"
+    ],
+    "name": "抢先",
+    "goal": "抢先击退或催出绝招",
+    "next": "试让最慢侠客先出手",
+    "threat": ""
+  },
+  {
+    "id": 28,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "lordUlt",
+      "earlyKO"
+    ],
+    "name": "叩门",
+    "goal": "绝招伤及阵主或抢先击退",
+    "next": "试在阵主倒下前少放一次绝招",
+    "threat": ""
+  },
+  {
+    "id": 29,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "accelerate"
+    ],
+    "name": "藏意",
+    "goal": "压住敌方或催出己方绝招",
+    "next": "试不连续点杀同一目标",
+    "threat": ""
+  },
+  {
+    "id": 30,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "interrupt",
+      "earlyKO"
+    ],
+    "name": "渡劫",
+    "goal": "吸伤或截住绝招或抢先击退",
+    "next": "试换一套守护再过阵",
+    "threat": ""
+  }
+]

@@ -1,0 +1,8 @@
+##var,mode,cooldownRounds,hint
+##type,string,int,string
+##,套装效果键,冷却回合数,深渊说明
+,burst,1,寒霜追击当前目标
+,field,1,烈焰连击当前目标
+,chain,1,落雷追击当前目标
+,fan,1,飞剑追击当前目标
+,echo,0,墨影等额复制普攻和绝招的每一段直击

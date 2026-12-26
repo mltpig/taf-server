@@ -1,0 +1,6 @@
+##var,id,name,armorBreak,resistBreak,weaken,desc
+##type,int,string,int,int,int,string
+##,编号,助灵,破甲百分比,破法百分比,削攻百分比,说明
+,1,裂甲隼,32,0,0,物防降低32%
+,2,蚀咒蝶,0,32,0,法防降低32%
+,3,镇岳龟,0,0,28,攻击降低28%

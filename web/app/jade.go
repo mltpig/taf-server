@@ -16,8 +16,17 @@ func (a *api) jadeData(j *jadeTx) object {
 
 func (a *api) jadeProfile(r request) (object, error) {
 	return a.withJade(r, func(j *jadeTx) (object, error) {
+		if err := a.ensureHuntLoadout(j); err != nil {
+			return nil, err
+		}
 		data := a.jadeData(j)
+		first, err := a.firstStatus(j)
+		if err != nil {
+			return nil, err
+		}
+		data["first"] = first
 		data["jade"], data["abyss"] = a.jade.JadeJSON, a.jade.AbyssJSON
+		data["five"] = a.jade.FivePublic()
 		id, err := j.active()
 		if err != nil {
 			return nil, err
@@ -78,16 +87,35 @@ func (c *jadeCells) UnmarshalJSON(raw []byte) error {
 	return nil
 }
 
-func (a *api) jadeStart(r request) (object, error) {
-	var in struct {
-		RequestID string    `json:"requestId"`
-		Team      []int     `json:"team"`
-		Region    *int      `json:"region"`
-		Tier      *int      `json:"tier"`
-		Cells     jadeCells `json:"cells,omitempty"`
+// Omission keeps the legacy request hash. Explicit null and zero are invalid.
+type jadeSpirit int
+
+func (s *jadeSpirit) UnmarshalJSON(raw []byte) error {
+	var id int
+	if err := json.Unmarshal(raw, &id); err != nil || id <= 0 {
+		return invalid
 	}
-	if json.Unmarshal(r.body, &in) != nil || !requestID.MatchString(in.RequestID) || in.Region == nil || in.Tier == nil ||
-		!a.jade.ValidTeam(in.Team, *in.Region, *in.Tier) || !a.jade.ValidCells(in.Cells) {
+	*s = jadeSpirit(id)
+	return nil
+}
+
+// Retain the old JSON field order for request receipts created before the
+// five-hero migration. An existing receipt can replay, never open a new fight.
+type huntStartInput struct {
+	RequestID  string         `json:"requestId"`
+	Team       []int          `json:"team"`
+	Region     *int           `json:"region"`
+	Tier       *int           `json:"tier"`
+	Spirit     jadeSpirit     `json:"spirit,omitempty"`
+	Cells      jadeCells      `json:"cells,omitempty"`
+	Strategy   *jade.Strategy `json:"strategy,omitempty"`
+	LoadoutRev *int           `json:"loadoutRev,omitempty"`
+	DeferFirst bool           `json:"deferFirst,omitempty"`
+}
+
+func (a *api) jadeStart(r request) (object, error) {
+	var in huntStartInput
+	if json.Unmarshal(r.body, &in) != nil || !requestID.MatchString(in.RequestID) || in.Region == nil || in.Tier == nil {
 		return nil, invalid
 	}
 	return a.withJade(r, func(j *jadeTx) (object, error) {
@@ -96,6 +124,21 @@ func (a *api) jadeStart(r request) (object, error) {
 			return nil, err
 		}
 		if !retry {
+			// The new client sends only its observed revision, region and tier.
+			// Resolve it under the player lock before snapshotting jade bonuses.
+			if in.LoadoutRev == nil || in.Team != nil || in.Cells != nil || in.Spirit != 0 || in.Strategy != nil {
+				return nil, invalid
+			}
+			if err = a.ensureHuntLoadout(j); err != nil {
+				return nil, err
+			}
+			saved := j.profile.Loadout
+			if *in.LoadoutRev != saved.Rev {
+				return nil, huntChanged
+			}
+			if !a.jade.ValidFiveTeam(saved.Team, *in.Region, *in.Tier) || saved.Cells == nil || !a.jade.ValidFiveCells(saved.Cells) {
+				return nil, invalid
+			}
 			id, err = j.active()
 			if err != nil {
 				return nil, err
@@ -103,8 +146,12 @@ func (a *api) jadeStart(r request) (object, error) {
 		}
 		var raw []byte
 		if id == "" {
+			if retry {
+				return nil, invalid
+			}
 			id = randomHex(16)
-			b := a.jade.Simulate(id, in.Team, in.Cells, *in.Region, *in.Tier, a.jade.Bonuses(j.profile))
+			saved := j.profile.Loadout
+			b := a.jade.SimulateFive(id, saved.Team, saved.Cells, *in.Region, *in.Tier, a.jade.Bonuses(j.profile))
 			raw, err = json.Marshal(b)
 			if err != nil {
 				return nil, err
@@ -124,7 +171,13 @@ func (a *api) jadeStart(r request) (object, error) {
 			if err != nil {
 				return nil, err
 			}
-			j.writes[j.key(id)] = raw
+			j.put(j.key(id), raw)
+			if err = a.openHuntReview(j, b, in.DeferFirst); err != nil {
+				return nil, err
+			}
+			if err = j.cacheSettlement(id); err != nil {
+				return nil, err
+			}
 		} else {
 			raw, err = j.snapshot(id)
 			if err != nil {
@@ -156,46 +209,60 @@ func (a *api) jadeFinish(r request) (object, error) {
 		return nil, invalid
 	}
 	return a.withJade(r, func(j *jadeTx) (object, error) {
-		var ready int64
-		var region, tier, dust int
-		var win, settled bool
-		var raw []byte
-		err := j.QueryRowContext(r, `SELECT ready_ms,region,tier,win,loot,dust,settled FROM jade_battles
-   WHERE uid=? AND battle_id=?`, r.uid, in.ID).Scan(&ready, &region, &tier, &win, &raw, &dust, &settled)
+		state, err := j.settlement(in.ID)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, problem{404, "战斗不存在"}
 		}
 		if err != nil {
 			return nil, err
 		}
-		if !settled && time.Now().UnixMilli() < ready {
+		if state.Pending {
+			return nil, problem{409, "请先完成通灵决策"}
+		}
+		if !state.Settled && time.Now().UnixMilli() < state.Ready {
 			return nil, problem{409, "战斗尚未结束"}
 		}
-		var loot []jade.Jade
-		if err = json.Unmarshal(raw, &loot); err != nil {
+		review, err := j.huntReview(in.ID)
+		if err != nil {
 			return nil, err
 		}
-		if !settled {
-			if win {
-				if err = a.jade.CheckItems(loot); err != nil {
+		if !state.Settled {
+			if state.Win {
+				if err = a.jade.CheckItems(state.Loot); err != nil {
 					return nil, err
 				}
-				j.profile.Deposit(loot, dust, region, tier)
+				j.profile.Deposit(state.Loot, state.Dust, state.Region, state.Tier)
+				if review != nil {
+					if err = a.settleHuntReview(j, in.ID, review); err != nil {
+						return nil, err
+					}
+				}
 				if err = j.save(); err != nil {
 					return nil, err
 				}
-				raw, err = json.Marshal(loot)
-				if err != nil {
-					return nil, err
-				}
+			}
+			raw, err := json.Marshal(state.Loot)
+			if err != nil {
+				return nil, err
 			}
 			_, err = j.ExecContext(r, "UPDATE jade_battles SET settled=TRUE,loot=? WHERE uid=? AND battle_id=?", string(raw), r.uid, in.ID)
 			if err != nil {
 				return nil, err
 			}
+			if err = j.cacheSettlement(in.ID); err != nil {
+				return nil, err
+			}
 		}
 		data := a.jadeData(j)
-		data["win"], data["loot"], data["dust"] = win, loot, dust
+		first, err := a.firstStatus(j)
+		if err != nil {
+			return nil, err
+		}
+		data["first"] = first
+		if review != nil {
+			data["review"] = review.Result
+		}
+		data["win"], data["loot"], data["dust"] = state.Win, state.Loot, state.Dust
 		return data, nil
 	})
 }

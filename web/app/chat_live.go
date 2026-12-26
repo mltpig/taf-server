@@ -37,7 +37,7 @@ func OpenChat(ctx context.Context, db *sql.DB, addr, password string) (*Chat, er
 	if password == "" {
 		return nil, errors.New("TAF_REDIS_PASSWORD is required (use make run)")
 	}
-	cache := redis.NewClient(&redis.Options{Addr: addr, Password: password, DialTimeout: time.Second, ReadTimeout: time.Second, WriteTimeout: time.Second, ContextTimeoutEnabled: true, MaxRetries: -1})
+	cache := redis.NewClient(&redis.Options{Addr: addr, Password: password, DialTimeout: time.Second, DialerRetries: 1, ReadTimeout: time.Second, WriteTimeout: time.Second, ContextTimeoutEnabled: true, MaxRetries: -1})
 	h := &Chat{db: db, cache: cache, clients: make(map[chan message]struct{}), done: make(chan struct{})}
 	id, err := h.head(ctx)
 	if err != nil {
@@ -46,9 +46,15 @@ func OpenChat(ctx context.Context, db *sql.DB, addr, password string) (*Chat, er
 	}
 	sub := cache.Subscribe(ctx, chatChannel)
 	if _, err = sub.ReceiveTimeout(ctx, 3*time.Second); err != nil {
-		sub.Close()
-		cache.Close()
-		return nil, err
+		// go-redis retries the subscription when the network returns. A
+		// cache outage must not block MySQL-backed game sessions on boot.
+		var serverErr redis.Error
+		if errors.As(err, &serverErr) || ctx.Err() != nil {
+			sub.Close()
+			cache.Close()
+			return nil, err
+		}
+		log.Printf("Redis unavailable at startup, using MySQL until recovery: %v", err)
 	}
 	h.ctx, h.cancel = context.WithCancel(context.Background())
 	go h.listen(sub, id)

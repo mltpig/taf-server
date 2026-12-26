@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "key": "always",
+    "name": "就绪",
+    "desc": "可用即施放"
+  },
+  {
+    "id": 2,
+    "key": "danger",
+    "name": "濒危",
+    "desc": "我方有人生命不超过35%"
+  },
+  {
+    "id": 3,
+    "key": "ultimate",
+    "name": "敌满怒",
+    "desc": "敌方怒气已满"
+  },
+  {
+    "id": 4,
+    "key": "closed",
+    "name": "未破势",
+    "desc": "敌方护势仍在"
+  },
+  {
+    "id": 5,
+    "key": "rage",
+    "name": "敌高怒",
+    "desc": "敌方怒气达到70%"
+  },
+  {
+    "id": 6,
+    "key": "wounded",
+    "name": "负伤",
+    "desc": "我方有人生命不超过70%"
+  },
+  {
+    "id": 7,
+    "key": "fallen",
+    "name": "阵亡",
+    "desc": "我方已有侠客阵亡"
+  },
+  {
+    "id": 8,
+    "key": "negative",
+    "name": "受制",
+    "desc": "我方有人身中负面效果"
+  },
+  {
+    "id": 9,
+    "key": "open",
+    "name": "已破势",
+    "desc": "敌方已破势"
+  }
+]

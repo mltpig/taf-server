@@ -1,0 +1,4 @@
+##var,id,team,cells,spirit
+##type,int,"(list#sep=|),int","(list#sep=|),int",int
+##,编号,镜像五侠,阵位下标,守护
+,1,10001|10010|10006|10007|10002,2|3|6|8|5,1

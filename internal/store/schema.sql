@@ -95,6 +95,28 @@ CREATE TABLE IF NOT EXISTS jade_battles (
     FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS jade_first_rewards (
+    uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    reward_key VARCHAR(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    claimed BOOLEAN NOT NULL,
+    award JSON NOT NULL,
+    PRIMARY KEY (uid,reward_key),
+    FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS jade_hunt_reviews (
+    uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    battle_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    boss INT NOT NULL,
+    region INT NOT NULL,
+    tier INT NOT NULL,
+    duration_ms INT NOT NULL,
+    snapshot JSON NOT NULL,
+    PRIMARY KEY (uid,battle_id),
+    KEY hunt_fastest (uid,boss,region,tier,duration_ms),
+    FOREIGN KEY (uid,battle_id) REFERENCES jade_battles(uid,battle_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS jade_requests (
     uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     request_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -102,4 +124,11 @@ CREATE TABLE IF NOT EXISTS jade_requests (
     battle_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NULL,
     PRIMARY KEY (uid,request_id),
     FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS turn_sessions (
+    battle_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    mode VARCHAR(16) NOT NULL,
+    snapshot MEDIUMBLOB NOT NULL,
+    created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 ) ENGINE=InnoDB;

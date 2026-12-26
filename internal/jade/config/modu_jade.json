@@ -18,7 +18,7 @@
     },
     {
       "id": "proc",
-      "name": "武学"
+      "name": "追击"
     }
   ],
   "grades": [
@@ -337,11 +337,6 @@
   "boost": 1,
   "starter": 3,
   "profiles": 3,
-  "dropWaves": [
-    6,
-    12,
-    18
-  ],
   "baseKit": 2,
   "starterSet": 0
 }

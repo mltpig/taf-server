@@ -1,4 +1,4 @@
-##var,id,roundLimit,rageMax,rageAttack,rageHit,normalMs,ultimateMs,normalHitMs,ultimateHitMs,recoverMs,attackScale
-##type,int,int,int,int,int,int,int,int,int,int,double
-##,编号,回合上限,怒气上限,普攻加怒,受击加怒,普攻时长毫秒,绝招时长毫秒,普攻命中毫秒,绝招命中毫秒,收势毫秒,攻击系数
-,1,5,100,40,5,750,1050,340,510,250,3.3
+##var,id,roundLimit,rageMax,rageAttack,rageHit,normalMs,ultimateMs,normalHitMs,ultimateHitMs,recoverMs,attackScale,defenseBase,breakCap,weakenCap,finishPct,enemyPower
+##type,int,int,int,int,int,int,int,int,int,int,double,int,int,int,int,double
+##,编号,回合上限,怒气上限,普攻加怒,受击加怒,普攻时长毫秒,绝招时长毫秒,普攻命中毫秒,绝招命中毫秒,收势毫秒,攻击系数,防御常数,破防上限,削攻上限,斩杀线,首领攻击系数
+,1,20,100,40,5,750,1050,340,510,250,3.70,100,80,60,50,2.5

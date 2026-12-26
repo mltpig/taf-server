@@ -1,0 +1,211 @@
+[
+  {
+    "id": 10001,
+    "job": "主攻",
+    "school": "physical",
+    "passive": "crush",
+    "armor": 36,
+    "resist": 22,
+    "power": 104,
+    "value": 38,
+    "desc": "破势后伤害提高38%"
+  },
+  {
+    "id": 10002,
+    "job": "前卫",
+    "school": "physical",
+    "passive": "guard",
+    "armor": 92,
+    "resist": 47,
+    "power": 88,
+    "value": 36,
+    "desc": "在1号位拦截单体攻击并减伤36%"
+  },
+  {
+    "id": 10003,
+    "job": "削攻",
+    "school": "arcane",
+    "passive": "weaken",
+    "armor": 18,
+    "resist": 40,
+    "power": 81,
+    "value": 26,
+    "desc": "出手后压低首领攻击26%"
+  },
+  {
+    "id": 10004,
+    "job": "主攻",
+    "school": "arcane",
+    "passive": "burst",
+    "armor": 27,
+    "resist": 42,
+    "power": 109,
+    "value": 32,
+    "desc": "绝招直击增伤32%"
+  },
+  {
+    "id": 10006,
+    "job": "主攻",
+    "school": "arcane",
+    "passive": "crush",
+    "armor": 21,
+    "resist": 36,
+    "power": 116,
+    "value": 42,
+    "desc": "破势后伤害提高42%"
+  },
+  {
+    "id": 10007,
+    "job": "破甲",
+    "school": "physical",
+    "passive": "shred",
+    "armor": 24,
+    "resist": 27,
+    "power": 86,
+    "value": 36,
+    "desc": "出手后降低首领物防36%"
+  },
+  {
+    "id": 10009,
+    "job": "主攻",
+    "school": "arcane",
+    "passive": "finish",
+    "armor": 26,
+    "resist": 46,
+    "power": 110,
+    "value": 52,
+    "desc": "首领半血及以下增伤52%"
+  },
+  {
+    "id": 10010,
+    "job": "破法",
+    "school": "arcane",
+    "passive": "sunder",
+    "armor": 26,
+    "resist": 44,
+    "power": 92,
+    "value": 40,
+    "desc": "出手后降低首领法防40%"
+  },
+  {
+    "id": 10011,
+    "job": "主攻",
+    "school": "arcane",
+    "passive": "burst",
+    "armor": 31,
+    "resist": 37,
+    "power": 104,
+    "value": 31,
+    "desc": "绝招直击增伤31%"
+  },
+  {
+    "id": 10017,
+    "job": "主攻",
+    "school": "physical",
+    "passive": "finish",
+    "armor": 25,
+    "resist": 23,
+    "power": 116,
+    "value": 56,
+    "desc": "首领半血及以下增伤56%"
+  },
+  {
+    "id": 10018,
+    "job": "破甲",
+    "school": "physical",
+    "passive": "shred",
+    "armor": 48,
+    "resist": 26,
+    "power": 90,
+    "value": 40,
+    "desc": "出手后降低首领物防40%"
+  },
+  {
+    "id": 10019,
+    "job": "前卫",
+    "school": "arcane",
+    "passive": "guard",
+    "armor": 49,
+    "resist": 95,
+    "power": 86,
+    "value": 36,
+    "desc": "在1号位拦截单体攻击并减伤36%"
+  },
+  {
+    "id": 10021,
+    "job": "主攻",
+    "school": "physical",
+    "passive": "burst",
+    "armor": 27,
+    "resist": 35,
+    "power": 115,
+    "value": 36,
+    "desc": "绝招直击增伤36%"
+  },
+  {
+    "id": 10023,
+    "job": "前卫",
+    "school": "physical",
+    "passive": "guard",
+    "armor": 72,
+    "resist": 70,
+    "power": 85,
+    "value": 35,
+    "desc": "在1号位拦截单体攻击并减伤35%"
+  },
+  {
+    "id": 10024,
+    "job": "削攻",
+    "school": "arcane",
+    "passive": "weaken",
+    "armor": 21,
+    "resist": 43,
+    "power": 97,
+    "value": 30,
+    "desc": "出手后压低首领攻击30%"
+  },
+  {
+    "id": 10025,
+    "job": "鼓舞",
+    "school": "arcane",
+    "passive": "rally",
+    "armor": 29,
+    "resist": 38,
+    "power": 85,
+    "value": 16,
+    "desc": "出手后全队伤害提高16%"
+  },
+  {
+    "id": 10027,
+    "job": "破法",
+    "school": "arcane",
+    "passive": "sunder",
+    "armor": 22,
+    "resist": 39,
+    "power": 85,
+    "value": 36,
+    "desc": "出手后降低首领法防36%"
+  },
+  {
+    "id": 10029,
+    "job": "主攻",
+    "school": "physical",
+    "passive": "crush",
+    "armor": 42,
+    "resist": 23,
+    "power": 115,
+    "value": 40,
+    "desc": "破势后伤害提高40%"
+  },
+  {
+    "id": 10030,
+    "job": "鼓舞",
+    "school": "physical",
+    "passive": "rally",
+    "armor": 20,
+    "resist": 45,
+    "power": 89,
+    "value": 18,
+    "desc": "出手后全队伤害提高18%"
+  }
+]

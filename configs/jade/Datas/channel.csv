@@ -1,0 +1,4 @@
+##var,id,initial,gain,cap,slots,danger,wounded,rage,resist
+##type,int,int,int,int,int,int,int,int,int
+##,编号,初始灵力,我方每次行动回复,灵力上限,携带数,危急血量百分比,受伤血量百分比,怒气警戒百分比,控后免疫敌方行动数
+,1,20,10,100,3,35,70,70,2

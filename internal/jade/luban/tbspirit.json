@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "name": "裂甲隼",
+    "armorBreak": 32,
+    "resistBreak": 0,
+    "weaken": 0,
+    "desc": "物防降低32%"
+  },
+  {
+    "id": 2,
+    "name": "蚀咒蝶",
+    "armorBreak": 0,
+    "resistBreak": 32,
+    "weaken": 0,
+    "desc": "法防降低32%"
+  },
+  {
+    "id": 3,
+    "name": "镇岳龟",
+    "armorBreak": 0,
+    "resistBreak": 0,
+    "weaken": 28,
+    "desc": "攻击降低28%"
+  }
+]

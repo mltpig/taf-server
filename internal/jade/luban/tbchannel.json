@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "initial": 20,
+    "gain": 10,
+    "cap": 100,
+    "slots": 3,
+    "danger": 35,
+    "wounded": 70,
+    "rage": 70,
+    "resist": 2
+  }
+]

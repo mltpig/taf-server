@@ -1,8 +1,10 @@
 # TAF 小游戏服务端
 
-[客户端仓库](https://github.com/mltpig/taf-client) · [数据库结构](internal/store/schema.sql) · [全服聊天](#全服聊天) · [《墨渡》魂玉与深渊协议](docs/jade.md)
+**[AI 接手与运行手册](docs/HANDOFF.md)** · [双仓总目录、美术与技能](https://github.com/mltpig/taf-client/blob/main/docs/HANDOFF.md) · [配表回归](docs/HANDOFF.md#数据生成与回归) · [临时库清理](docs/HANDOFF.md#临时库与常驻库) · [容器发布](deploy/README.md)
 
-项目保留 Due v2.5 容器和 HTTP 组件，通过 HTTP 和 WebSocket 为 Cocos 客户端提供服务。MySQL 8.4 存储游客、会话、排行榜、兑换记录和全服聊天。Redis 7.4 缓存最近消息、保存一次性连接票据、限制发送频率，并用 Pub/Sub 通知各服务实例。
+[客户端仓库](https://github.com/mltpig/taf-client) · [数据库结构](internal/store/schema.sql) · [全服聊天](#全服聊天) · [山海破阵和双写](docs/story.md) · [侠客约战](docs/pvp.md) · [魂玉与深渊](docs/jade.md)
+
+项目保留 Due v2.5 容器和 HTTP 组件，通过 HTTP 和 WebSocket 为 Cocos 客户端提供服务。MySQL 8.4 存储回合制对局、养成、游客、会话、排行榜、兑换记录和全服聊天。Redis 7.4 缓存已提交的战斗与养成快照、最近消息、保存一次性连接票据、限制发送频率，并用 Pub/Sub 通知各服务实例。
 
 ## 本机启动
 
@@ -24,7 +26,7 @@ make run
 
 MySQL 默认只监听 `127.0.0.1:13306`，库名与用户名均为 `taf`。请将 `.env` 内的 `TAF_DB_PASSWORD` 和数据卷一起保管。已有数据卷的密码不会随文件修改自动改变。
 
-Redis 只监听 `127.0.0.1:16379`，密码由 `make init` 生成并追加到项目根目录的 `.env`。升级旧环境时执行 `make run` 即可自动补齐密码和新表，原 MySQL 密码和数据卷保持不变。使用 `docker compose exec redis redis-cli ping` 验证连接。Redis 为临时缓存，重启后历史从 MySQL 恢复。启动需要两项服务均可用，`/healthz` 会检查两者。
+Redis 只监听 `127.0.0.1:16379`，密码由 `make init` 生成并追加到项目根目录的 `.env`。升级旧环境时执行 `make run` 即可自动补齐密码和新表，原 MySQL 密码和数据卷保持不变。使用 `docker compose exec redis redis-cli ping` 验证连接。Redis 为临时缓存，重启后历史从 MySQL 恢复。服务启动需要 MySQL。Redis 暂时不可达时，回合制仍可读写 MySQL，缓存待写记录由后台任务补发。Redis 密码仍需正确配置。`/healthz` 检查两项服务，任一不可用时返回 503。
 
 直接运行编译后的服务时可通过环境变量配置 `TAF_ADDR`（默认 `127.0.0.1:18080`）、`TAF_DB_ADDR`、`TAF_DB_PASSWORD`、`TAF_REDIS_ADDR` 和 `TAF_REDIS_PASSWORD`。本机允许预览跨域，绑定非回环地址时须用 `TAF_ORIGINS` 指定浏览器来源列表，多个来源用逗号隔开。真机要把客户端的 API 地址改成可访问的服务地址。上线前配置 HTTPS、访问频率限制及可信的账号绑定机制。
 
@@ -79,7 +81,7 @@ curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer $token" 
 
 [建表脚本](internal/store/schema.sql) 在启动时执行。首次启动导入 [28 个原有兑换码](internal/store/gifts.json)。重启会补充缺失条目，保留同名条目的人工修改。停用某个码时设置 `gift_codes.enabled=0`。
 
-- **游客**。服务端只保存随机凭据的 SHA-256 摘要。公开 uid 不能用于登录。丢失 guestKey 后无法自助找回游客账号。已失效云环境的历史用户和榜单没有导入。关卡、道具和养成存档仍在客户端。
+- **游客**。服务端只保存随机凭据的 SHA-256 摘要。公开 uid 不能用于登录。丢失 guestKey 后无法自助找回游客账号。已失效云环境的历史用户和榜单没有导入。回合制和养成记录按账号保存。塔防关卡与普通道具仍在客户端。
 - **排行**。普通地图 1–6、特殊地图 7–15，每张图按 runeType 1、2 分榜。上报的 data 含 name、wave、score、secret，兼容外层和内层 uid。secret 按原客户端对 uid、十进制波次、十进制积分依次拼接后做 Base64。身份来自会话，此校验无法证明真实战斗过程。波次须为正整数，按 1.1.49 版关卡表的 round 字段限制最大值（地图 9 为 539，地图 11 为 387，其余为 450）。积分按当前游戏每次加 10 的规则校验。每位玩家每榜只保留最佳成绩，按波次降序、积分降序、uid 升序取前 100。
 - **兑换**。同一玩家每个码只能领取一次。输入 666 会领取剩余全部有效码。每次操作生成 16–64 位字母、数字、下划线或短横线组成的 requestId。网络重试须沿用相同编号，以取回首次发放的内容。使用新编号重复领取返回 409。
 - **免费奖励**。广告中心不限制次数，无需播放、等待冷却或累计观看。战斗结算每场可额外领取一次。客户端直接发奖，无广告接口、票据或广告 SDK 配置要求。

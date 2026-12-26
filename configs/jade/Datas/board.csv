@@ -1,4 +1,4 @@
-##var,id,defaultCells,columns,lanes
-##type,int,"(list#sep=|),int","(list#sep=|),int","(list#sep=|),int"
-##,编号,默认站位从0计,我方三列横坐标,上中下三路脚底纵坐标
-,1,2|3|6|5,-455|-325|-195,70|-60|-190
+##var,id,defaultCells,columns,lanes,numbers,guardSeat
+##type,int,"(list#sep=|),int","(list#sep=|),int","(list#sep=|),int","(list#sep=|),int",int
+##,编号,默认站位从0计,我方三列横坐标,上中下三路脚底纵坐标,格子对应站位编号,护卫站位
+,1,2|3|6|5,-455|-325|-195,70|-60|-190,8|5|2|7|4|1|9|6|3,1

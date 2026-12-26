@@ -8,7 +8,10 @@ import (
 
 func TestReplayKeepsCurrentSnapshot(t *testing.T) {
 	tables := ledgerTables(t)
-	b := tables.Simulate("battle", tables.Progression.Starters, nil, 0, 0, nil)
+	b := tables.SimulateWithSpirit("battle", tables.Progression.Starters, nil, 0, 0, nil, 2)
+	if b.Spirit != 2 || b.Events[0].Tactic == nil {
+		t.Fatal("missing spirit or tactic in current snapshot")
+	}
 	raw, err := json.Marshal(b)
 	if err != nil {
 		t.Fatal(err)
@@ -16,6 +19,44 @@ func TestReplayKeepsCurrentSnapshot(t *testing.T) {
 	got, err := tables.Replay(raw)
 	if err != nil || !bytes.Equal(got, raw) {
 		t.Fatal("current battle was changed", err)
+	}
+}
+
+func TestReplayFromSingleLord(t *testing.T) {
+	tables := ledgerTables(t)
+	for region, e := range tables.Battle.Lords {
+		// Model the previous release, where every region used 刑天's three hits.
+		b := tables.Simulate("in-flight", tables.Progression.Starters, nil, 3, 0, nil)
+		b.Spirit = 0
+		for i := range b.Events {
+			b.Events[i].Tactic = nil
+		}
+		b.Region = region
+		b.BossID = tables.bosses[tables.Abyss.Regions[region].Chapter]
+		raw, err := json.Marshal(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := tables.Replay(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		u := &b.Units[len(b.Team)]
+		u.Name, u.Skin, u.Ultimate, u.Ranged = e.Name, e.Skin, e.Ultimate, e.Role == "ranged"
+		for _, a := range b.Events {
+			if a.Hero == -1 {
+				for i := range a.Hits {
+					a.Hits[i].FX = e.FX
+				}
+			}
+		}
+		want, err := json.Marshal(b)
+		if err != nil || !bytes.Equal(want, got) {
+			t.Fatal("migration changed original attacks or settlement", region, err)
+		}
+		if replay, err := tables.Replay(got); err != nil || !bytes.Equal(replay, got) {
+			t.Fatal("repeated replay changed the timeline", region, err)
+		}
 	}
 }
 
@@ -84,7 +125,7 @@ func TestLegacyTurnReplay(t *testing.T) {
 	b.DurationMs = 750
 	b.Win = false
 	b.Reason = "limit"
-	b.Events = []Attack{{Round: 1, At: 0, End: 750, Hero: -1, Kind: "normal", Rage: 60, Hits: []Hit{{At: 300, Target: b.Team[1], Damage: 40, HP: b.Units[1].HP - 40, Rage: 20, Kind: "normal", FX: "venom"}}}}
+	b.Events = []Attack{{Round: 1, At: 0, End: 750, Hero: -1, Kind: "normal", Rage: 60, Hits: []Hit{{At: 300, Target: b.Team[1], Damage: 40, HP: b.Units[1].HP - 40, Rage: 20, Kind: "normal", FX: tables.Battle.Lords[b.Region].FX}}}}
 	raw, err := json.Marshal(b)
 	if err != nil {
 		t.Fatal(err)
@@ -214,11 +255,11 @@ func TestReplayRetiredOpponents(t *testing.T) {
 				t.Fatal(err)
 			}
 			if got.ID != b.ID || got.Mode != "turn" || got.Win != win || got.Reason != b.Reason || got.DurationMs != b.DurationMs ||
-				len(got.Units) != 5 || got.HP != b.HP+160 || got.Units[4].HP != got.HP || got.Units[4].Name != tables.Battle.Lord.Name || got.Units[4].Ultimate != tables.Battle.Lord.Ultimate || len(got.Events) != 4 {
+				len(got.Units) != 5 || got.HP != b.HP+160 || got.Units[4].HP != got.HP || got.Units[4].Name != tables.Battle.Lords[b.Region].Name || got.Units[4].Ultimate != tables.Battle.Lords[b.Region].Ultimate || len(got.Events) != 4 {
 				t.Fatal("incorrect merged report", got)
 			}
 			pair := got.Events[1].Hits
-			if got.Events[0].Hero != -1 || got.Events[0].Hits[0].FX != tables.Battle.Lord.FX ||
+			if got.Events[0].Hero != -1 || got.Events[0].Hits[0].FX != tables.Battle.Lords[b.Region].FX ||
 				len(pair) != len(b.Events[1].Hits) || !pair[len(pair)-1].Truncated || pair[0].Truncated == win {
 				t.Fatal("bad actor or echo", got.Events)
 			}

@@ -1,0 +1,7 @@
+##var,id,name,effect,bonus
+##type,int,string,string,int
+##,守护编号,守护名,强化被动,条件满足时额外积势
+,1,镇岳龟,block,20
+,2,逐风燕,dodge,20
+,3,净心莲,immune,20
+,4,裂甲隼,crit,20

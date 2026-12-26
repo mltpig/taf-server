@@ -1,6 +1,6 @@
 ##var,id,routine,finisher,stepPct,risePct,projectile,filmHeight,art,folio,pin
 ##type,int,"(list#sep=|),string",string,int,int,string,int,string,string,string
-##,战报单位编号,普攻循环,绝技动作,前探百分比,起伏百分比,弹道形制,原始帧基准高度,招式画法,专属动作图集,发射点
+##,造型编号（敌方取负）,普攻循环,绝技动作,前探百分比,起伏百分比,弹道形制,原始帧基准高度,招式画法,专属动作图集,发射点
 ,10001,shenRise|shenWheel|shenPierce,shenRain,115,106,ink,228,rain,shen,grip
 ,10002,hammerDrop|hammerReturn,hammerIdol,92,86,ink,174,hammer,,edge
 ,10003,needlePierce|needleReturn,needleRain,125,68,needle,174,needle,,edge
@@ -21,3 +21,7 @@
 ,10029,fistPierce|fistReturn,fistThunder,111,114,ink,174,fist,,edge
 ,10030,lutePluck|luteReturn,luteEcho,62,77,ink,174,lute,,grip
 ,-1,lordReap|lordTurn|lordBreak,lordTide,95,88,ink,258,tide,regent,grip
+,-4,floodCoil|floodRush,floodDeluge,95,95,ice,258,flood,,edge
+,-5,cinderPeck|cinderDive,cinderSun,118,96,fire,258,cinder,,edge
+,-6,thunderStamp|thunderRam,thunderDrum,106,84,ink,258,thunder,,edge
+,-7,phantomClaw|phantomWisp,phantomVeil,95,88,thread,258,phantom,,grip

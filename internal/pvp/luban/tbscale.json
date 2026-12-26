@@ -1,0 +1,135 @@
+[
+  {
+    "id": 10001,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 89,
+    "ultimatePct": 87
+  },
+  {
+    "id": 10002,
+    "guard": true,
+    "hpPct": 100,
+    "normalPct": 103,
+    "ultimatePct": 98
+  },
+  {
+    "id": 10003,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 117,
+    "ultimatePct": 97
+  },
+  {
+    "id": 10004,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 108,
+    "ultimatePct": 117
+  },
+  {
+    "id": 10006,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 120,
+    "ultimatePct": 134
+  },
+  {
+    "id": 10007,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 110,
+    "ultimatePct": 140
+  },
+  {
+    "id": 10009,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 99,
+    "ultimatePct": 110
+  },
+  {
+    "id": 10010,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 115,
+    "ultimatePct": 120
+  },
+  {
+    "id": 10011,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 108,
+    "ultimatePct": 95
+  },
+  {
+    "id": 10017,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 120,
+    "ultimatePct": 116
+  },
+  {
+    "id": 10018,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 117,
+    "ultimatePct": 109
+  },
+  {
+    "id": 10019,
+    "guard": true,
+    "hpPct": 100,
+    "normalPct": 82,
+    "ultimatePct": 88
+  },
+  {
+    "id": 10021,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 111,
+    "ultimatePct": 115
+  },
+  {
+    "id": 10023,
+    "guard": true,
+    "hpPct": 100,
+    "normalPct": 83,
+    "ultimatePct": 81
+  },
+  {
+    "id": 10024,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 108,
+    "ultimatePct": 115
+  },
+  {
+    "id": 10025,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 96,
+    "ultimatePct": 100
+  },
+  {
+    "id": 10027,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 112,
+    "ultimatePct": 110
+  },
+  {
+    "id": 10029,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 103,
+    "ultimatePct": 113
+  },
+  {
+    "id": 10030,
+    "guard": false,
+    "hpPct": 100,
+    "normalPct": 110,
+    "ultimatePct": 122
+  }
+]

@@ -1,0 +1,6 @@
+##var,id,name,skills
+##type,int,string,"(list#sep=|),int"
+##,编号,名称,技能优先级
+,1,强攻,4|5|6
+,2,控场,8|9|3
+,3,续航,15|11|10

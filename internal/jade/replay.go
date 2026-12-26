@@ -14,15 +14,27 @@ func (t *Tables) Replay(raw json.RawMessage) (json.RawMessage, error) {
 	if err := json.Unmarshal(raw, &b); err != nil {
 		return nil, err
 	}
-	r := &t.Battle
-	if b.Mode == "turn" && len(b.Units) == len(b.Team)+1 {
-		boss := b.Units[len(b.Team)]
-		if boss.ID == -1 && boss.Name == r.Lord.Name && boss.Ultimate == r.Lord.Ultimate {
-			return raw, nil
+	// Five-hero fights are already complete authoritative reports. Never
+	// reinterpret them with the historical four-slot migration or replace
+	// their frozen actors, move timing, passive values or equipment.
+	if t.ValidFiveTeam(b.Team, b.Region, b.Tier) {
+		if b.Mode != "turn" || b.HP <= 0 || b.DurationMs <= 0 || len(b.Events) == 0 ||
+			b.Cells == nil || !t.ValidFiveCells(b.Cells) || len(b.Units) != len(b.Team)+1 ||
+			b.Units[len(b.Team)].ID != -1 {
+			return nil, fmt.Errorf("invalid five-hero abyss timeline")
 		}
+		return raw, nil
 	}
 	if !t.ValidTeam(b.Team, b.Region, b.Tier) || b.HP <= 0 || b.DurationMs <= 0 {
 		return nil, fmt.Errorf("invalid legacy abyss timeline")
+	}
+	r := &t.Battle
+	lord := r.Lords[b.Region]
+	if b.Mode == "turn" && len(b.Units) == len(b.Team)+1 {
+		boss := b.Units[len(b.Team)]
+		if boss.ID == -1 && boss.Name == lord.Name && boss.Ultimate == lord.Ultimate && boss.Skin == lord.Skin {
+			return raw, nil
+		}
 	}
 	if b.Cells == nil || !t.ValidCells(b.Cells) {
 		b.Cells = r.DefaultCells
@@ -30,7 +42,7 @@ func (t *Tables) Replay(raw json.RawMessage) (json.RawMessage, error) {
 	if b.RageMax <= 0 {
 		b.RageMax = r.RageMax
 	}
-	initial := t.lineup(b.Team, b.Cells, b.HP)
+	initial := t.lineup(b.Team, b.Cells, b.HP, b.Region)
 	if len(b.Units) == 0 {
 		// V1 had a single boss and flat, interleaved strike records.
 		b.Units = initial
@@ -51,6 +63,15 @@ func (t *Tables) Replay(raw json.RawMessage) (json.RawMessage, error) {
 			u.Cell, u.Ranged = v.Cell, v.Ranged
 			if u.ID == -1 {
 				u.Name, u.Skin, u.Ultimate = v.Name, v.Skin, v.Ultimate
+			}
+		}
+		// Saved attacks keep their original hit count and timing, even when
+		// this region's new boss performs more or fewer strikes.
+		for _, a := range b.Events {
+			if a.Hero < 0 {
+				for j := range a.Hits {
+					a.Hits[j].FX = lord.FX
+				}
 			}
 		}
 		if b.Mode == "auto" {
@@ -94,9 +115,6 @@ func (r *battleConfig) mergeOpponents(b *Battle) error {
 		a := &b.Events[i]
 		if a.Hero < -1 {
 			a.Hero = -1
-			for j := range a.Hits {
-				a.Hits[j].FX = r.Lord.FX
-			}
 		}
 		if a.Target < -1 {
 			a.Target = -1

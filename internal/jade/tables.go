@@ -6,22 +6,26 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"taf-server/internal/pvp"
 )
 
 //go:embed config/*.json
 var files embed.FS
 
 type Technique struct {
-	Mode     string  `json:"mode"`
-	FX       string  `json:"fx"`
-	Cooldown float64 `json:"cooldown"`
-	Targets  int     `json:"targets"`
-	Radius   float64 `json:"radius"`
-	Damage   float64 `json:"damage"`
-	Freeze   float64 `json:"freeze"`
-	Beats    int     `json:"beats"`
-	Interval float64 `json:"interval"`
-	Hint     string  `json:"hint,omitempty"`
+	Pieces         int     `json:"pieces,omitempty"`
+	CooldownRounds int     `json:"cooldownRounds,omitempty"`
+	Mode           string  `json:"mode"`
+	FX             string  `json:"fx"`
+	Cooldown       float64 `json:"cooldown"`
+	Targets        int     `json:"targets"`
+	Radius         float64 `json:"radius"`
+	Damage         float64 `json:"damage"`
+	Freeze         float64 `json:"freeze"`
+	Beats          int     `json:"beats"`
+	Interval       float64 `json:"interval"`
+	Hint           string  `json:"hint,omitempty"`
 }
 
 type JadeConfig struct {
@@ -29,6 +33,7 @@ type JadeConfig struct {
 	Stats  []struct{ ID string }
 	Grades []struct{ Main, Sub, Dust, Price int }
 	Sets   []struct {
+		Name    string
 		Bonus   float64
 		Effects []Technique
 	}
@@ -62,6 +67,18 @@ type enemy struct {
 }
 
 type battleConfig struct {
+	Channel                                                     channelRule
+	Spells                                                      []spell
+	Intents                                                     []intentRule
+	Conditions                                                  []condition
+	Presets                                                     []preset
+	DefenseBase, BreakCap, WeakenCap, GuardSeat, FinishPct      int
+	EnemyPower                                                  float64
+	Numbers, ClosedPct                                          []int
+	JadeTriggers                                                []bool `json:",omitempty"`
+	Disciplines                                                 map[int]discipline
+	Spirits                                                     []spirit
+	Wards                                                       []ward
 	RageMax, RageAttack, RageHit                                int
 	RoundLimit                                                  int
 	DefaultCells, Columns, Lanes                                []int
@@ -69,7 +86,7 @@ type battleConfig struct {
 	AttackScale                                                 float64
 	EnemyScale                                                  []float64
 	Skills                                                      map[int]skill
-	Lord                                                        enemy
+	Lords                                                       []enemy
 }
 
 type combo struct {
@@ -78,6 +95,9 @@ type combo struct {
 }
 
 type Tables struct {
+	FirstReward         FirstReward `json:"-"`
+	Five                *pvp.Rules  `json:"-"`
+	Hunts               []HuntRule  `json:"-"`
 	JadeJSON, AbyssJSON json.RawMessage
 	Jade                JadeConfig
 	Abyss               AbyssConfig
@@ -93,7 +113,6 @@ type Tables struct {
 		ID   int
 		Cast []int
 	}
-	Martial   struct{ Waves []int }
 	Effects   struct{ Combos map[string]json.RawMessage }
 	Battle    battleConfig
 	bosses    map[int]int
@@ -106,7 +125,7 @@ func Load() (*Tables, error) {
 	for name, dst := range map[string]any{
 		"modu_jade": &t.Jade, "modu_abyss": &t.Abyss, "modu_roster": &t.Roster,
 		"modu_progression": &t.Progression, "modu_chapters": &t.Chapters,
-		"modu_martial": &t.Martial, "modu_effects": &t.Effects,
+		"modu_effects": &t.Effects,
 	} {
 		data, err := files.ReadFile("config/" + name + ".json")
 		if err != nil {
@@ -128,8 +147,14 @@ func Load() (*Tables, error) {
 	if err := t.validate(); err != nil {
 		return nil, err
 	}
+	if err := t.loadFive(); err != nil {
+		return nil, err
+	}
 	return t, nil
 }
+
+// Restore rebuilds derived lookup tables from a frozen server snapshot.
+func (t *Tables) Restore() error { return t.validate() }
 
 func (t *Tables) Published(id int) bool { return len(t.Roster[id].Ultimate) > 0 }
 
@@ -162,7 +187,7 @@ func (t *Tables) validate() error {
 			if m.Mode == "echo" {
 				continue
 			}
-			if m.Cooldown <= 0 || m.Beats <= 0 || m.Interval < 0 || m.Damage <= 0 || !validFX(m.FX) {
+			if m.CooldownRounds < 0 || m.CooldownRounds == 0 && m.Cooldown <= 0 || m.Beats <= 0 || m.Damage <= 0 || !validFX(m.FX) {
 				return fmt.Errorf("invalid technique for set %d", i)
 			}
 		}
@@ -208,11 +233,12 @@ func (t *Tables) validate() error {
 	validRole := func(role string) bool {
 		return role == "melee" || role == "ranged"
 	}
-	e := b.Lord
-	if e.Cell < 0 || e.Cell >= len(b.Columns)*len(b.Lanes) || !validRole(e.Role) ||
-		e.Skin != "lord" || e.Name == "" || e.Ultimate == "" || e.HPScale != 1 ||
-		e.Rage < 0 || e.Rage > b.RageMax || e.Speed <= 0 || e.Normal <= 0 || e.Beats <= 0 || e.Damage <= 0 || !validFX(e.FX) {
-		return fmt.Errorf("invalid abyss lord")
+	for region, e := range b.Lords {
+		if e.Cell < 0 || e.Cell >= len(b.Columns)*len(b.Lanes) || !validRole(e.Role) ||
+			e.Skin == "" || e.Name == "" || e.Ultimate == "" || e.HPScale != 1 ||
+			e.Rage < 0 || e.Rage > b.RageMax || e.Speed <= 0 || e.Normal <= 0 || e.Beats <= 0 || e.Damage <= 0 || !validFX(e.FX) {
+			return fmt.Errorf("invalid abyss lord for region %d", region)
+		}
 	}
 	for id := range t.Roster {
 		if !t.Published(id) {
@@ -237,7 +263,10 @@ func (t *Tables) validate() error {
 		}
 		t.combos[fx] = c
 	}
-	return nil
+	if err := b.validateTactics(t); err != nil {
+		return err
+	}
+	return b.validateChannel()
 }
 
 func validFX(fx string) bool {

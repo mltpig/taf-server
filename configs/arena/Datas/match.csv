@@ -1,0 +1,4 @@
+##var,initialGap,expandGap,expandSeconds,suggestSeconds,timeoutSeconds,onlineSeconds,pollMs,lossStreak
+##type,int,int,int,int,int,int,int,int
+##,初始最大场次差,每次增加场次差,扩圈间隔秒,可转演练建议秒,快配超时秒,在线心跳有效秒,排队轮询毫秒,推荐复练的连败场数
+,3,5,5,15,45,8,1400,2
