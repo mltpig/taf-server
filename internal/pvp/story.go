@@ -167,6 +167,9 @@ func (s storyTurn) move(a Attack, m Move) Move {
 		if a.Hero == s.lord.ID {
 			m.Power += s.LordPower
 		}
+		if row.Skill.boost(s, a) {
+			m.Power = (m.Power*(100+row.Skill.Value) + 50) / 100
+		}
 	} else {
 		m.Power, m.Beats = s.Normal, 1
 		if a.Hero == s.lord.ID {

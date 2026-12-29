@@ -5,16 +5,18 @@ import "fmt"
 // StoryStage describes the public map. The first of five zero-based species
 // indexes is the lord. Never expose the private tuning or the AI's next order.
 type StoryStage struct {
-	Name     string        `json:"name"`
-	Mechanic string        `json:"mechanic"`
-	Hint     string        `json:"hint"`
-	Tip      string        `json:"tip"`
-	Foes     [teamSize]int `json:"foes"`
-	Cells    [teamSize]int `json:"cells"`
-	Spirit   int           `json:"spirit"`
+	BeastSkills [teamSize]BeastSkillInfo `json:"beastSkills,omitzero"`
+	Name        string                   `json:"name"`
+	Mechanic    string                   `json:"mechanic"`
+	Hint        string                   `json:"hint"`
+	Tip         string                   `json:"tip"`
+	Foes        [teamSize]int            `json:"foes"`
+	Cells       [teamSize]int            `json:"cells"`
+	Spirit      int                      `json:"spirit"`
 }
 
 type storyBeast struct {
+	Skill                           beastSkill `json:",omitzero"`
 	ID, Speed, Beats, PassiveHero   int
 	Name, Ultimate, FX, PassiveName string
 	Ranged                          bool
@@ -124,6 +126,11 @@ func readStory(read func(string, any) error, source storySource) ([]storySnapsho
 		}
 		indexed[b.ID] = b
 	}
+	if source == liveStory {
+		if err := readBeastSkills(read, indexed); err != nil {
+			return nil, err
+		}
+	}
 	levels := make([]storySnapshot, count)
 	for _, row := range rows {
 		s := row.storySnapshot
@@ -136,6 +143,7 @@ func readStory(read func(string, any) error, source storySource) ([]storySnapsho
 				return nil, fmt.Errorf("story%s: stage %d unknown beast %d", suffix, s.ID, id)
 			}
 			s.Foes[i], s.Cells[i], s.Beasts[i] = id, row.Cells[i], indexed[id]
+			s.BeastSkills[i] = s.Beasts[i].info()
 		}
 		if row.LordSpeed != 0 {
 			s.Beasts[0].Speed = row.LordSpeed

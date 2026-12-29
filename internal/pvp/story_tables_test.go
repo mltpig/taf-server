@@ -52,7 +52,7 @@ func TestStorySourceTables(t *testing.T) {
 
 func TestStoryRejectsBrokenTables(t *testing.T) {
 	r := rules(t)
-	for _, name := range []string{"tbstorybeast", "tbstorystage"} {
+	for _, name := range []string{"tbstorybeast", "tbbeastskill", "tbstorystage"} {
 		_, err := readStory(func(file string, v any) error {
 			if file == name {
 				return fmt.Errorf("%s: %w", file, os.ErrNotExist)
@@ -103,6 +103,9 @@ func TestStoryRejectsBrokenTables(t *testing.T) {
 		}
 	}
 	for name, breakRow := range map[string]func(*storySnapshot){
+		"wrong skill hint":    func(s *storySnapshot) { s.BeastSkills[1].Hint = "?" },
+		"bad target cap":      func(s *storySnapshot) { s.Beasts[0].Skill.Targets = 0 },
+		"invalid skill value": func(s *storySnapshot) { s.Beasts[0].Skill.Value = -1 },
 		"wrong lord":          func(s *storySnapshot) { s.Foes[0] = 0 },
 		"duplicate foe":       func(s *storySnapshot) { s.Foes[1] = s.Foes[0]; s.Beasts[1] = s.Beasts[0] },
 		"duplicate cell":      func(s *storySnapshot) { s.Cells[0] = s.Cells[1] },

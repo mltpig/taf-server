@@ -21,6 +21,14 @@ STORY_REPORT="$PWD/docs/journey/after.md" go test -count=1 -v ./internal/pvp -ru
 
 新局调用 `rules.ForStory(stage)` 固定当前一阵、五只异兽、敌令偏好、提示和机制参数，并将返回值随对局私存。重连调用 `RestoreStory`，原存档缺少 `Rules.Story` 时使用 [V1 兼容表](../configs/story/Datas/v1/)，未知版本或关号不符时报错。复算使用开局规则，轮初效果不会在恢复时重放。进行中的关卡说明也取自该快照。可选的 `room.forecast` 只描述当前公开阵面和已揭历史，自动战斗把同一提示写入 `room.battle.rounds[].forecast`，客户端按播放到的回合展示。阵法说明页仍可查看完整提示。
 
+### 异兽绝招与多目标战报
+
+普通和困难新局的 `stages[].beastSkills` 与 `foes` 按位对应。每项公开 `name`、`hint` 和含主目标的最大人数 `targets`。异兽满怒时，同一份说明随 `rounds[].actions[].beast` 下发。旧对局缺失该字段时按原战报播放。技能参数见[技能表说明](../configs/story/README.md#异兽绝招)。
+
+一招占一次行动。护卫拦截后，`action.target` 和 `action.events[0].target` 标识实际主目标。所有目标共享起止时间，各自保留防御标记和逐段命中，同时写入本轮的扁平 `events`。击退后只截断该目标的后续段数。客户端按最长的受击序列播放一次施法，并逐目标表现每段。
+
+整招结算时 `changes` 记录实际变化，来源为施法异兽。回血、加盾、回怒、减怒分别为 `beastHeal`、`beastWard`、`beastRage`、`beastDrain`。减怒为负值，吸取拆为减怒和回怒两条。最终状态取 `after`，无需按命中段数重复叠加。
+
 ### 升级到五十阵
 
 历史三十阵的编号和 V1 兼容表保持原样。第 31 阵起使用相同的 V2 开局快照，不需要 SQL 迁移。已有 30 条首通成绩的账号可以直接选择第 31 阵（`stage=30`），原先选中的应龙关卡仍可重打。第 50 阵通关后 `best` 长度为 50，选中关卡停在 49。重打只保留更少的回合数。服务端用 `go:embed` 打包主线、复练和带玉再战配置，更新时要重编服务并配套发布能显示全部 50 位阵主的客户端。

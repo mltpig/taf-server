@@ -28,21 +28,22 @@ type ActionState struct {
 }
 
 type RosterFrame struct {
-	After     []ActionState `json:"after,omitempty"`
-	Version   string        `json:"version"`
-	Round     int           `json:"round"`
-	Action    int           `json:"action"`
-	Actor     int           `json:"actor"`
-	Target    int           `json:"target"`
-	Kind      string        `json:"kind"`
-	At        int           `json:"at"`
-	End       int           `json:"end"`
-	Events    []Attack      `json:"events"`
-	Changes   []Change      `json:"changes"`
-	Value     [2]int        `json:"value"`
-	Procs     [2]int        `json:"procs"`
-	Opened    []int         `json:"opened"`
-	PreOpened []int         `json:"preOpened,omitempty"`
+	Beast     *BeastSkillInfo `json:"beast,omitempty"`
+	After     []ActionState   `json:"after,omitempty"`
+	Version   string          `json:"version"`
+	Round     int             `json:"round"`
+	Action    int             `json:"action"`
+	Actor     int             `json:"actor"`
+	Target    int             `json:"target"`
+	Kind      string          `json:"kind"`
+	At        int             `json:"at"`
+	End       int             `json:"end"`
+	Events    []Attack        `json:"events"`
+	Changes   []Change        `json:"changes"`
+	Value     [2]int          `json:"value"`
+	Procs     [2]int          `json:"procs"`
+	Opened    []int           `json:"opened"`
+	PreOpened []int           `json:"preOpened,omitempty"`
 }
 
 func (r *Rules) beginRoster(b *Battle, log *Round) {
@@ -132,6 +133,14 @@ func (r *Rules) rosterCast(b *Battle, log *Round, actor, target *Unit, guard boo
 	record := func(t, source, id int, reason string, amount, absorbed int) {
 		if l.Live || l.Observe != nil {
 			changes = append(changes, Change{t, source, id, reason, amount, absorbed})
+		}
+	}
+	var beast *BeastSkillInfo
+	if fx.story != nil && actor.ID < 0 && a.Kind == "ultimate" {
+		if i := fx.story.beastIndex(actor.ID); i >= 0 && fx.story.BeastSkills[i].Targets > 0 {
+			info := fx.story.BeastSkills[i]
+			beast = &info
+			fx.story.finishBeast(fx.story.Beasts[i].Skill, actor, target, casts, record)
 		}
 	}
 	gain := func(t, source, id int, reason string) {
@@ -297,7 +306,7 @@ func (r *Rules) rosterCast(b *Battle, log *Round, actor, target *Unit, guard boo
 		if len(log.Events) == len(casts) {
 			pre = log.PreOpened
 		}
-		frame := RosterFrame{PreOpened: pre, Version: l.Rule.Version, Round: b.Round, Action: b.Actions, Actor: actor.ID, Target: target.ID, Kind: a.Kind, At: a.At, End: a.End, Events: casts, Changes: changes, Opened: opened,
+		frame := RosterFrame{Beast: beast, PreOpened: pre, Version: l.Rule.Version, Round: b.Round, Action: b.Actions, Actor: actor.ID, Target: target.ID, Kind: a.Kind, At: a.At, End: a.End, Events: casts, Changes: changes, Opened: opened,
 			Value: [2]int{b.Channel[0].Value, b.Channel[1].Value}, Procs: [2]int{b.Channel[0].Procs, b.Channel[1].Procs}}
 		if l.Live {
 			frame.After = make([]ActionState, len(b.Units))

@@ -52,6 +52,7 @@ func (s *storySnapshot) validate(r *Rules) error {
 	if s.Name == "" || s.Mechanic == "" || s.Hint == "" || s.Tip == "" || s.ID != s.Foes[0] || s.Spirit <= 0 || r.spirit(s.Spirit).ID == 0 {
 		return fmt.Errorf("invalid metadata, lord or spirit %d", s.Spirit)
 	}
+	hasSkills := s.Beasts[0].Skill != (beastSkill{})
 	for i, b := range s.Beasts {
 		cell := s.Cells[i]
 		if cell < 0 || cell >= len(r.Numbers) || slices.Contains(s.Cells[:i], cell) {
@@ -60,6 +61,17 @@ func (s *storySnapshot) validate(r *Rules) error {
 		if b.ID != s.Foes[i] || b.ID < 0 || b.ID >= storyCount || slices.Contains(s.Foes[:i], b.ID) || b.Name == "" || b.Ultimate == "" || b.FX == "" ||
 			b.Speed <= 0 || b.Speed > 1000 || b.Beats < 1 || b.Beats > 15 || b.PassiveName == "" {
 			return fmt.Errorf("invalid or duplicate beast %d", b.ID)
+		}
+		if (b.Skill != (beastSkill{})) != hasSkills {
+			return fmt.Errorf("incomplete beast skill snapshot")
+		}
+		if hasSkills {
+			if err := b.Skill.validate(); err != nil {
+				return fmt.Errorf("beast %d: %w", b.ID, err)
+			}
+		}
+		if s.BeastSkills[i] != b.info() {
+			return fmt.Errorf("beast %d skill does not match snapshot", b.ID)
 		}
 		if p := r.Heroes[b.PassiveHero].Passive; p == nil || p.Condition == "guard" && r.Numbers[cell] != r.GuardSeat {
 			return fmt.Errorf("beast %d incompatible passive hero %d at cell %d", b.ID, b.PassiveHero, cell)

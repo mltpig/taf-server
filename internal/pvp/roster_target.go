@@ -18,6 +18,11 @@ func (s Spread) Split(power int) []int {
 // One immutable target list. Reuse the real strike pipeline and target passives.
 // Only the primary invokes the gear adapter, mutates actor rage or advances cooldowns.
 func (r *Rules) rosterTargets(b *Battle, actor, target *Unit, guard bool, at int, fx roundEffects) []Attack {
+	if fx.story != nil && actor.ID < 0 && actor.Rage == r.RageMax {
+		if skill := fx.story.beastSkill(actor.ID); skill.Targets > 1 {
+			return r.beastCastTargets(b, actor, target, guard, at, fx, skill)
+		}
+	}
 	if _, ok := r.Lab.Fields[abs(actor.ID)]; !ok || actor.Rage != r.RageMax {
 		return []Attack{r.strike(actor, target, b.Round, at, guard, fx)}
 	}
@@ -46,6 +51,71 @@ func (r *Rules) rosterTargets(b *Battle, actor, target *Unit, guard bool, at int
 		copy.Passive = nil // no secondary crit, no gain/spend of the attacker meter
 		fx.encounter = func(a Attack, m Move) Move { m.Power = powers[i+1]; return m }
 		casts = append(casts, r.strike(&copy, u, b.Round, at, false, fx))
+	}
+	return casts
+}
+
+func (skill beastSkill) reaches(primary, other *Unit) bool {
+	switch skill.Area {
+	case "lane":
+		return primary.SameLane(*other)
+	case "rank":
+		return primary.Cell%width == other.Cell%width
+	case "cross":
+		return abs(primary.Cell/width-other.Cell/width)+abs(primary.Cell%width-other.Cell%width) == 1
+	case "swift", "weak", "all":
+		return true
+	}
+	return false
+}
+
+// Resolve guard first, then lock the area around the actual primary target.
+// Each secondary uses its own share of the unmodified species move.
+func (r *Rules) beastCastTargets(b *Battle, actor, primary *Unit, guard bool, at int, fx roundEffects, skill beastSkill) []Attack {
+	var others []*Unit
+	for i := range b.Units {
+		u := &b.Units[i]
+		if u.ID > 0 && u.HP > 0 && u != primary && skill.reaches(primary, u) {
+			others = append(others, u)
+		}
+	}
+	if len(others) == 0 {
+		return []Attack{r.strike(actor, primary, b.Round, at, guard, fx)}
+	}
+	slices.SortFunc(others, func(a, c *Unit) int {
+		if skill.Area == "swift" && a.Speed != c.Speed {
+			return c.Speed - a.Speed
+		}
+		if skill.Area == "weak" && a.HP != c.HP {
+			return a.HP - c.HP
+		}
+		return r.Numbers[a.Cell] - r.Numbers[c.Cell]
+	})
+	others = others[:min(len(others), skill.Targets-1)]
+	before := *actor
+	before.Passive = nil
+	adapt := fx.encounter
+	var splash Move
+	fx.encounter = func(a Attack, m Move) Move {
+		m = adapt(a, m)
+		splash = Move{Power: (m.Power*skill.SplashPct + 50) / 100, Beats: m.Beats, FX: m.FX}
+		m.Power = (m.Power*skill.PrimaryPct + 50) / 100
+		return m
+	}
+	casts := make([]Attack, 1, len(others)+1)
+	casts[0] = r.strike(actor, primary, b.Round, at, guard, fx)
+	fx.encounter = func(Attack, Move) Move { return splash }
+	// Stage modifiers identify the lord by pointer. Preserve that identity
+	// for secondary hits without changing the real actor or the shared turn.
+	var caster Unit
+	if actor == fx.story.lord {
+		turn := *fx.story
+		turn.lord = &caster
+		fx.story = &turn
+	}
+	for _, u := range others {
+		caster = before
+		casts = append(casts, r.strike(&caster, u, b.Round, at, false, fx))
 	}
 	return casts
 }

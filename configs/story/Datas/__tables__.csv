@@ -6,3 +6,4 @@
 ,TbRematch,Rematch,true,rematch.csv,untilStage,map,,带玉困难再战强度,,
 ,TbStoryOrders,StoryOrders,true,orders.csv,id,map,,手令教学与残局固定强度,,
 ,TbOrderRematch,OrderRematch,true,orders_rematch.csv,untilStage,map,,手令再战固定强度,,
+,TbBeastSkill,BeastSkill,true,beast_skill.csv,id,map,,自动破阵异兽绝招,,
