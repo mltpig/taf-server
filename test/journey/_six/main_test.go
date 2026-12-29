@@ -80,8 +80,9 @@ func TestMatrix(t *testing.T) {
 					t.Fatal("missing outcome")
 				}
 				alive := map[int]bool{}
+				rage := map[int]int{}
 				for _, u := range a.Units {
-					alive[u.ID] = true
+					alive[u.ID], rage[u.ID] = true, u.Rage
 				}
 				values, paid, procs := [2]int{}, [2]int{}, [2]int{}
 				owners := [2]int{left, -right}
@@ -114,22 +115,43 @@ func TestMatrix(t *testing.T) {
 					} else if len(x.Events) != 1 {
 						t.Fatal("multiple actors", x)
 					}
+					// Personal rage carries across turns. Spend once per actor, even
+					// if the cast produced one attack for every living opponent.
+					if rage[x.Actor] >= s.rules.RageMax {
+						if x.Kind != "ultimate" {
+							t.Fatal("missing ultimate", x.Actor)
+						}
+						rage[x.Actor] -= s.rules.RageMax
+					} else {
+						if x.Kind != "normal" {
+							t.Fatal("premature ultimate", x.Actor)
+						}
+						rage[x.Actor] += s.rules.RageAttack
+					}
 					seen := map[int]bool{}
 					for _, cast := range x.Events {
-						if cast.Hero != x.Actor || !alive[cast.Target] || seen[cast.Target] || cast.Hero*cast.Target >= 0 || len(cast.Hits) == 0 {
+						if cast.Hero != x.Actor || cast.Rage != rage[x.Actor] || !alive[cast.Target] || seen[cast.Target] || cast.Hero*cast.Target >= 0 || len(cast.Hits) == 0 {
 							t.Fatal("invalid cast", cast)
 						}
 						seen[cast.Target] = true
+						if !cast.Immune && !cast.Dodge {
+							rage[cast.Target] += s.rules.RageHit
+						}
 						for _, hit := range cast.Hits {
-							if hit.At < x.At || hit.At >= x.End || hit.Target != cast.Target {
+							if hit.At < x.At || hit.At >= x.End || hit.Target != cast.Target || hit.Rage != rage[cast.Target] {
 								t.Fatal("hit", hit)
 							}
+						}
+					}
+					for _, c := range x.Changes {
+						if c.Reason == "drain" {
+							rage[c.Target] += c.Amount
 						}
 					}
 					for j, u := range x.After {
 						flip := y.After[(j+len(x.After)/2)%len(x.After)]
 						flip.ID = -flip.ID
-						if u != flip || u.HP < 0 || u.Rage < 0 || u.Rage > s.rules.RageMax || u.Shield < 0 || (!alive[u.ID] && u.HP > 0) {
+						if u != flip || u.HP < 0 || u.Rage < 0 || u.Rage != rage[u.ID] || u.Shield < 0 || (!alive[u.ID] && u.HP > 0) {
 							t.Fatal("swapped snapshot", left, right, i, u, flip)
 						}
 						alive[u.ID] = u.HP > 0

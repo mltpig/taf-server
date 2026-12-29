@@ -78,7 +78,7 @@ func (s *storySnapshot) validate(r *Rules) error {
 		}
 	}
 	if s.HP < 1 || s.Normal < 1 || s.Power < 1 || s.FinishHP < 1 || s.WardDivisor < 2 || s.WardDivisor > 100 ||
-		s.InitialRage < 0 || s.InitialRage > r.RageMax || s.LordRage < 0 || s.LordRage > r.RageMax ||
+		s.InitialRage < 0 || s.LordRage < 0 ||
 		s.DrainPhase < 0 || s.DrainPhase >= 3 || !slices.Contains([]string{"hold", "ward", "focus"}, s.Opening) {
 		return fmt.Errorf("invalid difficulty or opening")
 	}

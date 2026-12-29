@@ -164,8 +164,8 @@ func TestDrillThreeOpenings(t *testing.T) {
 		t.Fatal("alternative target rejected")
 	}
 	d = restore(t, d)
-	if result := d.View().Result; result.Blocked || result.First != sealed.Target || result.Tactic.Rage != [2]int{-40, 30} ||
-		d.Battle.Rounds[0].Actions[0].Kind != "ultimate" {
+	if result := d.View().Result; result.Blocked || result.First != sealed.Target || result.Tactic.Rage != [2]int{-40, 35} ||
+		d.Battle.Rounds[0].Actions[0].Kind != "ultimate" || d.Battle.Rounds[0].Events[0].Rage != 5 {
 		t.Fatalf("wrong guess interrupted the charge: %+v", result)
 	}
 	if d.View().Previous == nil || !d.View().Previous.Blocked || *d.View().Enemy != sealed ||

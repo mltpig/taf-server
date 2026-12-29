@@ -436,3 +436,39 @@ func TestManualReviveTimeline(t *testing.T) {
 	}
 	t.Fatal("manual replay never terminated")
 }
+
+func TestStoredRageSpellTargets(t *testing.T) {
+	tb := ledgerTables(t)
+	w := tb.Battle.Wards[0]
+	units := tb.lineup(w.Team, w.Cells, 9000, 0)
+	c := newChannel(tb, units[:4], units[4:], 0, 0, nil, Strategy{}, nil)
+	r := &tb.Battle
+	drum, gift := r.Spells[5], r.Spells[6]
+	for i := range c.owner.units {
+		c.owner.units[i].Rage = r.RageMax
+	}
+	first := &units[0]
+	first.Rage = 2*r.RageMax - gift.Value
+	if len(c.targets(drum, nil, nil)) != 1 || len(c.targets(gift, nil, nil)) != len(w.Team) {
+		t.Fatal("already charged allies unavailable")
+	}
+	c.mana = r.Channel.Cap
+	c.cast(1, nil, Command{Skill: gift.ID, Target: first.ID})
+	c.cast(2, nil, Command{Skill: drum.ID})
+	if first.Rage != 2*r.RageMax+drum.Value || units[1].Rage != r.RageMax+drum.Value {
+		t.Fatal("gift or drum discarded surplus rage")
+	}
+	// The same choices weren't legal in a pending pre-carry battle.
+	r.CarryRage = false
+	for i := range c.owner.units {
+		c.owner.units[i].Rage = r.RageMax
+	}
+	if len(c.targets(drum, nil, nil)) != 0 || len(c.targets(gift, nil, nil)) != 0 {
+		t.Fatal("legacy decision gained new targets")
+	}
+	first.Rage--
+	c.cast(3, nil, Command{Skill: gift.ID, Target: first.ID})
+	if first.Rage != r.RageMax {
+		t.Fatal("legacy command exceeded its original cap")
+	}
+}

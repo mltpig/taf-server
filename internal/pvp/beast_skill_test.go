@@ -109,6 +109,8 @@ func TestBeastInjuryAndPosition(t *testing.T) {
 	check(5, true)
 	v.Shield, v.Rage = 0, s.r.RageMax
 	check(5, true)
+	v.Rage++
+	check(5, true)
 	for i, c := range []int{4, 1, 5, 0, 8} {
 		s.b.Units[i].Cell = c
 	}
@@ -166,9 +168,14 @@ func TestBeastSettlement(t *testing.T) {
 	casts[0].Hits[0].Damage = 1
 	settle(49, Change{1, u.ID, x.ID, "beastDrain", -10, 0})
 	u.Rage = 97
+	settle(20, Change{1, u.ID, x.ID, "beastDrain", -18, 0}, Change{1, u.ID, u.ID, "beastRage", 18, 0})
+	if x.Rage != 22 || y.Rage != 0 || z.Rage != 20 || u.Rage != 115 {
+		t.Fatal("steal discarded rage crossing the ultimate cost")
+	}
+	x.Rage = 3
 	settle(20, Change{1, u.ID, x.ID, "beastDrain", -3, 0}, Change{1, u.ID, u.ID, "beastRage", 3, 0})
-	if x.Rage != 37 || y.Rage != 0 || z.Rage != 20 || u.Rage != 100 {
-		t.Fatal("drain failed to respect rage bounds")
+	if x.Rage != 0 || u.Rage != 118 {
+		t.Fatal("steal must transfer only the remaining rage, even above the ultimate cost")
 	}
 	friend := &s.b.Units[teamSize+1]
 	friend.HP -= 30

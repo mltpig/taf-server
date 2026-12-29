@@ -58,7 +58,7 @@ func (d *duel) apply(e *Event, target *pvp.Unit, team, source int, kind string) 
 		amount = min(target.HP, amount)
 		target.HP -= amount
 	case "drain":
-		if target.Rage == d.r.RageMax || f.resist[target.ID] >= e.Round {
+		if target.Rage >= d.r.RageMax || f.resist[target.ID] >= e.Round {
 			return false
 		}
 		amount = min(target.Rage, f.h.Drain)

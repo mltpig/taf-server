@@ -164,7 +164,7 @@ func (r *battleConfig) validateChannel() error {
 			s.Name == "" || s.Desc == "" || !r.validRule(s.Rule) ||
 			s.Turns == 0 && slices.Contains([]string{"armor", "resist", "pierce", "weaken", "gamble"}, s.Effect) ||
 			s.Value == 0 && !slices.Contains([]string{"swap", "silence", "delay"}, s.Effect) ||
-			s.Effect == "rend" && s.Extra == 0 || s.Effect == "revive" && (s.Extra > r.RageMax || s.Cooldown != 0) ||
+			s.Effect == "rend" && s.Extra == 0 || s.Effect == "revive" && s.Cooldown != 0 ||
 			slices.Contains([]string{"revive", "pierce", "shield", "heal", "rend"}, s.Effect) && s.Value > 100 {
 			return fmt.Errorf("invalid channel spell %d", s.ID)
 		}

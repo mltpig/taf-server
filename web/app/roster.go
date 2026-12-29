@@ -86,14 +86,10 @@ func (a *api) rosterAction(r request) (object, error) {
 		return nil, err
 	}
 	hash := digest(string(payload))
-	return a.withPlayer(r, func(tx *sql.Tx) (object, error) {
-		p, err := a.rosterFor(r, tx)
-		if err != nil {
-			return nil, err
-		}
+	apply := func(tx *sql.Tx, p *roster.Profile, shop *jadeTx) (object, error) {
 		var previous, raw []byte
 		var results []roster.Result
-		err = tx.QueryRowContext(r, "SELECT input_hash,results FROM roster_requests WHERE uid=? AND request_id=?", r.uid, in.RequestID).Scan(&previous, &raw)
+		err := tx.QueryRowContext(r, "SELECT input_hash,results FROM roster_requests WHERE uid=? AND request_id=?", r.uid, in.RequestID).Scan(&previous, &raw)
 		switch {
 		case err == nil:
 			// A retry after an intervening action still returns the original
@@ -108,7 +104,14 @@ func (a *api) rosterAction(r request) (object, error) {
 			if in.Rev != p.Rev {
 				return nil, problem{409, "侠客进度已更新，请同步后重试"}
 			}
-			results, err = p.Apply(in.Action)
+			if shop != nil {
+				results, err = p.Buy(in.Action, &shop.profile.Dust)
+				if err == nil {
+					err = shop.save()
+				}
+			} else {
+				results, err = p.Apply(in.Action)
+			}
 			if err != nil {
 				var conflict roster.Conflict
 				if errors.As(err, &conflict) {
@@ -133,6 +136,23 @@ func (a *api) rosterAction(r request) (object, error) {
 		}
 		data := rosterView(p)
 		data["results"] = results
+		if shop != nil {
+			data["dust"] = shop.profile.Dust
+		}
 		return data, nil
+	}
+	// Only a purchase needs access to jade. Its debit, delivery and receipt
+	// all commit under the same player lock, including on a cache miss.
+	if in.Op == "buy" {
+		return a.withJade(r, func(j *jadeTx) (object, error) {
+			return apply(j.Tx, j.owner, j)
+		})
+	}
+	return a.withPlayer(r, func(tx *sql.Tx) (object, error) {
+		p, err := a.rosterFor(r, tx)
+		if err != nil {
+			return nil, err
+		}
+		return apply(tx, p, nil)
 	})
 }

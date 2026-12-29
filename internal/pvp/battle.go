@@ -199,6 +199,15 @@ type plan struct {
 	charges, blocks int
 }
 
+// A loss cannot spend more than the unit has. Report the actual change for
+// orders and transfers, including the old snapshots with a storage limit.
+func (r *Rules) rageDelta(u *Unit, delta int) int {
+	if !r.CarryRage {
+		delta = min(delta, max(0, r.RageMax-u.Rage))
+	}
+	return max(-u.Rage, delta)
+}
+
 // Wards take precedence over enemy spells. Add all rage deltas before
 // clamping once, so opposing spells cannot benefit from side order.
 func (r *Rules) reveal(b *Battle, orders [2]Order) [2]plan {
@@ -228,7 +237,7 @@ func (r *Rules) reveal(b *Battle, orders [2]Order) [2]plan {
 	}
 	for id, v := range delta {
 		t := b.unit(id)
-		t.Rage = min(r.RageMax, max(0, t.Rage+v))
+		t.Rage += r.rageDelta(t, v)
 	}
 	return plans
 }
@@ -295,11 +304,15 @@ func (r *Rules) damage(a *Attack, total, beats, stagePct int) int {
 	return max(beats, int((scaled+500000)/1000000))
 }
 
+func (r *Rules) canUltimate(actor *Unit, round int, effects roundEffects) bool {
+	return actor.Rage >= r.RageMax && (actor.ID > 0 || round >= effects.enemyUltimateFrom)
+}
+
 func (r *Rules) strike(actor, target *Unit, round, at int, guard bool, effects roundEffects) Attack {
 	h := r.Heroes[abs(actor.ID)]
 	a := Attack{Round: round, At: at, End: at + r.NormalMs, Hero: actor.ID, Target: target.ID, Guard: guard, Kind: "normal"}
 	first, total, beats := at+r.NormalHitMs, h.NormalDamage, 1
-	if actor.Rage == r.RageMax && (actor.ID > 0 || round >= effects.enemyUltimateFrom) {
+	if r.canUltimate(actor, round, effects) {
 		a.Kind, a.End = "ultimate", at+r.UltimateMs
 		first, total, beats = at+r.UltimateHitMs, h.UltimateDamage, h.Beats
 	}
@@ -313,9 +326,9 @@ func (r *Rules) strike(actor, target *Unit, round, at int, guard bool, effects r
 		stagePct = effects.story.damage(actor, target, a.Kind == "ultimate")
 	}
 	if a.Kind == "ultimate" {
-		actor.Rage = 0
+		actor.Rage -= r.RageMax
 	} else {
-		actor.Rage = min(r.RageMax, actor.Rage+r.RageAttack)
+		actor.Rage += r.rageDelta(actor, r.RageAttack)
 	}
 	a.Rage = actor.Rage
 	total = r.damage(&a, move.Power, move.Beats, stagePct)
@@ -338,7 +351,7 @@ func (r *Rules) strike(actor, target *Unit, round, at int, guard bool, effects r
 		damage := min(power-absorbed, target.HP)
 		target.HP -= damage
 		if len(a.Hits) == 0 && total > 0 {
-			target.Rage = min(r.RageMax, target.Rage+r.RageHit)
+			target.Rage += r.rageDelta(target, r.RageHit)
 		}
 		a.Hits = append(a.Hits, Hit{
 			At:   first + i*(a.End-r.RecoverMs-first)/max(1, durationBeats-1),

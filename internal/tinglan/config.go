@@ -56,7 +56,7 @@ func decode(data []byte, dst any) error {
 func (h Hero) install(r *pvp.Rules) error {
 	u, exists := r.Heroes[h.ID]
 	if exists || h.ID <= 0 || h.Name == "" || h.Profession != "medium" || h.ProfessionName == "" ||
-		h.Role != "ranged" || h.HP <= 0 || h.Rage < 0 || h.Rage > r.RageMax || h.Speed <= 0 ||
+		h.Role != "ranged" || h.HP <= 0 || h.Rage < 0 || h.Speed <= 0 ||
 		h.NormalName == "" || h.Normal <= 0 || h.Ultimate == "" || h.Damage <= 0 || h.Beats <= 0 ||
 		h.FX == "" || h.Spirit == "" || h.Act <= 0 || h.Guard < 0 || h.Threshold <= 0 ||
 		h.ShieldPct <= 0 || h.ShieldPct > 100 || h.AwakenMs <= 0 {

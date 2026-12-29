@@ -244,7 +244,7 @@ func (a *api) rematchRoute(op string) func(request) (object, error) {
 							return nil, err
 						}
 						personal := *a
-						personal.pvp = a.pvp.WithGrowth(team, j.owner.BonusBP)
+						personal.pvp = a.pvp.WithProgress(team, j.owner.BonusBP, j.owner.TalentRage)
 						battleAPI = &personal
 					}
 					if err := s.apply(op, in, battleAPI, j.profile, now); err != nil {

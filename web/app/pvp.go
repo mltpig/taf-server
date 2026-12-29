@@ -119,7 +119,7 @@ func (m *pvpRoom) join(uid string, f pvp.Formation, now int64) error {
 		return err
 	}
 	if m.Build != nil {
-		if err = m.Rules.ApplyOpening(&battle, m.Build.Growth); err != nil {
+		if err = m.Build.applyOpening(m.Rules, &battle); err != nil {
 			return err
 		}
 	}

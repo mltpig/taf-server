@@ -40,11 +40,29 @@ func (p *pvpTx) showRoster(data object) {
 // references. Growth, gear and cooldowns are keyed by signed combatant ID.
 // A nil pointer in pre-upgrade rooms retains their original rules for both sides.
 type duelBuild struct {
-	Growth    pvp.DuelGrowth
-	Equipment jade.Equipment
+	Growth     pvp.DuelGrowth
+	TalentRage map[int]int `json:",omitempty"`
+	Equipment  jade.Equipment
+}
+
+// Earlier rooms have no talent bonuses. Only opening snapshots use this map.
+func (d *duelBuild) applyOpening(r *pvp.Rules, b *pvp.Battle) error {
+	if err := r.ApplyOpening(b, d.Growth); err != nil {
+		return err
+	}
+	for i := range b.Units {
+		u := &b.Units[i]
+		u.Rage = r.Heroes[max(u.ID, -u.ID)].Rage + d.TalentRage[u.ID]
+	}
+	return nil
 }
 
 func (d *duelBuild) valid(seats [2][]int) bool {
+	for id, rage := range d.TalentRage {
+		if _, ok := d.Growth[id]; !ok || rage < 0 {
+			return false
+		}
+	}
 	count := 0
 	for i, team := range seats {
 		for _, id := range team {
@@ -66,6 +84,9 @@ func (p *pvpTx) freeze(d *duelBuild, guest bool) error {
 	if !p.eligible(p.formation) {
 		return rosterChanged
 	}
+	if d.TalentRage == nil {
+		d.TalentRage = make(map[int]int)
+	}
 	if p.queue != nil {
 		if !p.queue.matches(p.formation) {
 			return duelStale
@@ -77,6 +98,7 @@ func (p *pvpTx) freeze(d *duelBuild, guest bool) error {
 			}
 			d.Equipment[key] = kit
 			d.Growth[key] = p.queue.Build.Growth[id]
+			d.TalentRage[key] = p.queue.Build.TalentRage[id]
 		}
 		return nil
 	}
@@ -88,6 +110,7 @@ func (p *pvpTx) freeze(d *duelBuild, guest bool) error {
 	for id, kit := range p.api.jade.FreezeDuel(p.formation.Team, kits, guest) {
 		d.Equipment[id] = kit
 		d.Growth[id] = p.roster.BonusBP(max(id, -id))
+		d.TalentRage[id] = p.roster.TalentRage(max(id, -id))
 	}
 	return nil
 }

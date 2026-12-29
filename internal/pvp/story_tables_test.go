@@ -113,7 +113,7 @@ func TestStoryRejectsBrokenTables(t *testing.T) {
 		"missing spirit":      func(s *storySnapshot) { s.Spirit = 0 },
 		"unknown spirit":      func(s *storySnapshot) { s.Spirit = 12345 },
 		"unknown passive":     func(s *storySnapshot) { s.Beasts[0].PassiveHero = 0 },
-		"bad rage":            func(s *storySnapshot) { s.LordRage = r.RageMax + 1 },
+		"bad rage":            func(s *storySnapshot) { s.LordRage = -1 },
 		"impossible quorum":   func(s *storySnapshot) { s.Quorum = teamSize + 1 },
 		"missing quorum":      func(s *storySnapshot) { s.Quorum = 0 },
 		"wrong phase":         func(s *storySnapshot) { s.Forecast = "wait|{remaining}|interrupted" },

@@ -3,6 +3,7 @@ package roster
 import (
 	"crypto/rand"
 	"errors"
+	"math"
 	"math/big"
 	"slices"
 )
@@ -26,7 +27,9 @@ func (a Action) Valid() bool {
 		return a.ID == 0 && a.From == 0 && a.Count == 0
 	case "draw":
 		return a.ID == 0 && a.From == 0 && (a.Count == 1 || a.Count == config.Batch)
-	case "wish", "choose", "compose":
+	case "buy":
+		return a.ID > 0 && a.ID <= len(config.Shop) && a.From == 0 && a.Count == 0
+	case "wish", "choose", "compose", "talent":
 		return slices.Contains(config.Pool, a.ID) && a.From == 0 && a.Count == 0
 	case "assign":
 		return slices.Contains(config.Pool, a.ID) && a.From == 0 && a.Count > 0
@@ -109,8 +112,26 @@ type Conflict string
 
 func (e Conflict) Error() string { return string(e) }
 
+// Buy requires the player's locked jade ledger. Neither a price nor a
+// quantity is accepted from the client. The caller saves both ledgers together.
+func (p *Profile) Buy(a Action, dust *int) ([]Result, error) {
+	if a.Op != "buy" || !a.Valid() || dust == nil {
+		return nil, errors.New("roster: invalid shop operation")
+	}
+	offer := config.Shop[a.ID-1]
+	if *dust < offer.Dust {
+		return nil, Conflict("玉髓不足")
+	}
+	if p.Pills > math.MaxInt-offer.Pills {
+		return nil, Conflict("蓄势丹已满")
+	}
+	*dust -= offer.Dust
+	p.Pills += offer.Pills
+	return []Result{{"pills", offer.ID, offer.Pills}}, nil
+}
+
 func (p *Profile) apply(a Action, roll func(int) int) ([]Result, error) {
-	if !a.Valid() {
+	if !a.Valid() || a.Op == "buy" {
 		return nil, errors.New("roster: invalid operation")
 	}
 	h := p.Heroes[a.ID]
@@ -162,6 +183,24 @@ func (p *Profile) apply(a Action, roll func(int) int) ([]Result, error) {
 		h.Shards -= config.Compose
 		p.Heroes[a.ID] = h
 		results = append(results, p.card(a.ID))
+	case "talent":
+		if h.Stars == 0 {
+			return nil, Conflict("请先招募这位侠客")
+		}
+		if h.Talent >= len(config.Talents) {
+			return nil, Conflict("蓄势天赋已满级")
+		}
+		next := config.Talents[h.Talent]
+		if h.Stars < next.Stars {
+			return nil, Conflict("侠客星级不足")
+		}
+		if p.Pills < next.Cost {
+			return nil, Conflict("蓄势丹不足")
+		}
+		p.Pills -= next.Cost
+		h.Talent = next.Level
+		p.Heroes[a.ID] = h
+		results = append(results, Result{"talent", a.ID, h.Talent})
 	case "train":
 		if h.Stars == 0 {
 			return nil, Conflict("请先招募这位侠客")

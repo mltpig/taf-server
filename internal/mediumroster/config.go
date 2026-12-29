@@ -110,7 +110,7 @@ func (h Hero) validField(r *pvp.Rules) bool {
 func (h Hero) install(r *pvp.Rules) error {
 	u, exists := r.Heroes[h.ID]
 	if exists || h.ID <= 0 || h.Name == "" || h.Profession != "medium" || h.ProfessionName == "" ||
-		(h.Role != "ranged" && h.Role != "melee") || h.HP <= 0 || h.Rage < 0 || h.Rage > r.RageMax ||
+		(h.Role != "ranged" && h.Role != "melee") || h.HP <= 0 || h.Rage < 0 ||
 		h.Speed <= 0 || h.NormalName == "" || h.Normal <= 0 || h.Ultimate == "" || h.Damage <= 0 ||
 		h.Beats <= 0 || h.FX == "" || h.Spirit == "" || h.Act <= 0 || h.Bonus <= 0 || h.Threshold <= 0 ||
 		h.AwakenMs <= 0 || h.Version == "" || h.Trigger == "" || h.Benefit == "" || h.ProcName == "" ||

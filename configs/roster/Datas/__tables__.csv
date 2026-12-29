@@ -2,3 +2,5 @@
 ,TbRosterRule,RosterRule,true,rule.csv,,one,,侠客初始与常驻招募规则,,
 ,TbRosterPool,RosterPool,true,pool.csv,id,map,,等概率招募池,,
 ,TbRosterStar,RosterStar,true,star.csv,star,map,,每星每次修炼所耗同名碎片,,
+,TbRosterTalent,RosterTalent,true,talent.csv,level,map,,蓄势天赋升级消耗与开局怒气加成,,
+,TbRosterShop,RosterShop,true,shop.csv,id,map,,天赋商城蓄势丹与玉髓价格,,

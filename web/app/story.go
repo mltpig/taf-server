@@ -306,7 +306,7 @@ func storyReceipt(r request, tx *sql.Tx, op string, in storyInput) (bool, error)
 // independent of the hunt lineup. Borrowed heroes keep their base stats.
 func (a *api) startStory(j *jadeTx, s *storyBook, in storyInput, now int64) error {
 	team := s.Formation.Team
-	if err := s.apply("start", in, a.pvp.WithGrowth(team, j.owner.BonusBP), now); err != nil {
+	if err := s.apply("start", in, a.pvp.WithProgress(team, j.owner.BonusBP, j.owner.TalentRage), now); err != nil {
 		return err
 	}
 	kits, err := j.equippedBonuses(a.jade)

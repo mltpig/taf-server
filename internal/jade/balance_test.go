@@ -10,10 +10,19 @@ import (
 	"testing"
 )
 
+// This matrix compares two historical four-seat balance patches. Both
+// predate rage carry-over, just like archived manual decision snapshots.
+func fourSeatBalanceTables(t *testing.T) *Tables {
+	t.Helper()
+	tb := ledgerTables(t)
+	tb.Battle.CarryRage = false
+	return tb
+}
+
 // Recreate just the pre-tuning rules. No second simulator or network service.
 // nil is also how a turn_sessions snapshot without these columns is decoded.
 func beforeTuning(t *testing.T) *Tables {
-	tb := ledgerTables(t)
+	tb := fourSeatBalanceTables(t)
 	tb.Battle.JadeTriggers = nil
 	for i := range tb.Battle.Wards {
 		w := &tb.Battle.Wards[i]
@@ -74,7 +83,7 @@ func outcome(b Battle) string {
 }
 
 func TestAbyssBalanceMatrix(t *testing.T) {
-	old, now := beforeTuning(t), ledgerTables(t)
+	old, now := beforeTuning(t), fourSeatBalanceTables(t)
 	stages := []struct {
 		name                 string
 		pieces, grade, level int
@@ -108,7 +117,7 @@ func TestAbyssBalanceMatrix(t *testing.T) {
 }
 
 func TestAbyssBalanceCounters(t *testing.T) {
-	now, old := ledgerTables(t), beforeTuning(t)
+	now, old := fourSeatBalanceTables(t), beforeTuning(t)
 	for r, w := range now.Battle.Wards {
 		for _, tier := range []int{1, 2} {
 			plan := presetStrategy(now, "auto", now.Battle.Intents[r].Skills...)
@@ -167,7 +176,7 @@ func TestAbyssBalanceCounters(t *testing.T) {
 // The starting gift and three targeted crafts go to the third recommended
 // hero (Shen, Zhu or Bai). Exhaust all 3^6 one-stat rolls, no rare jade.
 func TestAbyssBalanceCraftRoute(t *testing.T) {
-	old, tb := beforeTuning(t), ledgerTables(t)
+	old, tb := beforeTuning(t), fourSeatBalanceTables(t)
 	j := &tb.Jade
 	d := tb.Fresh()
 	set, grade := j.StarterSet, 0
@@ -218,9 +227,9 @@ func TestAbyssBalanceCraftRoute(t *testing.T) {
 }
 
 func TestAbyssFrozenHighTier(t *testing.T) {
-	old, now := beforeTuning(t), ledgerTables(t)
+	old, now := beforeTuning(t), fourSeatBalanceTables(t)
 	raw, err := json.Marshal(old)
-	if err != nil || bytes.Contains(raw, []byte("JadeTriggers")) || bytes.Contains(raw, []byte("AttackPct")) {
+	if err != nil || bytes.Contains(raw, []byte("CarryRage")) || bytes.Contains(raw, []byte("JadeTriggers")) || bytes.Contains(raw, []byte("AttackPct")) {
 		t.Fatal("expected a pre-tuning rules snapshot", err)
 	}
 	var restored Tables
@@ -262,7 +271,7 @@ func TestAbyssFrozenHighTier(t *testing.T) {
 // Mirror ta/test/jade-roster.cjs. These teams cover character animations.
 // Their losses are a diagnostic, not the target win rate.
 func TestAbyssBalanceShowcase(t *testing.T) {
-	old, now := beforeTuning(t), ledgerTables(t)
+	old, now := beforeTuning(t), fourSeatBalanceTables(t)
 	squads := []ward{
 		{Team: []int{10019, 10002, 10030, 10011}, Cells: []int{2, 5, 3, 6}, Spirit: 1},
 		{Team: []int{10018, 10004, 10006, 10007}, Cells: []int{3, 4, 1, 8}, Spirit: 1},
@@ -330,7 +339,7 @@ func TestAbyssBalanceAttackCurve(t *testing.T) {
 // Crossing the fury threshold earlier or changing the charm target can still
 // change the winner. Retain a viable preset on the same four heroes and gear.
 func TestAbyssBalanceRecovery(t *testing.T) {
-	tb := ledgerTables(t)
+	tb := fourSeatBalanceTables(t)
 	for _, tc := range []struct {
 		region, pieces int
 		team           []int

@@ -63,14 +63,14 @@ func TestTideGateAndReplay(t *testing.T) {
 	verifyFiveReport(t, tb, b)
 	var waves []int
 	for _, e := range b.Events {
-		if e.Hero < 0 && e.Round < 3 && (e.Kind != "normal" || e.Rage != tb.Five.RageMax) {
+		if e.Hero < 0 && e.Round < 3 && (e.Kind != "normal" || e.Rage <= tb.Five.RageMax) {
 			t.Fatal("early ultimate consumed reserved rage")
 		}
 		if e.Tide != nil && e.Tide.Stage == "surge" {
 			waves = append(waves, e.Round)
 		}
 	}
-	if len(waves) != 2 || waves[0] != 3 || waves[1] <= 3 {
+	if len(waves) != 2 || waves[0] != 3 || waves[1] != 4 {
 		t.Fatal("incorrect surge windows", waves)
 	}
 	raw, err := json.Marshal(b)

@@ -90,11 +90,11 @@ func verifyFiveReport(t *testing.T, tb *Tables, b Battle) {
 			t.Fatalf("invalid cast %+v", a)
 		}
 		end, acted[a.Hero] = a.End, a.Round
-		if u.Rage == b.RageMax && !(a.Hero < 0 && b.Tide != nil && a.Round < b.Tide.FirstRound) {
-			if a.Kind != "ultimate" || a.Rage != 0 || a.End-a.At != r.UltimateMs {
+		if u.Rage >= b.RageMax && !(a.Hero < 0 && b.Tide != nil && a.Round < b.Tide.FirstRound) {
+			if a.Kind != "ultimate" || a.Rage != u.Rage-b.RageMax || a.End-a.At != r.UltimateMs {
 				t.Fatalf("bad ultimate %+v", a)
 			}
-		} else if a.Kind != "normal" || a.Rage != min(r.RageMax, u.Rage+r.RageAttack) || a.End-a.At != r.NormalMs {
+		} else if a.Kind != "normal" || a.Rage != u.Rage+r.RageAttack || a.End-a.At != r.NormalMs {
 			t.Fatalf("bad normal %+v", a)
 		}
 		u.Rage = a.Rage
@@ -118,7 +118,7 @@ func verifyFiveReport(t *testing.T, tb *Tables, b Battle) {
 		gain(&v, a.TargetMeter, a.Block || a.Dodge || a.Immune)
 		avoid := a.Immune || a.Dodge
 		if !avoid {
-			v.Rage = min(r.RageMax, v.Rage+r.RageHit)
+			v.Rage += r.RageHit
 		}
 		last := a.At
 		for _, hit := range a.Hits {
@@ -359,4 +359,24 @@ func TestFiveBloomAgainstSoloBoss(t *testing.T) {
 			t.Fatalf("solo boss seed %s: bloom %t immune %t spent %t", seed, bloom, immune, spent)
 		}
 	}
+}
+
+func TestFiveStoredRage(t *testing.T) {
+	tb, err := LoadGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := tb.Five
+	f := r.Default
+	id := f.Team[0]
+	hero := r.Heroes[id]
+	hero.Rage = 2 * r.RageMax
+	r.Heroes[id] = hero
+	// No tide gate in the second region. Keep both sides alive through
+	// the second round so initiative and the guard cannot mask a spent cast.
+	tb.Battle.Lords[1].Rage = 2*r.RageMax + 17
+	tb.Abyss.Tiers[0].HP = 100000
+	tb.Hunts[1].AttackPct[0] = 1
+	b := tb.SimulateFive("carry", f.Team, f.Cells, 1, 0, nil)
+	checkStoredUltimates(t, b, id)
 }

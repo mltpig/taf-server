@@ -179,8 +179,8 @@ func (m *pvpRoom) nextDuel(start int64) (*pvpRoom, error) {
 	if err != nil {
 		return nil, err
 	}
-	build := &duelBuild{Growth: m.Build.Growth, Equipment: m.Build.Equipment.FreshDuel()}
-	if err = m.Rules.ApplyOpening(&b, build.Growth); err != nil {
+	build := &duelBuild{Growth: m.Build.Growth, TalentRage: m.Build.TalentRage, Equipment: m.Build.Equipment.FreshDuel()}
+	if err = build.applyOpening(m.Rules, &b); err != nil {
 		return nil, err
 	}
 	next := &pvpRoom{

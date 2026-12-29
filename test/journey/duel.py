@@ -438,7 +438,7 @@ def check_duel(a, b, mode, original=None):
         elif count in (2, 3):
             old = next(u for u in battle['units'] if u['id'] == target)['rage']
             new = next(u for u in turn['start'] if u['id'] == target)['rage']
-            expected = max(0, old-values['drain']) if count == 2 else min(battle['rageMax'], old+values['charge'])
+            expected = max(0, old-values['drain']) if count == 2 else old+values['charge']
             check(new == expected and turn['tactic']['rage'] == [new-old, 0] and
                   (turn['queue'][0] == target) == (count == 3),
                   'A cancelled rush moved first or a valid rush did not')

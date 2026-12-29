@@ -12,28 +12,43 @@ import (
 //go:embed luban/tbroster*.json
 var data embed.FS
 
+type Talent struct {
+	Level int `json:"level"`
+	Stars int `json:"stars"`
+	Cost  int `json:"cost"`
+	Rage  int `json:"rage"` // Cumulative opening bonus, not an increment per rank.
+}
+
+type Offer struct {
+	ID    int `json:"id"`
+	Pills int `json:"pills"`
+	Dust  int `json:"dust"`
+}
+
 type Rules struct {
-	InitialTickets int   `json:"initialTickets"`
-	Mediums        []int `json:"mediums"`
-	Starters       []int `json:"starters"`
-	StorySupport   []int `json:"storySupport"`
-	StoryBorrow    int   `json:"storyBorrow"`
-	FirstStage     int   `json:"firstStage"`
-	FirstTickets   int   `json:"firstTickets"`
-	Batch          int   `json:"batch"`
-	ChoiceEvery    int   `json:"choiceEvery"`
-	WishShards     int   `json:"wishShards"`
-	Compose        int   `json:"compose"`
-	Duplicate      int   `json:"duplicate"`
-	Exchange       int   `json:"exchange"`
-	Steps          int   `json:"steps"`
-	StepBP         int   `json:"stepBP"`
-	CardPct        int   `json:"cardPct"`
-	LargePct       int   `json:"largePct"`
-	LargeShards    int   `json:"largeShards"`
-	SmallShards    int   `json:"smallShards"`
-	Pool           []int `json:"pool"`
-	Costs          []int `json:"costs"`
+	InitialTickets int      `json:"initialTickets"`
+	Mediums        []int    `json:"mediums"`
+	Starters       []int    `json:"starters"`
+	StorySupport   []int    `json:"storySupport"`
+	StoryBorrow    int      `json:"storyBorrow"`
+	FirstStage     int      `json:"firstStage"`
+	FirstTickets   int      `json:"firstTickets"`
+	Batch          int      `json:"batch"`
+	ChoiceEvery    int      `json:"choiceEvery"`
+	WishShards     int      `json:"wishShards"`
+	Compose        int      `json:"compose"`
+	Duplicate      int      `json:"duplicate"`
+	Exchange       int      `json:"exchange"`
+	Steps          int      `json:"steps"`
+	StepBP         int      `json:"stepBP"`
+	CardPct        int      `json:"cardPct"`
+	LargePct       int      `json:"largePct"`
+	LargeShards    int      `json:"largeShards"`
+	SmallShards    int      `json:"smallShards"`
+	Pool           []int    `json:"pool"`
+	Costs          []int    `json:"costs"`
+	Talents        []Talent `json:"talents"`
+	Shop           []Offer  `json:"shop"`
 }
 
 const teamSize = 5
@@ -46,6 +61,8 @@ func Config() Rules {
 	c.Pool = slices.Clone(c.Pool)
 	c.Mediums = slices.Clone(c.Mediums)
 	c.Costs = slices.Clone(c.Costs)
+	c.Talents = slices.Clone(c.Talents)
+	c.Shop = slices.Clone(c.Shop)
 	c.Starters = slices.Clone(c.Starters)
 	c.StorySupport = slices.Clone(c.StorySupport)
 	return c
@@ -58,7 +75,12 @@ func loadRules() (Rules, error) {
 		Medium bool
 	}
 	var stars []struct{ Star, Cost int }
-	for name, dest := range map[string]any{"tbrosterrule": &list, "tbrosterpool": &pool, "tbrosterstar": &stars} {
+	var talents []Talent
+	var shop []Offer
+	for name, dest := range map[string]any{
+		"tbrosterrule": &list, "tbrosterpool": &pool, "tbrosterstar": &stars,
+		"tbrostertalent": &talents, "tbrostershop": &shop,
+	} {
 		raw, err := data.ReadFile("luban/" + name + ".json")
 		if err != nil {
 			return Rules{}, err
@@ -73,6 +95,8 @@ func loadRules() (Rules, error) {
 		return Rules{}, fmt.Errorf("roster: expected one rule")
 	}
 	c := list[0]
+	c.Talents = talents
+	c.Shop = shop
 	for _, h := range pool {
 		if h.ID <= 0 || slices.Contains(c.Pool, h.ID) {
 			return Rules{}, fmt.Errorf("roster: invalid hero %d", h.ID)
@@ -92,6 +116,21 @@ func loadRules() (Rules, error) {
 }
 
 func (c Rules) validate() error {
+	if len(c.Talents) == 0 || len(c.Shop) == 0 {
+		return fmt.Errorf("roster: missing talent levels or shop offers")
+	}
+	for i, row := range c.Shop {
+		if row.ID != i+1 || row.Pills <= 0 || row.Dust <= 0 {
+			return fmt.Errorf("roster: invalid offer %d", row.ID)
+		}
+	}
+	previous, stars := 0, 1
+	for i, row := range c.Talents {
+		if row.Level != i+1 || row.Cost <= 0 || row.Rage <= previous || row.Stars <= stars || row.Stars > len(c.Costs)+1 {
+			return fmt.Errorf("roster: invalid talent level %d", row.Level)
+		}
+		previous, stars = row.Rage, row.Stars
+	}
 	if len(c.Starters) != teamSize || c.InitialTickets < 0 || len(c.Pool) < teamSize || c.StoryBorrow < 0 || c.StoryBorrow >= teamSize {
 		return fmt.Errorf("roster: invalid initial team or borrowing limit")
 	}

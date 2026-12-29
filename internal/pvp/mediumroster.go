@@ -40,7 +40,7 @@ func (r *Rules) MediumRosterTrial(b *Battle, mediums [2]int, split func(int, int
 				break
 			}
 			var cast []Attack
-			if actor.ID == mediums[s] && actor.Rage == r.RageMax {
+			if actor.ID == mediums[s] && actor.Rage >= r.RageMax {
 				var secondary []*Unit
 				for _, u := range queue {
 					if u.HP > 0 && side(u.ID) != s && u != primary {

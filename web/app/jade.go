@@ -158,7 +158,7 @@ func (a *api) jadeStart(r request) (object, error) {
 			id = randomHex(16)
 			saved := j.profile.Loadout
 			battleTables := *a.jade
-			battleTables.Five = a.jade.Five.WithGrowth(saved.Team, j.owner.BonusBP)
+			battleTables.Five = a.jade.Five.WithProgress(saved.Team, j.owner.BonusBP, j.owner.TalentRage)
 			b := battleTables.SimulateFive(id, saved.Team, saved.Cells, *in.Region, *in.Tier, a.jade.Bonuses(j.profile))
 			raw, err = json.Marshal(b)
 			if err != nil {

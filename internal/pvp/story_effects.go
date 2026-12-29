@@ -10,7 +10,7 @@ func (s storyTurn) previous() *Round {
 }
 
 func (s storyTurn) rage(u *Unit, delta int) {
-	u.Rage = min(s.b.RageMax, max(0, u.Rage+delta))
+	u.Rage += s.r.rageDelta(u, delta)
 }
 
 // Some effects use the highest score with ties by board index, distinct from
@@ -138,7 +138,7 @@ func (s storyTurn) open() {
 		}
 	case "devour": // 贪食
 		if e := actionOf(s.previous().Events, l.ID); l.HP > 0 && e != nil && slices.ContainsFunc(e.Hits, fatal) {
-			l.Rage = b.RageMax
+			l.Rage = max(l.Rage, b.RageMax)
 		}
 	case "swap": // 乱步
 		heroes := s.living(0)
@@ -194,7 +194,7 @@ func (s storyTurn) open() {
 		}
 	case "siphon": // 卷怒
 		if u := highest(s.living(0), func(u *Unit) int { return u.Rage }); l.HP > 0 && u != nil {
-			amount := min(s.Rage, u.Rage, b.RageMax-l.Rage)
+			amount := s.r.rageDelta(l, min(s.Rage, u.Rage))
 			s.rage(u, -amount)
 			s.rage(l, amount)
 		}
@@ -273,7 +273,7 @@ func (s storyTurn) reveal(o Order) {
 		}
 	case "repeat": // 识令
 		if l.HP > 0 && o.Skill != 0 && s.previous().Orders[0].Skill == o.Skill {
-			l.Rage = b.RageMax
+			l.Rage = max(l.Rage, b.RageMax)
 		}
 	}
 }

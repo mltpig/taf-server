@@ -11,6 +11,12 @@ func GrowthValue(value, bonusBP int) int {
 // WithGrowth makes a private one-side rules snapshot for a new PvE fight.
 // The shared roster, passives and existing battles stay unchanged.
 func (r *Rules) WithGrowth(team []int, bonusBP func(int) int) *Rules {
+	return r.WithProgress(team, bonusBP, nil)
+}
+
+// WithProgress freezes the owner's training and opening rage together.
+// A temporary support has neither bonus. Opening rage is never scaled by stars.
+func (r *Rules) WithProgress(team []int, bonusBP, talentRage func(int) int) *Rules {
 	frozen := *r
 	frozen.Heroes = maps.Clone(r.Heroes)
 	for _, id := range team {
@@ -23,6 +29,9 @@ func (r *Rules) WithGrowth(team []int, bonusBP func(int) int) *Rules {
 		h.HP = h.MaxHP
 		h.NormalDamage = GrowthValue(h.NormalDamage, bp)
 		h.UltimateDamage = GrowthValue(h.UltimateDamage, bp)
+		if talentRage != nil {
+			h.Rage += talentRage(id)
+		}
 		frozen.Heroes[id] = h
 	}
 	return &frozen

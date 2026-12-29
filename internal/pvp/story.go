@@ -44,7 +44,7 @@ func (r *Rules) StartStory(stage int, f Formation) (Battle, error) {
 			Ranged: row.Ranged, Cell: cell, Guard: guard, MaxHP: hp, HP: hp, Rage: rage,
 			Passive: &passive, Meter: passive.Initial})
 	}
-	turn := storyTurn{s, &b, &b.Units[teamSize], r}
+	turn := r.storyTurn(stage, &b)
 	turn.open()
 	return b, nil
 }
@@ -132,8 +132,8 @@ func (r *Rules) ResolveStory(stage int, b *Battle, orders [2]Order, auto [2]bool
 			return errors.New("story opponent mismatch")
 		}
 	}
-	turn := storyTurn{s, b, &b.Units[teamSize], r}
-	if err := r.resolve(b, orders, auto, [32]byte{}, &turn); err != nil {
+	turn := r.storyTurn(stage, b)
+	if err := turn.r.resolve(b, orders, auto, [32]byte{}, &turn); err != nil {
 		return err
 	}
 	if b.Reason == "pending" {
@@ -153,6 +153,13 @@ type storyTurn struct {
 
 // Teaching and practice use the same locked preferences as the live turn.
 func (r *Rules) storyTurn(stage int, b *Battle) storyTurn {
+	// Command puzzles and legacy lessons have fixed openings and exact
+	// solutions tuned to the old capped meter. Live story uses the roster.
+	if !r.Automatic() && r.CarryRage {
+		training := *r
+		training.CarryRage = false
+		r = &training
+	}
 	return storyTurn{r.story(stage), b, b.unit(-1 - stage), r}
 }
 

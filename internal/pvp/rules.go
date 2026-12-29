@@ -25,6 +25,9 @@ var tables embed.FS
 // Rules contains all data needed to finish a match after a table update.
 // The room persists this private, immutable snapshot when it opens.
 type Rules struct {
+	// RageMax is the cost of one ultimate. Snapshots predating CarryRage
+	// also used it as a cap, discarding excess rage before a cast.
+	CarryRage                                                   bool       `json:"carryRage,omitempty"`
 	Lab                                                         *RosterLab `json:"medium,omitempty"`
 	DuelGear                                                    *DuelGear  `json:",omitempty"`
 	ID, RoomMs, FirstMs, DecisionMs, TimeoutLimit               int
@@ -137,6 +140,7 @@ func loadDuelRules() (*Rules, error) {
 		return nil, fmt.Errorf("pvp: expected one rule and one formation")
 	}
 	r, f := &rules[0], board[0]
+	r.CarryRage = true
 	var gearErr error
 	if r.DuelGear, gearErr = loadDuelGear(); gearErr != nil {
 		return nil, gearErr
@@ -219,7 +223,7 @@ func (r *Rules) validate() error {
 		}
 	}
 	for id, h := range r.Heroes {
-		if h.Name == "" || h.Ultimate == "" || h.FX == "" || h.HP <= 0 || h.Rage < 0 || h.Rage > r.RageMax ||
+		if h.Name == "" || h.Ultimate == "" || h.FX == "" || h.HP <= 0 || h.Rage < 0 ||
 			h.Speed <= 0 || h.Beats <= 0 || h.NormalDamage <= 0 || h.UltimateDamage < h.Beats {
 			return fmt.Errorf("pvp: invalid hero %d", id)
 		}

@@ -142,7 +142,7 @@ func (k beastSkill) boost(s storyTurn, a Attack) bool {
 	case "desperate":
 		return u.HP*100 <= u.MaxHP*k.Threshold
 	case "crush":
-		return t.Shield > 0 || t.Rage == s.b.RageMax
+		return t.Shield > 0 || t.Rage >= s.b.RageMax
 	case "swift":
 		return t.Speed >= k.Threshold
 	case "slow":
@@ -287,7 +287,7 @@ func (s storyTurn) finishBeast(k beastSkill, actor, target *Unit, casts []Attack
 					return
 				}
 			}
-			drained := -gain(victim, -min(k.Value, s.b.RageMax-actor.Rage))
+			drained := -gain(victim, -s.r.rageDelta(actor, k.Value))
 			gain(actor, drained)
 		case "drain":
 			gain(target, -k.Value)

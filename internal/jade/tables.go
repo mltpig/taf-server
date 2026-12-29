@@ -68,6 +68,9 @@ type enemy struct {
 }
 
 type battleConfig struct {
+	// Four-hero sessions re-simulate the whole command log. A frozen
+	// snapshot without this flag must reproduce its original capped rage.
+	CarryRage                                                   bool `json:",omitempty"`
 	Channel                                                     channelRule
 	Spells                                                      []spell
 	Intents                                                     []intentRule
@@ -145,6 +148,7 @@ func Load() (*Tables, error) {
 	if err := loadLuban(t); err != nil {
 		return nil, fmt.Errorf("load abyss battle tables: %w", err)
 	}
+	t.Battle.CarryRage = true
 	if err := t.validate(); err != nil {
 		return nil, err
 	}
@@ -259,7 +263,7 @@ func (t *Tables) validate() error {
 	for region, e := range b.Lords {
 		if e.Cell < 0 || e.Cell >= len(b.Columns)*len(b.Lanes) || !validRole(e.Role) ||
 			e.Skin == "" || e.Name == "" || e.Ultimate == "" || e.HPScale != 1 ||
-			e.Rage < 0 || e.Rage > b.RageMax || e.Speed <= 0 || e.Normal <= 0 || e.Beats <= 0 || e.Damage <= 0 || !validFX(e.FX) {
+			e.Rage < 0 || e.Speed <= 0 || e.Normal <= 0 || e.Beats <= 0 || e.Damage <= 0 || !validFX(e.FX) {
 			return fmt.Errorf("invalid abyss lord for region %d", region)
 		}
 	}
@@ -268,7 +272,7 @@ func (t *Tables) validate() error {
 			continue
 		}
 		s := b.Skills[id]
-		if !validRole(s.Role) || s.Name == "" || s.Ultimate == "" || s.HP <= 0 || s.Rage < 0 || s.Rage > b.RageMax || s.Speed <= 0 ||
+		if !validRole(s.Role) || s.Name == "" || s.Ultimate == "" || s.HP <= 0 || s.Rage < 0 || s.Speed <= 0 ||
 			s.Normal <= 0 || s.Damage <= 0 || s.Beats <= 0 || !validFX(s.FX) {
 			return fmt.Errorf("invalid abyss skill for %d", id)
 		}

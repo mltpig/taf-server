@@ -51,7 +51,7 @@ func TestAbyssProgression(t *testing.T) {
 			b := tables.Simulate("test", team, cells, 0, tier, kits)
 
 			t.Logf("%s tier %d %s %dms %d rounds %d actions", stage.name, tier, b.Reason, b.DurationMs, b.Events[len(b.Events)-1].Round, len(b.Events))
-			if stage.grade < 0 && tier == 0 && (b.DurationMs != 18000 || len(b.Events) != 22) {
+			if stage.grade < 0 && tier == 0 && (b.DurationMs != 18300 || len(b.Events) != 22) {
 				t.Error("starter timing")
 			}
 			if want := stage.want[tier]; want != "" && b.Reason != want {
@@ -121,7 +121,7 @@ func checkReplay(t *testing.T, tables *Tables, b Battle) map[string]bool {
 	}
 	state := map[int]Unit{}
 	for i, u := range b.Units {
-		if u.Name == "" || u.Skin == "" || u.Ultimate == "" || u.HP <= 0 || u.Speed <= 0 || u.Rage < 0 || u.Rage > r.RageMax {
+		if u.Name == "" || u.Skin == "" || u.Ultimate == "" || u.HP <= 0 || u.Speed <= 0 || u.Rage < 0 {
 			t.Fatalf("invalid unit %+v", u)
 		}
 		if i < len(b.Team) {
@@ -161,11 +161,11 @@ rounds:
 				t.Fatal("invalid turn order", a)
 			}
 			kind, first, end := "normal", at+r.NormalHitMs, at+r.NormalMs
-			if actor.Rage == r.RageMax {
+			if actor.Rage >= r.RageMax {
 				kind, first, end = "ultimate", at+r.UltimateHitMs, at+r.UltimateMs
-				actor.Rage = 0
+				actor.Rage -= b.RageMax
 			} else {
-				actor.Rage = min(b.RageMax, actor.Rage+r.RageAttack)
+				actor.Rage += r.RageAttack
 			}
 			if a.End != end || a.Kind != kind || a.Rage != actor.Rage {
 				t.Fatal("incorrect cast", a)
@@ -186,7 +186,7 @@ rounds:
 				if actor.ID < 0 && kind == "ultimate" {
 					gain = portion(3*r.RageHit, j, r.Lords[b.Region].Beats)
 				}
-				target.Rage = min(b.RageMax, target.Rage+gain)
+				target.Rage += gain
 				if target.HP < 0 || h.HP != target.HP || h.Rage != target.Rage {
 					t.Fatal("incorrect hp or rage", h)
 				}
@@ -578,5 +578,41 @@ func TestTwentyRoundCeiling(t *testing.T) {
 	replayed, err := tb.Replay(raw)
 	if err != nil || string(replayed) != string(raw) || old.Reason != "limit" || old.RoundLimit != 5 || !reflect.DeepEqual(old.Events, battle.Events[:len(old.Events)]) {
 		t.Fatal("old report was extended or the first five rounds changed", err)
+	}
+}
+
+func TestFourSeatRageCarry(t *testing.T) {
+	tb := ledgerTables(t)
+	r := &tb.Battle
+	id := tb.Progression.Starters[0]
+	h := r.Skills[id]
+	h.Rage = 2 * r.RageMax
+	r.Skills[id] = h
+	r.Lords[0].Rage = 2*r.RageMax + 17
+	if err := tb.Restore(); err != nil {
+		t.Fatal(err)
+	}
+	b := tb.Simulate("carry", tb.Progression.Starters, nil, 0, 0, nil)
+	checkReplay(t, tb, b)
+	checkStoredUltimates(t, b, id)
+}
+
+// Both the hero and the boss must get exactly one ultimate per round
+// while their extra rage, including any gains from hits, persists.
+func checkStoredUltimates(t *testing.T, b Battle, hero int) {
+	t.Helper()
+	for _, actor := range []int{hero, -1} {
+		var rounds []int
+		for _, a := range b.Events {
+			if a.Hero == actor && a.Round <= 2 {
+				if a.Kind != "ultimate" || a.Round == 1 && a.Rage < b.RageMax {
+					t.Fatalf("lost second ultimate: %+v", a)
+				}
+				rounds = append(rounds, a.Round)
+			}
+		}
+		if !slices.Equal(rounds, []int{1, 2}) {
+			t.Fatalf("actor %d ultimate rounds %v", actor, rounds)
+		}
 	}
 }

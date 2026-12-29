@@ -88,10 +88,10 @@ func (r *Rules) revealTactics(b *Battle, log *Round) [2]plan {
 		case "ward":
 			u.Shield += s.Value
 		case "drain":
-			out.Rage[i] = -min(u.Rage, s.Value)
+			out.Rage[i] = r.rageDelta(u, -s.Value)
 			u.Rage += out.Rage[i]
 		case "charge":
-			out.Rage[i] = min(r.RageMax-u.Rage, s.Value)
+			out.Rage[i] = r.rageDelta(u, s.Value)
 			u.Rage += out.Rage[i]
 			plans[i].first = u
 		}

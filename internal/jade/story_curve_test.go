@@ -13,7 +13,7 @@ import (
 func checkStoryFight(t *testing.T, tb *Tables, owner *roster.Profile, bag *Ledger, f pvp.Formation, number int, hard, win bool) {
 	t.Helper()
 	stage := number - 1
-	r := tb.Five.WithGrowth(f.Team, owner.BonusBP)
+	r := tb.Five.WithProgress(f.Team, owner.BonusBP, owner.TalentRage)
 	equipment := tb.FreezeEquipment(f.Team, tb.Bonuses(bag))
 	var b pvp.Battle
 	var err error
@@ -52,7 +52,9 @@ func TestStoryStarterCurve(t *testing.T) {
 	}
 	fight(1, true)
 	fight(2, true)
-	fight(3, false)
+	fight(3, true)
+	fight(4, true)
+	fight(5, false)
 	// These three alternatives use only repositioning and no training.
 	for stage, cells := range map[int][]int{
 		3: {7, 3, 6, 8, 5}, // move Shen to seat 6
@@ -81,8 +83,7 @@ func TestStoryStarterCurve(t *testing.T) {
 	guard.Stars++
 	owner.Heroes[guard.ID] = guard
 	fight(5, true)
-	fight(6, true)
-	fight(7, false)
+	fight(6, false)
 	// Count only the guaranteed supplement, even if the normal drop
 	// would have added another socket or a higher grade.
 	frost := tb.RollFirst()
@@ -92,7 +93,23 @@ func TestStoryStarterCurve(t *testing.T) {
 		t.Fatal(err)
 	}
 	fit()
-	fight(7, true)
+	fight(6, true)
+	fight(7, false)
+	// Keep the same team and gear. Jiang's third talent rank advances
+	// her first ultimate and makes the next three stages reachable.
+	jiang := owner.Heroes[10034]
+	jiang.Stars = 4
+	owner.Heroes[jiang.ID] = jiang
+	fight(7, false)
+	jiang.Talent = 2
+	owner.Heroes[jiang.ID] = jiang
+	fight(7, false)
+	jiang.Talent = 3
+	owner.Heroes[jiang.ID] = jiang
+	for stage := 7; stage <= 9; stage++ {
+		fight(stage, true)
+	}
+	fight(10, false)
 }
 
 func TestStoryEquippedRoutes(t *testing.T) {
@@ -104,6 +121,9 @@ func TestStoryEquippedRoutes(t *testing.T) {
 	for _, id := range f.Team {
 		h := owner.Heroes[id]
 		h.Stars++
+		if id == 10034 {
+			h.Stars, h.Talent = 4, 3 // Retain Jiang's talent from the starter route.
+		}
 		owner.Heroes[id] = h
 	}
 	for _, tc := range []struct {

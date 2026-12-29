@@ -73,7 +73,7 @@ func TestTacticsCountersAndTargeting(t *testing.T) {
 			{Order{3, target}, Order{2, target}, 0, 90, 450, [2]int{3, 3}},
 			{Order{3, target}, Order{4, target}, 1, 50, 0, [2]int{4, 2}},
 			{Order{1, target}, Order{2, guard}, -1, 90, 0, [2]int{2, 2}},
-			{Order{3, guard}, Order{4, target}, -1, 100, 0, [2]int{3, 2}},
+			{Order{3, guard}, Order{4, target}, -1, 125, 0, [2]int{3, 2}},
 		} {
 			b := mirror(t, r, seat)
 			b.unit(target).Rage = 90
@@ -109,7 +109,7 @@ func TestTacticsCountersAndTargeting(t *testing.T) {
 					t.Fatal("drain did not cancel both charge effects")
 				}
 			default:
-				if v.Rage[seat] != -20 || v.Rage[1-seat] != 10 || log.Queue[0] != target || log.Actions[0].Kind != "ultimate" {
+				if v.Rage[seat] != -20 || v.Rage[1-seat] != 35 || log.Queue[0] != target || log.Actions[0].Kind != "ultimate" || log.Events[0].Rage != 25 {
 					t.Fatal("missed counter changed charge, wrong actual rage delta")
 				}
 			}

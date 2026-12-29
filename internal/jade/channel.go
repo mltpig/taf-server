@@ -100,7 +100,7 @@ func (c *channelState) targets(s spell, queue []*Unit, a *Tactic) []int {
 			return nil
 		}
 	case "drum":
-		if !slices.ContainsFunc(p.units, func(u Unit) bool { return u.HP > 0 && u.Rage < c.rules.RageMax }) {
+		if !slices.ContainsFunc(p.units, func(u Unit) bool { return u.HP > 0 && (c.rules.CarryRage || u.Rage < c.rules.RageMax) }) {
 			return nil
 		}
 	}
@@ -109,7 +109,7 @@ func (c *channelState) targets(s spell, queue []*Unit, a *Tactic) []int {
 	}
 	var ids []int
 	for _, u := range p.units {
-		if (u.HP <= 0) != (s.Target == "fallen") || s.Effect == "gift" && u.Rage >= c.rules.RageMax {
+		if (u.HP <= 0) != (s.Target == "fallen") || s.Effect == "gift" && !c.rules.CarryRage && u.Rage >= c.rules.RageMax {
 			continue
 		}
 		ids = append(ids, u.ID)
@@ -152,9 +152,9 @@ func (c *channelState) automatic(opt Choice) Command {
 	s := c.rules.Spells[opt.Skill-1]
 	switch s.Effect {
 	case "gift":
-		// Fill an ultimate with as little overflow as possible.
+		// Prioritize filling the next ultimate, including for charged heroes.
 		score := func(id int) int {
-			gain := p.unit(id).Rage + s.Value
+			gain := p.unit(id).Rage%c.rules.RageMax + s.Value
 			if gain >= c.rules.RageMax {
 				return c.rules.RageMax*3 - gain
 			}
@@ -283,7 +283,7 @@ func (c *channelState) cast(round int, queue []*Unit, cmd Command) {
 			hp := p.maxHP[u.ID]
 			switch s.Effect {
 			case "drum":
-				u.Rage = min(r.RageMax, u.Rage+s.Value)
+				r.gainRage(u, s.Value)
 			case "heal":
 				u.HP = min(hp, u.HP+hp*s.Value/100)
 			case "shield":
@@ -293,7 +293,7 @@ func (c *channelState) cast(round int, queue []*Unit, cmd Command) {
 			}
 		}
 	case "gift":
-		target.Rage = min(r.RageMax, target.Rage+s.Value)
+		r.gainRage(target, s.Value)
 	case "swap":
 		other := p.unit(cmd.Swap)
 		target.Cell, other.Cell = other.Cell, target.Cell

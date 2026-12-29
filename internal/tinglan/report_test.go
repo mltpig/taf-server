@@ -55,8 +55,8 @@ func TestTrialReports(t *testing.T) {
 				if e.Open != [2]bool{opened, false} {
 					t.Fatalf("unexpected field state %v", e.Open)
 				}
-				if e.Kind == "ultimate" && (actor.Rage != report.RageMax || e.Rage != 0) {
-					t.Fatal("ultimate must consume full personal rage")
+				if e.Kind == "ultimate" && (actor.Rage < report.RageMax || e.Rage != actor.Rage-report.RageMax) {
+					t.Fatal("ultimate must consume one cast of personal rage")
 				}
 				actor.Rage = e.Rage
 				state[e.Hero] = actor

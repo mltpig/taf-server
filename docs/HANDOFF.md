@@ -1,6 +1,6 @@
 # 墨渡服务端接手与运行手册
 
-**当前规则**　[六阵通灵](journey/medium-game.md)和[真人论剑暗选灵令](pvp.md)。重启、联调和构建均保留当前进度。
+**当前规则**　[蓄势天赋与商城](../configs/roster/README.md)、[六阵通灵](journey/medium-game.md)和[真人论剑暗选灵令](pvp.md)。重启、联调和构建均保留当前进度。
 
 2026-12-26 · [双仓总目录、美术与技能制作](https://github.com/mltpig/taf-client/blob/main/docs/HANDOFF.md) · [本地入口与常用协议](../README.md) · [容器发布](../deploy/README.md)
 
@@ -39,7 +39,7 @@ make integration
 
 | 模式 | 逻辑入口与源表 | 容易混淆的规则 |
 |---|---|---|
-| [侠客收集](../configs/roster/README.md) | `web/app/roster*.go`、`internal/roster`、`configs/roster` 与周任务表 | 初始五人含江听澜，建档赠 50 帖，首签一名新人，第二阵首通另赠十帖，六星封顶。真人论剑、深渊和困难再战按各自的五名自有侠客、修炼及魂玉计算 |
+| [侠客收集](../configs/roster/README.md) | `web/app/roster*.go`、`internal/roster`、`configs/roster` 与周任务表 | 初始五人含江听澜，建档赠 50 帖，首签一名新人，第二阵首通另赠十帖，六星封顶。真人论剑、深渊和困难再战按各自的五名自有侠客、修炼、天赋及魂玉计算 |
 | [山海](story.md) | `web/app/story*.go`，`internal/pvp/story*.go`，[story](../configs/story/README.md) | 普通五对五，[自有侠客带入修炼与魂玉](journey/story-growth.md)，临时助战使用基础属性。stage 为 0–49，界面第 1–50 阵。冻结的 V1 兼容表仍为 0–29。异兽战报 ID 为 `-1-id`。关卡首兽是阵主，按阵容自动战斗 |
 | [教学](../configs/onboarding/README.md)、[复练](../configs/practice/README.md) | `internal/onboarding`，`story_lesson.go`，`story_practice*.go`，`story_puzzle.go` | practice 表按界面阵号从 1 开始。新主线取消停表教学，战报只读。每日、每周残局继续使用各自的手令题目 |
 | [困难再战](journey/rematch.md) | `web/app/jade_rematch*.go`、`internal/pvp/rematch*.go`、`story/Datas/rematch.csv` | 独立成绩。前 30 阵每六阵一档，后 20 阵每五阵一档。气血和威力百分比见再战表，只影响新开的困难局 |
@@ -50,7 +50,7 @@ make integration
 
 1. `Rules.reveal` 同时处理双方指令。初始灵力 3，上限 5，每轮恢复 1。点杀、金钟、镇魂、传功分别耗 2、2、1、2。留手仍然出手。速度优先，跨队同速逐轮交替，同队同速用显示编号。
 2. `target` 处理护卫和同路目标。显示 1 号位对应格下标 5。符合资格的前卫每回合拦截前两次常规选敌，减伤 30%。点杀绕开护卫。金钟可抵消同一人的点杀或镇魂，另有当轮 500 盾。
-3. `strike` 在出手时判怒气。普攻回 40，满 100 放绝技并清零，受击回怒按整招计算。条件被动积势到 100 触发，保留余势。格挡减伤 40%，暴击总倍率 150%。`damage` 组合倍率后取整，逐击按累计差分拆，盾先于气血。不能把浮点取整提前或按动画格重算伤害。
+3. `strike` 在出手时判怒气。普攻回 40，每次绝技扣 100 怒并保留余怒，200 怒可连续两轮施放，受击回怒按整招计算。条件被动积势到 100 触发，保留余势。格挡减伤 40%，暴击总倍率 150%。`damage` 组合倍率后取整，逐击按累计差分拆，盾先于气血。不能把浮点取整提前或按动画格重算伤害。
 4. 首先对照 `Attack.Hits` 的时间、伤害、吸收、血量、怒气，再看客户端表现。普通回合上限 20，未分胜负先比存活数，再比剩余总血占开局总血比例。服务端修改需检查同名镜像、提前击退、旧局快照、暂停恢复和双方视角。
 
 ## 数据生成与回归
@@ -66,7 +66,7 @@ sh scripts/setup-jade-luban.sh
 
 ```sh
 sh scripts/generate-jade.sh --client --check
-for module in pvp story practice abyss arena onboarding; do
+for module in roster pvp story practice abyss arena onboarding; do
     sh "scripts/generate-$module.sh" --check || exit 1
 done
 go run ./docs/journey/baseline.go

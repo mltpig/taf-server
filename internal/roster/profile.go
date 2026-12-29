@@ -11,6 +11,7 @@ type Hero struct {
 	Step    int `json:"step"`
 	Shards  int `json:"shards"`
 	BonusBP int `json:"bonusBP"`
+	Talent  int `json:"talent"`
 }
 
 type Profile struct {
@@ -21,6 +22,7 @@ type Profile struct {
 	FirstChoice    bool         `json:"firstChoice"`
 	Wishes         int          `json:"wishes"`
 	TrainingShards int          `json:"trainingShards"`
+	Pills          int          `json:"pills"`
 	Signin         int          `json:"signin"`
 	Counted        int          `json:"counted"`
 	First          bool         `json:"first"`
@@ -61,6 +63,15 @@ func (p *Profile) BonusBP(id int) int {
 	}
 	return ((h.Stars-1)*config.Steps + h.Step) * config.StepBP
 }
+
+func (p *Profile) TalentRage(id int) int {
+	h := p.Heroes[id]
+	if h.Stars == 0 || h.Talent == 0 {
+		return 0
+	}
+	return config.Talents[h.Talent-1].Rage
+}
+
 func (p *Profile) StorySupport() []int { return slices.Clone(config.StorySupport) }
 func (p *Profile) StoryBorrow() int    { return config.StoryBorrow }
 
@@ -130,12 +141,13 @@ func (p *Profile) refresh() {
 
 // Restore re-derives displayed totals. A newly published hero starts unowned.
 func (p *Profile) Restore() error {
-	if p.Rev < 1 || p.Tickets < 0 || p.Draws < 0 || p.Choices < 0 || p.Wishes < 0 || p.TrainingShards < 0 || p.Heroes == nil || p.FirstChoice && p.Choices == 0 {
+	if p.Rev < 1 || p.Tickets < 0 || p.Draws < 0 || p.Choices < 0 || p.Wishes < 0 || p.TrainingShards < 0 || p.Pills < 0 || p.Heroes == nil || p.FirstChoice && p.Choices == 0 {
 		return errors.New("roster: invalid saved account")
 	}
 	for id, h := range p.Heroes {
 		if !slices.Contains(config.Pool, id) || h.ID != id || h.Shards < 0 || h.Stars < 0 || h.Stars > len(config.Costs)+1 || h.Step < 0 || h.Step >= config.Steps ||
-			(h.Stars == 0 || h.Stars > len(config.Costs)) && h.Step != 0 {
+			(h.Stars == 0 || h.Stars > len(config.Costs)) && h.Step != 0 ||
+			h.Talent < 0 || h.Talent > len(config.Talents) || h.Talent > 0 && h.Stars < config.Talents[h.Talent-1].Stars {
 			return errors.New("roster: invalid saved hero")
 		}
 	}

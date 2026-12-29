@@ -18,12 +18,15 @@ func (s Spread) Split(power int) []int {
 // One immutable target list. Reuse the real strike pipeline and target passives.
 // Only the primary invokes the gear adapter, mutates actor rage or advances cooldowns.
 func (r *Rules) rosterTargets(b *Battle, actor, target *Unit, guard bool, at int, fx roundEffects) []Attack {
-	if fx.story != nil && actor.ID < 0 && actor.Rage == r.RageMax {
+	if !r.canUltimate(actor, b.Round, fx) {
+		return []Attack{r.strike(actor, target, b.Round, at, guard, fx)}
+	}
+	if fx.story != nil && actor.ID < 0 {
 		if skill := fx.story.beastSkill(actor.ID); skill.Targets > 1 {
 			return r.beastCastTargets(b, actor, target, guard, at, fx, skill)
 		}
 	}
-	if _, ok := r.Lab.Fields[abs(actor.ID)]; !ok || actor.Rage != r.RageMax {
+	if _, ok := r.Lab.Fields[abs(actor.ID)]; !ok {
 		return []Attack{r.strike(actor, target, b.Round, at, guard, fx)}
 	}
 	var others []*Unit

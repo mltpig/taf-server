@@ -101,7 +101,7 @@ func TestAbyssBalanceSweep(t *testing.T) {
 	if testing.Short() {
 		t.Skip("roster sweep")
 	}
-	old, now := beforeTuning(t), ledgerTables(t)
+	old, now := beforeTuning(t), fourSeatBalanceTables(t)
 	step := 32
 	if os.Getenv("JADE_SWEEP") == "all" {
 		step = 1
@@ -122,7 +122,7 @@ func TestAbyssBalancePositions(t *testing.T) {
 	if testing.Short() || os.Getenv("JADE_SWEEP") != "all" {
 		t.Skip("set JADE_SWEEP=all for the full board sweep")
 	}
-	old, now := beforeTuning(t), ledgerTables(t)
+	old, now := beforeTuning(t), fourSeatBalanceTables(t)
 	for r, w := range now.Battle.Wards {
 		t.Run(now.Battle.Lords[r].Name, func(t *testing.T) {
 			t.Parallel()

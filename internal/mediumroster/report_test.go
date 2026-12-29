@@ -78,7 +78,7 @@ func checkReplay(t *testing.T, r *pvp.Rules, b Battle, heroes [2]Hero) {
 				}
 			}
 			if e.Kind == "ultimate" {
-				if actor.Rage != r.RageMax || e.Rage != 0 {
+				if actor.Rage < r.RageMax || e.Rage != actor.Rage-r.RageMax {
 					t.Fatal("illegal rage consumption")
 				}
 				if e.Hero == b.Mediums[s] && ult[s] == 0 {
@@ -102,7 +102,7 @@ func checkReplay(t *testing.T, r *pvp.Rules, b Battle, heroes [2]Hero) {
 					}
 					ult[s] = e.Seq
 				}
-			} else if e.Kind != "normal" || actor.Rage >= r.RageMax || e.Rage != min(r.RageMax, actor.Rage+r.RageAttack) {
+			} else if e.Kind != "normal" || actor.Rage >= r.RageMax || e.Rage != actor.Rage+r.RageAttack {
 				t.Fatal("wrong normal rage")
 			}
 			if charge[s] < h.Threshold && (len(e.Gains) == 0 || e.Gains[0].Reason != "行动") {
@@ -144,7 +144,7 @@ func checkReplay(t *testing.T, r *pvp.Rules, b Battle, heroes [2]Hero) {
 				t.Fatalf("bad hit at %d", e.Seq)
 			}
 			if !contacts[hit.Target] && hit.Damage > 0 {
-				u.Rage = min(r.RageMax, u.Rage+r.RageHit)
+				u.Rage += r.RageHit
 			}
 			if hit.Rage != u.Rage {
 				t.Fatal("rage increased more than once per target")

@@ -31,7 +31,7 @@ func (r *Rules) TinglanTrial(b *Battle, medium int, finish func([]Attack) int) {
 				continue
 			}
 			var cast []Attack
-			if abs(actor.ID) == medium && actor.Rage == r.RageMax {
+			if abs(actor.ID) == medium && actor.Rage >= r.RageMax {
 				// Resolve each defender against the same pre-cast attacker.
 				// No redirection or consumption of single-target guard charges.
 				for i := range b.Units {

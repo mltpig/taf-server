@@ -152,6 +152,13 @@ func (r *battleConfig) jadeTriggers(tier int) bool {
 	return r.JadeTriggers == nil || r.JadeTriggers[tier]
 }
 
+func (r *battleConfig) gainRage(u *Unit, gain int) {
+	u.Rage += gain
+	if !r.CarryRage {
+		u.Rage = min(u.Rage, r.RageMax)
+	}
+}
+
 // portion is the difference between two rounded cumulative hit totals.
 func portion(total, index, count int) int {
 	return (total*(index+1)+count/2)/count - (total*index+count/2)/count
@@ -168,9 +175,9 @@ func (t *Tables) action(actor, target *Unit, heroes []Unit, round, at, region, t
 		a.Kind = "ultimate"
 		a.End = at + r.UltimateMs
 		first = at + r.UltimateHitMs
-		actor.Rage = 0
+		actor.Rage -= r.RageMax
 	} else {
-		actor.Rage = min(r.RageMax, actor.Rage+r.RageAttack)
+		r.gainRage(actor, r.RageAttack)
 	}
 	a.Rage = actor.Rage
 	// A shadow copies just the owner's direct strike at the same instant.
@@ -196,7 +203,7 @@ func (t *Tables) action(actor, target *Unit, heroes []Unit, round, at, region, t
 		}
 		damage := min(target.HP, perHit-absorbed)
 		target.HP -= damage
-		target.Rage = min(r.RageMax, target.Rage+rage)
+		r.gainRage(target, rage)
 		a.Hits = append(a.Hits, Hit{At: beats, Target: target.ID, Absorbed: absorbed, Damage: damage, HP: target.HP, Rage: target.Rage, Kind: kind, FX: fx})
 	}
 	// Round once before splitting a multihit ultimate across its beats.
