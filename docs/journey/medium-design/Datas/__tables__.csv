@@ -1,0 +1,4 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbChannel,Channel,true,channel.csv,,one,,队伍通灵规则试算,,
+,TbMedium,Medium,true,medium.csv,id,map,,通灵师战斗模板试算,,
+,TbSpread,Spread,true,spread.csv,id,map,,万川归海总额与主目标份额,,

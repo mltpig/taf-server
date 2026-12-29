@@ -1,0 +1,6 @@
+##var,id,starBP,gearBP,hpPct,normalPct,ultimatePct,allHpPct,frontBP
+##type,string,int,int,int,int,int,int,int
+##,方案名,满练修炼增量保留万分比,魂玉增量保留万分比,江听澜气血百分比,普攻百分比,群攻百分比,全侠气血百分比,修炼收益前移万分比
+,old,10000,10000,100,100,100,100,0
+,linear,800,1100,100,97,100,98,0
+,trial,800,1100,100,97,100,98,10000

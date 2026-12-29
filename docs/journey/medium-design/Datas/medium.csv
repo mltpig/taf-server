@@ -1,0 +1,4 @@
+##var,id,name,ultimate,fx,hp,rage,speed,normal,damage,beats,role,passive,effect,condition,initial,gain,field,seat,shieldBP,roundCapBP,duelCapBP
+##type,int,string,string,string,int,int,int,double,double,int,string,string,string,string,int,int,string,int,int,int,int
+##,试验ID,侠客,绝招,表现键,气血,初怒,速度,普攻倍率,每段倍率,段数,远近,被动,效果,条件,初势,增势,阵名,护盾位,每次盾万分比,每轮累计发盾上限万分比,论剑轮累计上限万分比
+,10034,江听澜,万川归海,river,1860,20,138,1.25,1.8,4,ranged,听涛,block,incomingUltimate,35,45,回潮阵,1,800,1600,800

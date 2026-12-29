@@ -100,6 +100,7 @@ func TestJadeJourney(t *testing.T) {
 	guest := func(t *testing.T) journeyGuest {
 		post := testPostClient(t, db, nil)
 		u := post("login", "", object{}, 200)
+		seedFullRoster(t, db, u["uid"].(string))
 		return journeyGuest{t: t, server: &api{db: db, jade: tables}, post: post, token: u["token"].(string), uid: u["uid"].(string), guestKey: u["guestKey"].(string)}
 	}
 	start := func() object {

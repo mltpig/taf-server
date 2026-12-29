@@ -10,19 +10,20 @@ import (
 // In public timelines the sign of a hero ID identifies its seat. Formation
 // IDs are always positive. The same hero on both sides is two separate units.
 type Unit struct {
-	ID       int      `json:"id"`
-	Name     string   `json:"name"`
-	Ultimate string   `json:"ultimate"`
-	Cell     int      `json:"cell"`
-	Ranged   bool     `json:"ranged"`
-	Guard    bool     `json:"guard"`
-	Speed    int      `json:"speed"`
-	MaxHP    int      `json:"maxHp"`
-	HP       int      `json:"hp"`
-	Rage     int      `json:"rage"`
-	Shield   int      `json:"shield"`
-	Passive  *Passive `json:"passive,omitempty"`
-	Meter    int      `json:"meter,omitempty"`
+	Profession string   `json:"profession,omitempty"`
+	ID         int      `json:"id"`
+	Name       string   `json:"name"`
+	Ultimate   string   `json:"ultimate"`
+	Cell       int      `json:"cell"`
+	Ranged     bool     `json:"ranged"`
+	Guard      bool     `json:"guard"`
+	Speed      int      `json:"speed"`
+	MaxHP      int      `json:"maxHp"`
+	HP         int      `json:"hp"`
+	Rage       int      `json:"rage"`
+	Shield     int      `json:"shield"`
+	Passive    *Passive `json:"passive,omitempty"`
+	Meter      int      `json:"meter,omitempty"`
 	Chances
 }
 
@@ -32,28 +33,36 @@ type Order struct {
 }
 
 type Battle struct {
-	Round      int     `json:"round"`
-	RoundLimit int     `json:"roundLimit"`
-	Priority   int     `json:"priority"`
-	RageMax    int     `json:"rageMax"`
-	ManaMax    int     `json:"manaMax"`
-	Mana       [2]int  `json:"mana"`
-	Units      []Unit  `json:"units"`
-	Skills     []Skill `json:"skills"`
-	Spirits    []int   `json:"spirits,omitempty"`
-	Rounds     []Round `json:"rounds"`
-	Winner     int     `json:"winner"`
-	Reason     string  `json:"reason"`
+	Tactics    *Tactics        `json:"tactics,omitempty"`
+	Channel    [2]ChannelState `json:"channel,omitzero"`
+	Actions    int             `json:"actionCount,omitempty"`
+	Round      int             `json:"round"`
+	RoundLimit int             `json:"roundLimit"`
+	Priority   int             `json:"priority"`
+	RageMax    int             `json:"rageMax"`
+	ManaMax    int             `json:"manaMax"`
+	Mana       [2]int          `json:"mana"`
+	Units      []Unit          `json:"units"`
+	Skills     []Skill         `json:"skills"`
+	Spirits    []int           `json:"spirits,omitempty"`
+	Rounds     []Round         `json:"rounds"`
+	Winner     int             `json:"winner"`
+	Reason     string          `json:"reason"`
 }
 
 type Round struct {
-	Round      int      `json:"round"`
-	Orders     [2]Order `json:"orders"`
-	Auto       [2]bool  `json:"auto"`
-	Start      []Unit   `json:"start"`
-	Events     []Attack `json:"events"`
-	DurationMs int      `json:"durationMs"`
-	PlaybackMs int      `json:"playbackMs,omitempty"`
+	Tactic     *TacticResult `json:"tactic,omitempty"`
+	Forecast   string        `json:"forecast,omitempty"`
+	Queue      []int         `json:"queue,omitempty"`
+	PreOpened  []int         `json:"preOpened,omitempty"`
+	Actions    []RosterFrame `json:"actions,omitempty"`
+	Round      int           `json:"round"`
+	Orders     [2]Order      `json:"orders"`
+	Auto       [2]bool       `json:"auto"`
+	Start      []Unit        `json:"start"`
+	Events     []Attack      `json:"events"`
+	DurationMs int           `json:"durationMs"`
+	PlaybackMs int           `json:"playbackMs,omitempty"`
 }
 
 type Attack struct {
@@ -93,6 +102,13 @@ func (r *Rules) Start(teams [2]Formation, priority int) (Battle, error) {
 		return Battle{}, errors.New("invalid pvp formation or priority")
 	}
 	b := r.newBattle(priority)
+	// Human duels and arena lessons opt in. Story and encounters share the cast engine
+	// but never deploy orders, and older room snapshots lack this config.
+	if r.Lab != nil && r.Lab.Live && r.Lab.Tactics != nil {
+		t := *r.Lab.Tactics
+		b.Tactics, b.Skills = &t, slices.Clone(r.Lab.TacticSkills)
+		b.ManaMax, b.Mana = r.ManaMax, [2]int{r.StartMana, r.StartMana}
+	}
 	for seat, f := range teams {
 		if r.SpiritMax > 0 {
 			b.Spirits = append(b.Spirits, r.spirit(f.Spirit).ID)
@@ -103,6 +119,9 @@ func (r *Rules) Start(teams [2]Formation, priority int) (Battle, error) {
 }
 
 func (r *Rules) newBattle(priority int) Battle {
+	if r.Lab != nil {
+		return Battle{Round: 1, RoundLimit: r.RoundLimit, Priority: priority, RageMax: r.RageMax, Skills: []Skill{}, Rounds: []Round{}, Winner: -1, Reason: "pending"}
+	}
 	return Battle{Round: 1, RoundLimit: r.RoundLimit, Priority: priority, RageMax: r.RageMax,
 		ManaMax: r.ManaMax, Mana: [2]int{r.StartMana, r.StartMana}, Skills: slices.Clone(r.Skills),
 		Rounds: []Round{}, Winner: -1, Reason: "pending"}
@@ -137,7 +156,11 @@ func (b *Battle) unit(id int) *Unit {
 }
 
 func (r *Rules) skill(id int) Skill {
-	for _, s := range r.Skills {
+	return lookupSkill(r.Skills, id)
+}
+
+func lookupSkill(skills []Skill, id int) Skill {
+	for _, s := range skills {
 		if s.ID == id {
 			return s
 		}
@@ -152,7 +175,19 @@ func (r *Rules) ValidOrder(b *Battle, seat int, o Order) bool {
 	if o.Skill == 0 {
 		return o.Target == 0
 	}
-	s := r.skill(o.Skill)
+	skills := r.Skills
+	if b.Tactics != nil {
+		skills = b.Skills
+		start := max(0, len(b.Rounds)-b.Tactics.Cooldown)
+		for _, prior := range b.Rounds[start:] {
+			if prior.Orders[seat].Skill == o.Skill {
+				return false
+			}
+		}
+	} else if r.Automatic() {
+		return false
+	}
+	s := lookupSkill(skills, o.Skill)
 	t := b.unit(o.Target)
 	return s.ID != 0 && b.Mana[seat] >= s.Cost && t != nil && t.HP > 0 && (s.Aim == "ally") == (side(t.ID) == seat)
 }
@@ -160,7 +195,7 @@ func (r *Rules) ValidOrder(b *Battle, seat int, o Order) bool {
 // A focus consumes the next few actions, bypassing guards, even on a mirrored
 // roster. Unused interceptions stay available for later non-focused strikes.
 type plan struct {
-	focus           *Unit
+	focus, first    *Unit
 	charges, blocks int
 }
 
@@ -254,7 +289,7 @@ func (r *Rules) damage(a *Attack, total, beats, stagePct int) int {
 		// Keep the original story multiplier order, including half-point
 		// boundaries. Pre-rounding this value changes multi-hit replays.
 		power := float64(total) * (float64(stagePct) / 100) * float64(guardPct) * float64(blockPct) * float64(powerPct)
-		return max(beats, int(math.Round(power / 1000000)))
+		return max(beats, int(math.Round(power/1000000)))
 	}
 	scaled := int64(total) * int64(guardPct) * int64(blockPct) * int64(powerPct)
 	return max(beats, int((scaled+500000)/1000000))
@@ -264,7 +299,7 @@ func (r *Rules) strike(actor, target *Unit, round, at int, guard bool, effects r
 	h := r.Heroes[abs(actor.ID)]
 	a := Attack{Round: round, At: at, End: at + r.NormalMs, Hero: actor.ID, Target: target.ID, Guard: guard, Kind: "normal"}
 	first, total, beats := at+r.NormalHitMs, h.NormalDamage, 1
-	if actor.Rage == r.RageMax {
+	if actor.Rage == r.RageMax && (actor.ID > 0 || round >= effects.enemyUltimateFrom) {
 		a.Kind, a.End = "ultimate", at+r.UltimateMs
 		first, total, beats = at+r.UltimateHitMs, h.UltimateDamage, h.Beats
 	}
@@ -284,6 +319,12 @@ func (r *Rules) strike(actor, target *Unit, round, at int, guard bool, effects r
 	}
 	a.Rage = actor.Rage
 	total = r.damage(&a, move.Power, move.Beats, stagePct)
+	for i := range move.Followups {
+		f := &move.Followups[i]
+		if f.RateBP > 0 {
+			f.Damage = f.AfterMitigation(total)
+		}
+	}
 	beats = move.Beats
 	durationBeats := beats
 	for _, extra := range move.Followups {
@@ -333,15 +374,28 @@ func (r *Rules) Resolve(b *Battle, orders [2]Order, auto [2]bool, seed [32]byte)
 }
 
 func (r *Rules) resolve(b *Battle, orders [2]Order, auto [2]bool, seed [32]byte, story *storyTurn) error {
+	return r.resolveMoves(b, orders, auto, seed, story, nil)
+}
+
+func (r *Rules) resolveMoves(b *Battle, orders [2]Order, auto [2]bool, seed [32]byte, story *storyTurn, adapt func(Attack, Move) Move) error {
 	for seat, o := range orders {
 		if !r.ValidOrder(b, seat, o) || auto[seat] && o != (Order{}) {
 			return errors.New("invalid pvp order")
 		}
 	}
-	plans := r.reveal(b, orders)
+	var plans [2]plan
+	log := Round{Round: b.Round, Orders: orders, Auto: auto}
+	if b.Tactics != nil {
+		plans = r.revealTactics(b, &log)
+	} else if r.Lab == nil {
+		plans = r.reveal(b, orders)
+	}
 	effects := r.effects(b, seed)
+	effects.encounter = adapt
 	if story != nil {
-		story.reveal(orders[0])
+		if r.Lab == nil {
+			story.reveal(orders[0])
+		}
 		effects.story, effects.encounter = story, story.move
 		if r.rematchMove != nil {
 			effects.encounter = func(a Attack, m Move) Move {
@@ -353,7 +407,12 @@ func (r *Rules) resolve(b *Battle, orders [2]Order, auto [2]bool, seed [32]byte,
 			}
 		}
 	}
-	log := Round{Round: b.Round, Orders: orders, Auto: auto, Start: slices.Clone(b.Units)}
+	log.Start = slices.Clone(b.Units)
+	// Playback can lag behind the next opening. Record exactly what was
+	// visible before this round's first action, including the final round.
+	if story != nil && r.Automatic() {
+		log.Forecast = r.StoryForecast(story.ID, b)
+	}
 	r.actions(b, plans, effects, &log)
 	log.PlaybackMs += log.DurationMs
 	b.Rounds = append(b.Rounds, log)
@@ -362,8 +421,10 @@ func (r *Rules) resolve(b *Battle, orders [2]Order, auto [2]bool, seed [32]byte,
 	}
 	if !b.decide() {
 		b.next()
-		for i := range b.Mana {
-			b.Mana[i] = min(r.ManaMax, b.Mana[i]+r.ManaGain)
+		if !r.Automatic() {
+			for i := range b.Mana {
+				b.Mana[i] = min(r.ManaMax, b.Mana[i]+r.ManaGain)
+			}
 		}
 	}
 	return nil
@@ -374,7 +435,7 @@ func (b *Battle) next() {
 	b.Priority = 1 - b.Priority
 }
 
-func (r *Rules) actions(b *Battle, plans [2]plan, effects roundEffects, log *Round) {
+func (r *Rules) actionQueue(b *Battle, duel bool) []*Unit {
 	queue := make([]*Unit, 0, len(b.Units))
 	for i := range b.Units {
 		if b.Units[i].HP > 0 {
@@ -386,6 +447,51 @@ func (r *Rules) actions(b *Battle, plans [2]plan, effects roundEffects, log *Rou
 			cmp.Compare(side(a.ID)^b.Priority, side(c.ID)^b.Priority),
 			cmp.Compare(r.Numbers[a.Cell], r.Numbers[c.Cell]))
 	})
+	if duel && r.Lab != nil && r.Lab.SplitTies {
+		alternateTies(queue)
+	}
+	return queue
+}
+
+// MirrorFirst reports the earlier signed actor in each mirrored pair.
+// Both charge orders preserve this relative order when promoted together.
+func (r *Rules) MirrorFirst(b *Battle, candidates []int) []int {
+	queue := r.actionQueue(b, true)
+	first := make([]int, len(candidates))
+	for i, id := range candidates {
+		for _, u := range queue {
+			if u.ID == id || u.ID == -id {
+				first[i] = u.ID
+				break
+			}
+		}
+	}
+	return first
+}
+
+func (r *Rules) actions(b *Battle, plans [2]plan, effects roundEffects, log *Round) {
+	if r.Automatic() {
+		// Duel-specific caps and tie breaking belong to this fight only.
+		if r.Lab.Live {
+			copy, mode := *r, *r.Lab
+			mode.Duel = effects.story == nil && len(b.Units) == 2*teamSize
+			copy.Lab = &mode
+			r = &copy
+		}
+		r.beginRoster(b, log)
+	}
+	queue := r.actionQueue(b, r.Lab != nil && r.Lab.Duel)
+	if plans[0].first != nil || plans[1].first != nil {
+		promoteCharged(queue, plans)
+	}
+	// Snapshot the scheduled turns before attacks can remove later actors.
+	// The abyss emits a flat timeline instead of publishing rounds.
+	if r.Automatic() && r.Lab.Live && log.Start != nil {
+		log.Queue = make([]int, len(queue))
+		for i, actor := range queue {
+			log.Queue[i] = actor.ID
+		}
+	}
 	for _, actor := range queue {
 		if actor.HP == 0 {
 			continue
@@ -395,6 +501,10 @@ func (r *Rules) actions(b *Battle, plans [2]plan, effects roundEffects, log *Rou
 			break
 		}
 		effects.current = log.Events
+		if r.Lab != nil {
+			r.rosterCast(b, log, actor, target, guard, effects)
+			continue
+		}
 		action := r.strike(actor, target, b.Round, log.DurationMs, guard, effects)
 		log.Events = append(log.Events, action)
 		log.DurationMs = action.End

@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"time"
+	_ "time/tzdata" // Weekly reset rules require Asia/Shanghai in the minimal Alpine image.
 
 	"taf-server/internal/store"
 	"taf-server/web/app"

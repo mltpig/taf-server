@@ -10,17 +10,23 @@ func TestStoryStagesAndRecovery(t *testing.T) {
 	r := rules(t)
 	roster := encode(t, r)
 	stages, names := StoryStages(), StoryBeasts()
-	if len(stages) != 30 || len(names) != len(stages) {
+	if len(stages) != 50 || len(names) != len(stages) {
 		t.Fatal("incomplete story tables")
 	}
 	stages[0].Cells[0], names[0] = -1, ""
 	stages, names = StoryStages(), StoryBeasts()
 	mechanics := map[string]bool{}
+	lords, casts := map[string]bool{}, map[string]bool{}
 	for i, level := range stages {
 		if level.Foes[0] != i || level.Mechanic == "" || level.Tip == "" || level.Hint == "" || mechanics[level.Mechanic] {
 			t.Fatalf("stage %d has invalid lord or mechanic", i+1)
 		}
 		mechanics[level.Mechanic] = true
+		lord := storyStages[i].Beasts[0]
+		if lords[lord.Name] || casts[lord.Ultimate] {
+			t.Fatalf("duplicate lord or ultimate at stage %d: %s / %s", i+1, lord.Name, lord.Ultimate)
+		}
+		lords[lord.Name], casts[lord.Ultimate] = true, true
 		b, err := r.StartStory(i, r.Default)
 		if err != nil {
 			t.Fatal(err)
@@ -111,7 +117,7 @@ func TestStoryRejectsInvalidOrders(t *testing.T) {
 	}
 }
 
-func TestStoryFinale(t *testing.T) {
+func TestStoryYinglong(t *testing.T) {
 	r := rules(t)
 	b, err := r.StartStory(29, r.Default)
 	if err != nil {

@@ -1,0 +1,4 @@
+##var,id,firstMs,decisionMs,restBonus,counterBonus,cooldown
+##type,int,int,int,int,int,int
+##,编号,首轮暗选毫秒,后续暗选毫秒,主动留手额外回灵,成功反制额外回灵,使用后冷却回合数
+,1,30000,16000,1,1,1

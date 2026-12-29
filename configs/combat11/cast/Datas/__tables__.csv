@@ -1,0 +1,4 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbCast,Cast,true,cast.csv,id,map,c,演武技能表现,,
+,TbCue,Cue,true,cue.csv,key,map,c,演武音效混音,,
+,TbSkillFx,SkillFx,true,skill_fx.csv,id,map,c,回合战侠客技能表现,,

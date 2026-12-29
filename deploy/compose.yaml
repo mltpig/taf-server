@@ -56,12 +56,28 @@ services:
       TAF_DB_PASSWORD: ${TAF_DB_PASSWORD:?required}
       TAF_REDIS_ADDR: redis:6379
       TAF_REDIS_PASSWORD: ${TAF_REDIS_PASSWORD:?required}
-    ports:
-      - "0.0.0.0:${TAF_PORT:-8080}:18080"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18080/healthz"]
       interval: 10s
       timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  web:
+    <<: *runtime
+    image: nginx:stable
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${TAF_BIND:-0.0.0.0}:${TAF_PORT:-8080}:80"
+    volumes:
+      - ./web-mobile:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /usr/share/nginx/html/index.html && curl -fsS http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 4s
       retries: 6
       start_period: 10s
 

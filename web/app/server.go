@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"taf-server/internal/account"
 	"taf-server/internal/jade"
 	"taf-server/internal/pvp"
 
@@ -22,10 +23,11 @@ type Config struct {
 }
 
 type api struct {
-	db   *sql.DB
-	chat *Chat
-	jade *jade.Tables
-	pvp  *pvp.Rules
+	accounts account.Rules
+	db       *sql.DB
+	chat     *Chat
+	jade     *jade.Tables
+	pvp      *pvp.Rules
 }
 
 func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
@@ -40,15 +42,16 @@ func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
 		cors.Enable = false
 	}
 	server := http.NewServer(http.WithName("taf"), http.WithAddr(cfg.Addr), http.WithBodyLimit(16384), http.WithCorsOptions(cors))
-	tables, err := jade.Load()
+	tables, err := jade.LoadGame()
 	if err != nil {
 		return nil, err
 	}
-	rules, err := pvp.Load()
+	rules := tables.Five
+	accounts, err := account.Load()
 	if err != nil {
 		return nil, err
 	}
-	a := &api{db: db, chat: cfg.Chat, jade: tables, pvp: rules}
+	a := &api{db: db, chat: cfg.Chat, jade: tables, pvp: rules, accounts: accounts}
 	r := server.Proxy().Router()
 	r.Get("/healthz", func(c http.Context) error {
 		ctx, cancel := context.WithTimeout(c.Context(), time.Second)
@@ -64,6 +67,9 @@ func NewServer(db *sql.DB, cfg Config) (*http.Server, error) {
 	v1.Post("/updateServerRank", a.handle(true, a.updateRank))
 	v1.Post("/getServerRank", a.handle(true, a.getRank))
 	v1.Post("/getCode", a.handle(true, a.getCode))
+	if err := a.registerRoster(v1); err != nil {
+		return nil, err
+	}
 	v1.Post("/formation/preview", a.handle(true, a.formationPreview))
 	v1.Post("/jade/profile", a.handle(true, a.jadeProfile))
 	v1.Post("/jade/loadout", a.handle(true, a.jadeLoadout))

@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "firstRound": 3,
+    "windows": [
+      1,
+      1,
+      2
+    ],
+    "paths": [
+      1,
+      4,
+      5,
+      1,
+      4,
+      6,
+      1,
+      4,
+      7,
+      1,
+      2,
+      5,
+      1,
+      3,
+      6
+    ],
+    "breakPct": 20,
+    "weakenPct": 40,
+    "guardRounds": 2,
+    "guardPct": 50
+  }
+]

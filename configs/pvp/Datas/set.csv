@@ -1,0 +1,13 @@
+##var,id,name,trigger,value,baseBP,burstBP,fx,hint
+##type,int,string,string,int,int,int,string,string
+##,套装下标,套装名,触发条件,条件值,常态追击万分比,触发追击万分比,表现,触发说明
+,0,凝霜,steady,0,1000,1000,shatter,每招稳定追击
+,1,焚天,cycle,3,600,2000,wildfire,首轮起每{value}轮
+,2,惊雷,lane,0,790,1450,storm,同路且快于对手
+,3,万剑,linked,1,920,1600,cross,接队友本轮或前{value}轮绝招
+,4,归魂,wounded,50,800,1550,shatter,自身气血不高于{value}%
+,5,镜花,counter,0,750,1350,cross,上次行动后曾受击
+,6,修罗,execute,50,600,2000,cross,对手气血不高于{value}%
+,7,无相,switch,0,800,1350,wildfire,换目标时（首招除外）
+,8,寒锋,guard,0,920,1400,shatter,上次行动后曾拦截
+,9,雷池,ultimate,0,650,1350,storm,释放绝招

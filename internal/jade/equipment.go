@@ -7,11 +7,12 @@ import (
 	"taf-server/internal/pvp"
 )
 
-// Equipment is the private per-fight state shared by hunts and jade rematches.
+// Equipment is the private per-fight state shared by hunts, story and jade rematches.
 // Resolve all table-dependent effects at the start. Only cooldowns advance.
 type Equipment map[int]*equippedHero
 
 type equippedHero struct {
+	Duel  *duelKit `json:",omitempty"`
 	Stats Stats
 	Echo  bool
 	Extra []extraMove
@@ -57,6 +58,9 @@ func (t *Tables) FreezeEquipment(team []int, kits map[int]Bonus) Equipment {
 // its own cooldown and does not consume another turn or grant extra rage.
 func (e Equipment) Move(heroes []pvp.Unit, a pvp.Attack, m pvp.Move) pvp.Move {
 	h := e[a.Hero]
+	if h.Duel != nil {
+		return e.duelMove(heroes, a, m)
+	}
 	boost := 1 + h.Stats.Attack
 	if a.Kind == "ultimate" {
 		boost += h.Stats.Skill

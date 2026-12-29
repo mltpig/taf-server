@@ -17,7 +17,7 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 "$DOTNET" "$LUBAN_DLL" --conf "$root/configs/pvp/luban.conf" -t server --strict -d json -x "outputDataDir=$tmp"
 if [ "$*" != --check ]; then mkdir -p "$out"; fi
-for name in tbrule tbformation tborder tbhero tbscale tbpassive tbspirit; do
+for name in tbrule tbformation tborder tbhero tbscale tbpassive tbspirit tbduelgear tbduelset tbtactics tbtacticskill; do
     src="$tmp/$name.json"
     dst="$out/$name.json"
     if [ "$*" = --check ]; then

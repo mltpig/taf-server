@@ -37,19 +37,31 @@ func (t *Tables) SimulateFive(id string, team, cells []int, region, tier int, ki
 		Cell: lord.Cell, HP: b.HP, MaxHP: b.HP, Speed: lord.Speed, Rage: lord.Rage}
 	pct := float64(t.Hunts[region].AttackPct[tier])
 	equipment := t.FreezeEquipment(team, kits)
+	tide := startTide(t.Hunts[region].Tide, r, team, cells, tier)
+	first := 0
+	if tide != nil {
+		b.Tide = &tide.report
+		first = tide.report.FirstRound
+	}
 	// Only the opening cross-side speed tie depends on the random battle ID.
 	priority := int(crc32.ChecksumIEEE([]byte(id)) & 1)
-	start, events, reason := r.Encounter(pvp.Formation{Team: team, Cells: cells}, boss, priority,
+	start, events, actions, reason := r.EncounterReport(pvp.Formation{Team: team, Cells: cells}, boss, priority, first,
 		func(heroes []pvp.Unit, a pvp.Attack, m pvp.Move) pvp.Move {
 			if a.Hero == -1 {
 				power, beats := lord.Normal, 1
 				if a.Kind == "ultimate" {
 					power, beats = lord.Damage*float64(lord.Beats), lord.Beats
 				}
-				return pvp.Move{Power: int(math.Round(power * pct / 100)), Beats: beats, FX: lord.FX}
+				m = pvp.Move{Power: int(math.Round(power * pct / 100)), Beats: beats, FX: lord.FX}
+			} else {
+				m = equipment.Move(heroes, a, m)
 			}
-			return equipment.Move(heroes, a, m)
+			if tide != nil {
+				tide.apply(a, &m)
+			}
+			return m
 		})
+	b.Actions = actions
 	b.Reason, b.Win = reason, reason == "kill"
 	for _, u := range start {
 		skin := "hero"
@@ -71,6 +83,9 @@ func (t *Tables) SimulateFive(id string, team, cells []int, region, tier int, ki
 	for _, e := range events {
 		a := Attack{Round: e.Round, At: e.At, End: e.End, Hero: e.Hero, Target: e.Target, Kind: e.Kind, Rage: e.Rage,
 			Guard: e.Guard, Immune: e.Immune, Dodge: e.Dodge, Block: e.Block, Crit: e.Crit, HeroMeter: e.HeroMeter, TargetMeter: e.TargetMeter}
+		if tide != nil {
+			a.Tide = tide.steps[e.At]
+		}
 		for _, h := range e.Hits {
 			a.Hits = append(a.Hits, Hit{At: h.At, Target: h.Target, Damage: h.Damage, HP: h.HP, Rage: h.Rage, Kind: h.Kind, FX: h.FX, Absorbed: h.Absorbed, Pieces: h.Pieces})
 		}

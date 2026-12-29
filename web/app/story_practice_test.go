@@ -46,7 +46,7 @@ func TestPracticeHTTP(t *testing.T) {
 	cmd := storyCommand(rev, object{"id": id, "round": 2, "skill": 2, "target": 10002})
 	response := post(path, token, cmd, 200)["comparison"].(map[string]any)
 	retry := post(path, token, cmd, 200)["comparison"]
-	if !reflect.DeepEqual(retry, response) || !reflect.DeepEqual(old["original"], response["original"]) ||
+	if response["projection"] != nil || response["result"] != nil || !reflect.DeepEqual(retry, response) || !reflect.DeepEqual(old["original"], response["original"]) ||
 		response["trial"].(map[string]any)["seal"] == nil {
 		t.Fatal("practice retry or incorrect seal")
 	}
@@ -66,6 +66,11 @@ func TestPracticeHTTP(t *testing.T) {
 	before = read()
 	turn["rev"] = rev
 	post(path, token, turn, 200)
+	finishedOrder := storyCommand(rev, object{"id": id, "round": 2, "skill": 2, "target": 10002})
+	result := post(path, token, finishedOrder, 200)["comparison"].(map[string]any)
+	if result["result"] == nil || result["projection"] == nil || !reflect.DeepEqual(result["original"], old["original"]) {
+		t.Fatal("missing finished projection")
+	}
 	if !bytes.Equal(before, read()) {
 		t.Fatal("resettled match")
 	}
@@ -77,6 +82,9 @@ func TestPracticeHTTP(t *testing.T) {
 	before = read()
 	if !reflect.DeepEqual(post(path, token, turn, 200)["comparison"], old) || !bytes.Equal(before, read()) {
 		t.Fatal("party change altered report")
+	}
+	if !reflect.DeepEqual(post(path, token, finishedOrder, 200)["comparison"], result) || !bytes.Equal(before, read()) {
+		t.Fatal("archived projection changed")
 	}
 	post(path, other, turn, 409)
 	if len(post("story/notebook", other, object{}, 200)["entries"].([]any)) != 0 {

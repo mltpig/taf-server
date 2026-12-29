@@ -1,0 +1,6 @@
+routes.csv
+reactions.csv
+dragons.csv
+sets.csv
+starter.csv
+craft.csv

@@ -1,0 +1,9 @@
+##var,id,motif,ink,base,home,away,light,turnMs,driftMs
+##type,int,string,string,string,string,string,string,int,int
+##,通灵师,阵纹,暗部,环境色,我方色,敌方色,高光,地纹转动毫秒,流光毫秒
+,10034,tide,132627,37504d,557d78,955744,f5edda,30000,3120
+,10035,plume,30191b,66322c,987042,b93928,ffeed2,36000,2370
+,10036,moon,19191d,393638,526361,913a2c,eee2cc,56000,4710
+,10037,leaf,192622,3a5041,577550,924734,f2e9cb,42000,3650
+,10038,bolt,221e1c,524335,756142,ab432a,f7eac9,48000,1960
+,10039,lamp,202027,43404b,556268,97352f,eee6d2,62000,5210

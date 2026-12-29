@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "破阵",
+    "cost": 2,
+    "mode": "focus",
+    "aim": "enemy",
+    "value": 2,
+    "hint": "前{value}次出手绕过护卫集火目标"
+  },
+  {
+    "id": 2,
+    "name": "护心",
+    "cost": 2,
+    "mode": "ward",
+    "aim": "ally",
+    "value": 450,
+    "hint": "本轮加{value}盾，化解同目标的破阵或截脉"
+  },
+  {
+    "id": 3,
+    "name": "截脉",
+    "cost": 1,
+    "mode": "drain",
+    "aim": "enemy",
+    "value": 40,
+    "hint": "削减{value}怒，打断同目标的抢势"
+  },
+  {
+    "id": 4,
+    "name": "抢势",
+    "cost": 2,
+    "mode": "charge",
+    "aim": "ally",
+    "value": 35,
+    "hint": "增加{value}怒并抢先出手，双方抢势按原顺序"
+  }
+]

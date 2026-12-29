@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"taf-server/internal/pvp"
+	"taf-server/internal/roster"
 )
 
 // Reading a source lineup must never enter the profile handlers. Those can
@@ -24,22 +25,41 @@ func (a *api) formationPreview(r request) (object, error) {
 	var query string
 	switch in.Source {
 	case "story":
-		query = "SELECT JSON_EXTRACT(CONVERT(UNCOMPRESS(snapshot) USING utf8mb4), '$.Formation') FROM story_profiles WHERE uid=?"
+		query = "SELECT JSON_EXTRACT(CONVERT(UNCOMPRESS(snapshot) USING utf8mb4), '$.Formation'), NULL FROM story_profiles WHERE uid=?"
 	case "jade":
-		query = "SELECT JSON_EXTRACT(CONVERT(snapshot USING utf8mb4), '$.loadout') FROM jade_profiles WHERE uid=?"
+		query = `SELECT JSON_EXTRACT(CONVERT(j.snapshot USING utf8mb4), '$.loadout'), r.snapshot
+			FROM players u LEFT JOIN jade_profiles j ON j.uid=u.uid
+			LEFT JOIN roster_profiles r ON r.uid=u.uid WHERE u.uid=?`
 		rules = a.jade.Five
 	case "pvp":
-		query = "SELECT formation FROM pvp_profiles WHERE uid=?"
+		query = `SELECT p.formation, r.snapshot
+			FROM players u LEFT JOIN pvp_profiles p ON p.uid=u.uid
+			LEFT JOIN roster_profiles r ON r.uid=u.uid AND p.uid IS NULL WHERE u.uid=?`
 	default:
 		return nil, invalid
 	}
-	var raw []byte
-	if err := a.db.QueryRowContext(r, query, r.uid).Scan(&raw); err != nil && !errors.Is(err, sql.ErrNoRows) {
+	var raw, account []byte
+	if err := a.db.QueryRowContext(r, query, r.uid).Scan(&raw, &account); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
 	f, err := previewFormation(raw, rules, in.Source != "jade")
 	if err != nil {
 		return nil, err
+	}
+	// Use the same team that the source profile would offer, even when
+	// recruitment just unlocked the fifth owned seat. Never write back a
+	// template or do a weekly reset while previewing another mode.
+	if account != nil {
+		var p roster.Profile
+		if err = json.Unmarshal(account, &p); err != nil {
+			return nil, err
+		}
+		if err = p.Restore(); err != nil {
+			return nil, err
+		}
+		if team := p.Team(f.Team); team != nil {
+			f.Team = team
+		}
 	}
 	return object{"formation": f}, nil
 }

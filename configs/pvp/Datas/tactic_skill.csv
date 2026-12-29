@@ -1,0 +1,7 @@
+##var,id,name,cost,mode,aim,value,hint
+##type,int,string,int,string,string,int,string
+##,编号,灵令,灵力消耗,机制,目标,效果数值,选令提示
+,1,破阵,2,focus,enemy,2,前{value}次出手绕过护卫集火目标
+,2,护心,2,ward,ally,450,本轮加{value}盾，化解同目标的破阵或截脉
+,3,截脉,1,drain,enemy,40,削减{value}怒，打断同目标的抢势
+,4,抢势,2,charge,ally,35,增加{value}怒并抢先出手，双方抢势按原顺序

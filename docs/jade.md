@@ -1,5 +1,7 @@
 # 《墨渡》魂玉与深渊协议
 
+[六阵通灵与自动对战](journey/medium-game.md)适用于五人深渊和带玉再战。五人深渊可在战报的 `actions` 读取完整施法与阵效。
+
 沿用 CloudCommand.request。所有路径均为 POST，前缀 `/api/v1/`，请求头带 `Authorization: Bearer <token>`，请求体为 JSON 对象。身份由登录令牌确定。客户端传入的账号、离线存档、属性、血量、时间、胜负和掉落均不参与计算。
 
 成功为 HTTP 200 和 `{"status":0,"data":{"time":毫秒时间戳,...}}`。失败时 HTTP 状态码与 `status` 相同，`data` 含 `time` 和 `error`。下表只列额外字段。

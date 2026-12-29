@@ -1,2 +1,3 @@
 ##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
 ,TbHunt,Hunt,true,boss.csv,id,map,,单首领五人深渊推荐与分难度强度,,
+,TbTide,Tide,true,tide.csv,id,map,,潮甲预告与接力破阵,,

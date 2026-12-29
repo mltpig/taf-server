@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "totalBP": 10000,
+    "primaryBP": 10000
+  },
+  {
+    "id": 2,
+    "totalBP": 11500,
+    "primaryBP": 8000
+  },
+  {
+    "id": 3,
+    "totalBP": 13000,
+    "primaryBP": 6900
+  },
+  {
+    "id": 4,
+    "totalBP": 14000,
+    "primaryBP": 6200
+  },
+  {
+    "id": 5,
+    "totalBP": 15000,
+    "primaryBP": 5400
+  }
+]

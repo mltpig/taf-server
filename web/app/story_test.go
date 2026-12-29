@@ -38,7 +38,7 @@ func TestStoryAuthority(t *testing.T) {
 	}
 	first := post("story/profile", token, object{}, 200)
 	if first["rev"] != 1.0 || first["stage"] != 0.0 || len(first["best"].([]any)) != 0 ||
-		len(first["stages"].([]any)) != 30 || len(first["beasts"].([]any)) != 30 || first["room"] != nil {
+		len(first["stages"].([]any)) != 50 || len(first["beasts"].([]any)) != 50 || first["room"] != nil {
 		t.Fatal("invalid starting profile")
 	}
 	before := snapshot()
@@ -48,8 +48,8 @@ func TestStoryAuthority(t *testing.T) {
 	post("story/start", token, storyCommand(1, object{"stage": 0, "team": []int{10001}}), 400)
 	for _, op := range []string{"select", "start"} {
 		post("story/"+op, token, storyCommand(1, object{"stage": -1}), 400)
-		post("story/"+op, token, storyCommand(1, object{"stage": 30}), 400)
-		post("story/"+op, token, storyCommand(1, object{"stage": 29}), 409)
+		post("story/"+op, token, storyCommand(1, object{"stage": 50}), 400)
+		post("story/"+op, token, storyCommand(1, object{"stage": 49}), 409)
 	}
 	party := object{"team": []int{10001, 10010, 10006, 10007, 10002}, "cells": []int{2, 3, 6, 8, 5}, "spirit": 4}
 	for _, bad := range []object{

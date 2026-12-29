@@ -6,3 +6,7 @@
 ,TbScale,Scale,true,scale.csv,id,map,,独立竞技倍率与护卫资格,,
 ,TbPassive,Passive,true,passive.csv,id,map,,侠客专属被动与积势条件,,
 ,TbSpirit,Spirit,true,spirit.csv,id,map,,通灵守护及额外积势,,
+,TbDuelGear,DuelGear,true,gear.csv,,one,,真人论剑魂玉折算与触发档位,,
+,TbDuelSet,DuelSet,true,set.csv,id,map,,真人论剑整招追击,,
+,TbTactics,Tactics,true,tactics.csv,,one,,真人灵令时限回灵和冷却,,
+,TbTacticSkill,TacticSkill,true,tactic_skill.csv,id,map,,真人灵令效果,,

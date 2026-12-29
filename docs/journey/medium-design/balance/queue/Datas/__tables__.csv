@@ -1,0 +1,2 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbSearch,Search,true,search.csv,id,map,,隔离快配候选规则,,

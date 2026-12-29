@@ -85,6 +85,7 @@ func TestManualTurns(t *testing.T) {
 	server := &api{db: db, jade: tables}
 	post := testPostClient(t, db, nil)
 	user := post("login", "", object{}, 200)
+	seedFullRoster(t, db, user["uid"].(string))
 	token := user["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
 	makeStart := func(mode string) object {

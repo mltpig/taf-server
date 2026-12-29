@@ -1,0 +1,1252 @@
+{
+  "boss": [
+    {
+      "Round": 1,
+      "At": 0,
+      "End": 620,
+      "Actor": 10007,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        8,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1285,
+      "Absorbed": 0,
+      "HP": 7715,
+      "Shield": 0
+    },
+    {
+      "Round": 1,
+      "At": 620,
+      "End": 1240,
+      "Actor": 10001,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        16,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1373,
+      "Absorbed": 0,
+      "HP": 6342,
+      "Shield": 0
+    },
+    {
+      "Round": 1,
+      "At": 1240,
+      "End": 1860,
+      "Actor": -1,
+      "Target": 10002,
+      "Kind": "normal",
+      "Guard": true,
+      "Value": [
+        24,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 431,
+      "Absorbed": 0,
+      "HP": 1769,
+      "Shield": 0
+    },
+    {
+      "Round": 1,
+      "At": 1860,
+      "End": 2480,
+      "Actor": 10010,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        32,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1289,
+      "Absorbed": 0,
+      "HP": 5053,
+      "Shield": 0
+    },
+    {
+      "Round": 1,
+      "At": 2480,
+      "End": 3100,
+      "Actor": 10002,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        40,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1221,
+      "Absorbed": 0,
+      "HP": 3832,
+      "Shield": 0
+    },
+    {
+      "Round": 1,
+      "At": 3100,
+      "End": 3720,
+      "Actor": 10034,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        48,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1413,
+      "Absorbed": 0,
+      "HP": 2419,
+      "Shield": 0
+    },
+    {
+      "Round": 2,
+      "At": 3720,
+      "End": 4340,
+      "Actor": 10007,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        56,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1285,
+      "Absorbed": 0,
+      "HP": 1134,
+      "Shield": 0
+    },
+    {
+      "Round": 2,
+      "At": 4340,
+      "End": 4960,
+      "Actor": 10001,
+      "Target": -1,
+      "Kind": "normal",
+      "Guard": false,
+      "Value": [
+        64,
+        0
+      ],
+      "Opened": null,
+      "Grant": 0,
+      "Damage": 1134,
+      "Absorbed": 0,
+      "HP": 0,
+      "Shield": 0
+    }
+  ],
+  "duel": [
+    {
+      "Pair": [
+        {
+          "team": [
+            10001,
+            10010,
+            10025,
+            10034,
+            10002
+          ],
+          "cells": [
+            2,
+            3,
+            6,
+            8,
+            5
+          ],
+          "spirit": 2
+        },
+        {
+          "team": [
+            10009,
+            10018,
+            10024,
+            10025,
+            10002
+          ],
+          "cells": [
+            2,
+            3,
+            6,
+            8,
+            5
+          ],
+          "spirit": 3
+        }
+      ],
+      "Winner": 0,
+      "Rounds": 7,
+      "ThroughR3": [
+        {
+          "Round": 1,
+          "At": 0,
+          "End": 620,
+          "Actor": -10018,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            8,
+            8
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 179,
+          "Absorbed": 0,
+          "HP": 2021,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 620,
+          "End": 1240,
+          "Actor": 10001,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            16,
+            16
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 259,
+          "Absorbed": 0,
+          "HP": 1941,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 1240,
+          "End": 1860,
+          "Actor": -10024,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            16,
+            24
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 140,
+          "Absorbed": 0,
+          "HP": 1881,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 1860,
+          "End": 2480,
+          "Actor": 10010,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            24,
+            24
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 132,
+          "Absorbed": 0,
+          "HP": 1809,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 2480,
+          "End": 3100,
+          "Actor": 10025,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            32,
+            24
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 320,
+          "Absorbed": 0,
+          "HP": 1737,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 3100,
+          "End": 3720,
+          "Actor": -10025,
+          "Target": 10034,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            32,
+            32
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 307,
+          "Absorbed": 0,
+          "HP": 1739,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 3720,
+          "End": 4340,
+          "Actor": -10009,
+          "Target": 10001,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            32,
+            40
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 348,
+          "Absorbed": 0,
+          "HP": 1632,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 4340,
+          "End": 4960,
+          "Actor": 10002,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            40,
+            40
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 286,
+          "Absorbed": 0,
+          "HP": 1523,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 4960,
+          "End": 5580,
+          "Actor": -10002,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            40,
+            48
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 272,
+          "Absorbed": 0,
+          "HP": 1609,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 5580,
+          "End": 6200,
+          "Actor": 10034,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            48,
+            48
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 328,
+          "Absorbed": 0,
+          "HP": 1409,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 0,
+          "End": 620,
+          "Actor": -10018,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            56,
+            56
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 179,
+          "Absorbed": 0,
+          "HP": 1430,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 620,
+          "End": 1240,
+          "Actor": 10001,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            64,
+            64
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 214,
+          "Absorbed": 0,
+          "HP": 1309,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 1240,
+          "End": 1860,
+          "Actor": -10024,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            64,
+            72
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 140,
+          "Absorbed": 0,
+          "HP": 1290,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 1860,
+          "End": 2480,
+          "Actor": 10010,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            72,
+            72
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 132,
+          "Absorbed": 0,
+          "HP": 1177,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 2480,
+          "End": 3100,
+          "Actor": -10025,
+          "Target": 10034,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            72,
+            80
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 307,
+          "Absorbed": 0,
+          "HP": 1432,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 3100,
+          "End": 3720,
+          "Actor": 10025,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            80,
+            80
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 320,
+          "Absorbed": 0,
+          "HP": 1089,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 3720,
+          "End": 4340,
+          "Actor": -10009,
+          "Target": 10001,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            80,
+            88
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 348,
+          "Absorbed": 0,
+          "HP": 1284,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 4340,
+          "End": 4960,
+          "Actor": -10002,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            80,
+            96
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 272,
+          "Absorbed": 0,
+          "HP": 1018,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 4960,
+          "End": 5580,
+          "Actor": 10002,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            88,
+            96
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 286,
+          "Absorbed": 0,
+          "HP": 891,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 5580,
+          "End": 6200,
+          "Actor": 10034,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            96,
+            96
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 328,
+          "Absorbed": 0,
+          "HP": 761,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 0,
+          "End": 1050,
+          "Actor": -10018,
+          "Target": 10002,
+          "Kind": "ultimate",
+          "Guard": true,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": [
+            10034
+          ],
+          "Grant": 0,
+          "Damage": 758,
+          "Absorbed": 0,
+          "HP": 260,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 1370,
+          "End": 2420,
+          "Actor": 10001,
+          "Target": -10002,
+          "Kind": "ultimate",
+          "Guard": true,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 176,
+          "Damage": 760,
+          "Absorbed": 0,
+          "HP": 131,
+          "Shield": 176
+        },
+        {
+          "Round": 3,
+          "At": 2420,
+          "End": 3470,
+          "Actor": -10024,
+          "Target": 10002,
+          "Kind": "ultimate",
+          "Guard": true,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 260,
+          "Absorbed": 176,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 3470,
+          "End": 4520,
+          "Actor": 10010,
+          "Target": -10002,
+          "Kind": "ultimate",
+          "Guard": true,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 131,
+          "Absorbed": 0,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 4520,
+          "End": 5570,
+          "Actor": 10025,
+          "Target": -10025,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 761,
+          "Absorbed": 0,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 5570,
+          "End": 6620,
+          "Actor": -10009,
+          "Target": 10001,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 1131,
+          "Absorbed": 0,
+          "HP": 153,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 6620,
+          "End": 7670,
+          "Actor": 10034,
+          "Target": -10024,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 1446,
+          "Absorbed": 0,
+          "HP": 856,
+          "Shield": 0
+        }
+      ]
+    },
+    {
+      "Pair": [
+        {
+          "team": [
+            10001,
+            10010,
+            10025,
+            10034,
+            10002
+          ],
+          "cells": [
+            2,
+            3,
+            6,
+            5,
+            8
+          ],
+          "spirit": 2
+        },
+        {
+          "team": [
+            10009,
+            10018,
+            10024,
+            10025,
+            10002
+          ],
+          "cells": [
+            2,
+            3,
+            6,
+            8,
+            5
+          ],
+          "spirit": 3
+        }
+      ],
+      "Winner": 1,
+      "Rounds": 7,
+      "ThroughR3": [
+        {
+          "Round": 1,
+          "At": 0,
+          "End": 620,
+          "Actor": -10018,
+          "Target": 10034,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            0,
+            8
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 255,
+          "Absorbed": 0,
+          "HP": 1791,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 620,
+          "End": 1240,
+          "Actor": 10001,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            8,
+            16
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 259,
+          "Absorbed": 0,
+          "HP": 1941,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 1240,
+          "End": 1860,
+          "Actor": -10024,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            8,
+            24
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 331,
+          "Absorbed": 0,
+          "HP": 1869,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 1860,
+          "End": 2480,
+          "Actor": 10010,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            16,
+            24
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 132,
+          "Absorbed": 0,
+          "HP": 1809,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 2480,
+          "End": 3100,
+          "Actor": 10025,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            24,
+            24
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 320,
+          "Absorbed": 0,
+          "HP": 1737,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 3100,
+          "End": 3720,
+          "Actor": -10025,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            24,
+            32
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 307,
+          "Absorbed": 0,
+          "HP": 1562,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 3720,
+          "End": 4340,
+          "Actor": -10009,
+          "Target": 10001,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            24,
+            40
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 348,
+          "Absorbed": 0,
+          "HP": 1632,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 4340,
+          "End": 4960,
+          "Actor": 10002,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            32,
+            40
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 286,
+          "Absorbed": 0,
+          "HP": 1451,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 4960,
+          "End": 5580,
+          "Actor": -10002,
+          "Target": 10034,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            32,
+            48
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 272,
+          "Absorbed": 0,
+          "HP": 1519,
+          "Shield": 0
+        },
+        {
+          "Round": 1,
+          "At": 5580,
+          "End": 6200,
+          "Actor": 10034,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            40,
+            48
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 328,
+          "Absorbed": 0,
+          "HP": 1481,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 0,
+          "End": 620,
+          "Actor": -10018,
+          "Target": 10034,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            40,
+            56
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 255,
+          "Absorbed": 0,
+          "HP": 1264,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 620,
+          "End": 1240,
+          "Actor": 10001,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            48,
+            64
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 214,
+          "Absorbed": 0,
+          "HP": 1267,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 1240,
+          "End": 1860,
+          "Actor": -10024,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            48,
+            72
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 331,
+          "Absorbed": 0,
+          "HP": 1231,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 1860,
+          "End": 2480,
+          "Actor": 10010,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": true,
+          "Value": [
+            56,
+            72
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 132,
+          "Absorbed": 0,
+          "HP": 1135,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 2480,
+          "End": 3100,
+          "Actor": -10025,
+          "Target": 10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            56,
+            80
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 307,
+          "Absorbed": 0,
+          "HP": 924,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 3100,
+          "End": 3720,
+          "Actor": 10025,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            64,
+            80
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 320,
+          "Absorbed": 0,
+          "HP": 1131,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 3720,
+          "End": 4340,
+          "Actor": -10009,
+          "Target": 10001,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            64,
+            88
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 348,
+          "Absorbed": 0,
+          "HP": 1284,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 4340,
+          "End": 4960,
+          "Actor": -10002,
+          "Target": 10034,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            64,
+            96
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 272,
+          "Absorbed": 0,
+          "HP": 992,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 4960,
+          "End": 5580,
+          "Actor": 10002,
+          "Target": -10025,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            72,
+            96
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 286,
+          "Absorbed": 0,
+          "HP": 845,
+          "Shield": 0
+        },
+        {
+          "Round": 2,
+          "At": 5580,
+          "End": 6200,
+          "Actor": 10034,
+          "Target": -10002,
+          "Kind": "normal",
+          "Guard": false,
+          "Value": [
+            80,
+            96
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 364,
+          "Absorbed": 0,
+          "HP": 771,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 0,
+          "End": 1050,
+          "Actor": -10018,
+          "Target": 10034,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            80,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 992,
+          "Absorbed": 0,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 1050,
+          "End": 2100,
+          "Actor": 10001,
+          "Target": -10002,
+          "Kind": "ultimate",
+          "Guard": true,
+          "Value": [
+            88,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 760,
+          "Absorbed": 0,
+          "HP": 11,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 2100,
+          "End": 3150,
+          "Actor": -10024,
+          "Target": 10002,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            88,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 924,
+          "Absorbed": 0,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 3150,
+          "End": 4200,
+          "Actor": 10010,
+          "Target": -10002,
+          "Kind": "ultimate",
+          "Guard": true,
+          "Value": [
+            96,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 11,
+          "Absorbed": 0,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 4200,
+          "End": 5250,
+          "Actor": 10025,
+          "Target": -10025,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 845,
+          "Absorbed": 0,
+          "HP": 0,
+          "Shield": 0
+        },
+        {
+          "Round": 3,
+          "At": 5250,
+          "End": 6300,
+          "Actor": -10009,
+          "Target": 10001,
+          "Kind": "ultimate",
+          "Guard": false,
+          "Value": [
+            100,
+            100
+          ],
+          "Opened": null,
+          "Grant": 0,
+          "Damage": 1131,
+          "Absorbed": 0,
+          "HP": 153,
+          "Shield": 0
+        }
+      ]
+    }
+  ],
+  "duelIndex": 11
+}

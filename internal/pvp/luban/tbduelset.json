@@ -1,0 +1,102 @@
+[
+  {
+    "id": 0,
+    "name": "凝霜",
+    "trigger": "steady",
+    "value": 0,
+    "baseBP": 1000,
+    "burstBP": 1000,
+    "fx": "shatter",
+    "hint": "每招稳定追击"
+  },
+  {
+    "id": 1,
+    "name": "焚天",
+    "trigger": "cycle",
+    "value": 3,
+    "baseBP": 600,
+    "burstBP": 2000,
+    "fx": "wildfire",
+    "hint": "首轮起每{value}轮"
+  },
+  {
+    "id": 2,
+    "name": "惊雷",
+    "trigger": "lane",
+    "value": 0,
+    "baseBP": 790,
+    "burstBP": 1450,
+    "fx": "storm",
+    "hint": "同路且快于对手"
+  },
+  {
+    "id": 3,
+    "name": "万剑",
+    "trigger": "linked",
+    "value": 1,
+    "baseBP": 920,
+    "burstBP": 1600,
+    "fx": "cross",
+    "hint": "接队友本轮或前{value}轮绝招"
+  },
+  {
+    "id": 4,
+    "name": "归魂",
+    "trigger": "wounded",
+    "value": 50,
+    "baseBP": 800,
+    "burstBP": 1550,
+    "fx": "shatter",
+    "hint": "自身气血不高于{value}%"
+  },
+  {
+    "id": 5,
+    "name": "镜花",
+    "trigger": "counter",
+    "value": 0,
+    "baseBP": 750,
+    "burstBP": 1350,
+    "fx": "cross",
+    "hint": "上次行动后曾受击"
+  },
+  {
+    "id": 6,
+    "name": "修罗",
+    "trigger": "execute",
+    "value": 50,
+    "baseBP": 600,
+    "burstBP": 2000,
+    "fx": "cross",
+    "hint": "对手气血不高于{value}%"
+  },
+  {
+    "id": 7,
+    "name": "无相",
+    "trigger": "switch",
+    "value": 0,
+    "baseBP": 800,
+    "burstBP": 1350,
+    "fx": "wildfire",
+    "hint": "换目标时（首招除外）"
+  },
+  {
+    "id": 8,
+    "name": "寒锋",
+    "trigger": "guard",
+    "value": 0,
+    "baseBP": 920,
+    "burstBP": 1400,
+    "fx": "shatter",
+    "hint": "上次行动后曾拦截"
+  },
+  {
+    "id": 9,
+    "name": "雷池",
+    "trigger": "ultimate",
+    "value": 0,
+    "baseBP": 650,
+    "burstBP": 1350,
+    "fx": "storm",
+    "hint": "释放绝招"
+  }
+]

@@ -1,0 +1,4 @@
+##var,id,name,profession,professionName,role,hp,rage,speed,normalName,normal,ultimate,damage,beats,fx,spirit,act,guard,threshold,shieldPct,awakenMs
+##type,int,string,string,string,string,int,int,int,string,double,string,double,int,string,string,int,int,int,int,int
+##,侠客编号,侠客,职业键,职业,射程,生命,初始怒气,出手速度,普攻名,普攻倍率,绝招,群攻每人每段倍率,群攻每人段数,特效,通灵技,整招通灵,每轮首次拦截通灵,开阵门槛,当轮盾占最大气血百分比,开阵毫秒
+,10034,江听澜,medium,通灵师,ranged,1800,20,138,听潮,1.1,万川归海,0.7,3,tide,回潮阵,8,8,100,8,1800

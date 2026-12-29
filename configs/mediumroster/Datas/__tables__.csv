@@ -1,0 +1,4 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbMediumRoster,MediumRoster,true,hero.csv,id,map,,通灵师试阵双端共用,,
+,TbTrial,Trial,true,trial.csv,route,map,s,独立五对五试阵,,
+,TbSpread,Spread,true,spread.csv,id,map,s,群体绝招分摊,,

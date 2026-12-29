@@ -90,7 +90,7 @@ func verifyFiveReport(t *testing.T, tb *Tables, b Battle) {
 			t.Fatalf("invalid cast %+v", a)
 		}
 		end, acted[a.Hero] = a.End, a.Round
-		if u.Rage == b.RageMax {
+		if u.Rage == b.RageMax && !(a.Hero < 0 && b.Tide != nil && a.Round < b.Tide.FirstRound) {
 			if a.Kind != "ultimate" || a.Rage != 0 || a.End-a.At != r.UltimateMs {
 				t.Fatalf("bad ultimate %+v", a)
 			}

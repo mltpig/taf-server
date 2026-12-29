@@ -1,0 +1,8 @@
+[
+  {
+    "zone": "Asia/Shanghai",
+    "required": 3,
+    "bonus": 1,
+    "trainingShards": 2
+  }
+]

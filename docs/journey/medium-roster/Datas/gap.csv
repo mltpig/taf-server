@@ -1,0 +1,4 @@
+##var,id,starBP,gearBP,allHpPct
+##type,int,int,int,int
+##,试验,论剑星级增量保留万分比,论剑装备增量保留万分比,全员气血百分比
+,1,800,1350,98

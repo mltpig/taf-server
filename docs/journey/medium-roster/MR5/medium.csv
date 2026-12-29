@@ -1,0 +1,9 @@
+##var,id,name,profession,role,hp,rage,speed,normalName,normal,ultimate,damage,beats,fx,passive,effect,condition,initial,gain
+##type,int,string,string,string,int,int,int,string,double,string,double,int,string,string,string,string,int,int
+##,侠客编号,姓名,职业,射程,气血,初怒,速度,普攻名,普攻倍率,群攻名,单敌每段倍率,段数,试验表现键,被动,效果,条件,初势,增势
+,10034,江听澜,medium,ranged,1890,20,138,听潮,1.18,万川归海,2.05,4,tide,听涛,block,incomingUltimate,35,45
+,10035,凤离歌,medium,ranged,1700,20,156,掠羽,1.02,千翎燎原,2.12,3,feather,引焰,crit,faster,35,30
+,10036,夜无眠,medium,ranged,1770,20,151,叩钟,1.05,夜幕沉钟,1.70,4,bell,听漏,dodge,incomingNormal,20,32
+,10037,苏长生,medium,ranged,1840,20,143,拂叶,1.04,千叶回风,2.36,3,leaf,青囊,block,incomingRanged,20,30
+,10038,楚惊雷,medium,ranged,1820,20,147,掣电,1.16,九霄雷动,1.53,5,thunder,惊蛰,block,incomingMelee,25,40
+,10039,洛九幽,medium,ranged,1840,20,147,挑灯,1.14,百灯照夜,1.95,4,lamp,明灭,dodge,incomingMelee,25,34

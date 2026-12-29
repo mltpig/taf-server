@@ -1,0 +1,30 @@
+[
+  {
+    "starters": [
+      10001,
+      10010,
+      10034,
+      10007,
+      10002
+    ],
+    "initialTickets": 50,
+    "storySupport": [
+      10006
+    ],
+    "storyBorrow": 1,
+    "firstStage": 2,
+    "firstTickets": 10,
+    "batch": 10,
+    "choiceEvery": 30,
+    "wishShards": 10,
+    "compose": 20,
+    "duplicate": 20,
+    "exchange": 5,
+    "steps": 5,
+    "stepBP": 40,
+    "cardPct": 5,
+    "largePct": 15,
+    "largeShards": 5,
+    "smallShards": 2
+  }
+]

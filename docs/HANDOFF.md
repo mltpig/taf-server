@@ -1,5 +1,7 @@
 # 墨渡服务端接手与运行手册
 
+**当前规则**　[六阵通灵](journey/medium-game.md)和[真人论剑暗选灵令](pvp.md)。重启、联调和构建均保留当前进度。
+
 2026-12-26 · [双仓总目录、美术与技能制作](https://github.com/mltpig/taf-client/blob/main/docs/HANDOFF.md) · [本地入口与常用协议](../README.md) · [容器发布](../deploy/README.md)
 
 ## 目录
@@ -8,6 +10,7 @@
 - [关卡、技能和模式边界](#关卡技能和模式边界)
 - [数据生成与回归](#数据生成与回归)
 - [接口和存档](#接口和存档)
+- [重构清档](#重构清档)
 - [临时库与常驻库](#临时库与常驻库)
 - [发布核对](#发布核对)
 
@@ -36,11 +39,12 @@ make integration
 
 | 模式 | 逻辑入口与源表 | 容易混淆的规则 |
 |---|---|---|
-| [山海](story.md) | `web/app/story*.go`，`internal/pvp/story*.go`，[story](../configs/story/README.md) | 普通五对五、统一属性。stage 为 0–29，界面第 1–30 阵。异兽战报 ID 为 `-1-id`。关卡首兽是阵主，敌方指令在玩家决策前封存 |
-| [教学](../configs/onboarding/README.md)、[复练](../configs/practice/README.md) | `internal/onboarding`，`story_lesson.go`，`story_practice*.go`，`story_puzzle.go` | practice 表按界面阵号从 1 开始。新手暂停要能冷启动恢复。复练只重算本人已揭示回合，保留原敌令、奖励与正式结局 |
-| [困难再战](journey/rematch.md) | `web/app/jade_rematch*.go`、`internal/pvp/rematch*.go`、`story/Datas/rematch.csv` | 独立成绩。每六阵一档，气血倍率 140/150/175/220/265%，基础威力 115/120/125/140/155%，只影响新开的困难局 |
+| [侠客收集](../configs/roster/README.md) | `web/app/roster*.go`、`internal/roster`、`configs/roster` 与周任务表 | 初始五人含江听澜，建档赠 50 帖，首签一名新人，第二阵首通另赠十帖，六星封顶。真人论剑、深渊和困难再战按各自的五名自有侠客、修炼及魂玉计算 |
+| [山海](story.md) | `web/app/story*.go`，`internal/pvp/story*.go`，[story](../configs/story/README.md) | 普通五对五，[自有侠客带入修炼与魂玉](journey/story-growth.md)，临时助战使用基础属性。stage 为 0–49，界面第 1–50 阵。冻结的 V1 兼容表仍为 0–29。异兽战报 ID 为 `-1-id`。关卡首兽是阵主，按阵容自动战斗 |
+| [教学](../configs/onboarding/README.md)、[复练](../configs/practice/README.md) | `internal/onboarding`，`story_lesson.go`，`story_practice*.go`，`story_puzzle.go` | practice 表按界面阵号从 1 开始。新主线取消停表教学，战报只读。每日、每周残局继续使用各自的手令题目 |
+| [困难再战](journey/rematch.md) | `web/app/jade_rematch*.go`、`internal/pvp/rematch*.go`、`story/Datas/rematch.csv` | 独立成绩。前 30 阵每六阵一档，后 20 阵每五阵一档。气血和威力百分比见再战表，只影响新开的困难局 |
 | [五人猎首](jade.md) | `web/app/jade*.go`、`internal/jade/five*.go`、`internal/pvp/encounter.go`、[abyss](../configs/abyss/README.md) | 五侠对一神，有点睛，无灵令和守护。协议 region 从 0 开始，boss.csv 从 1 开始。四人战术和旧版[平衡报告](jade-balance.md)仅供兼容性排查 |
-| [论剑](pvp.md) | `web/app/pvp*.go`、`arena*.go`、`internal/arena`、[pvp](../configs/pvp/README.md) | 真人房号只用于加入。后续传 room.id，按 round 锁定，不能透露未揭指令。首轮 55 秒，后续 35 秒加演出预算。连续两次超时判负，双方同时达到判和。快配排队的 45 秒单独计算 |
+| [论剑](pvp.md) | `web/app/pvp*.go`、`arena*.go`、`internal/arena`、[pvp](../configs/pvp/README.md) | 真人房号只用于加入。后续传 room.id，按 round 推进。双方暗锁灵令，齐令或到期揭令。缺席自动留手，不判负。快配排队的 45 秒单独计算 |
 
 **技能评审顺序**　先确定作用范围。公共技能看 `configs/jade/Datas/skill.csv`，个体修正看 `configs/pvp/Datas/scale.csv`，系统常量看 `rule.csv`，护卫与显示号看 `formation.csv`，被动和通灵看 `passive.csv` 与 `spirit.csv`。单独调深渊首领应优先改 `configs/abyss/Datas/boss.csv`。英雄技能与竞技修正会被多个模式读取。
 
@@ -77,11 +81,22 @@ go run ./scripts/pvp-balance.go -quick
 
 ## 接口和存档
 
-HTTP 前缀 `/api/v1`，POST JSON。除登录外携带 Bearer。游客密钥、token、聊天票据和未揭令不得进入日志、测试夹具或 Git。聊天用一次性票据连接 `/api/v1/chat/ws`。查看版本与状态用 `profile`，复制阵容用只读 `formation/preview`。
+[账号登录](../README.md#客户端协议)首次提交时创建 UID。账号长度由 [account.csv](../configs/account/Datas/account.csv) 配置。修改后用 `sh scripts/generate-account.sh --client` 生成，追加 `--check` 可核对客户端与服务端。
+
+HTTP 前缀 `/api/v1`，POST JSON。除登录外携带 Bearer。免密登录账号、游客密钥、token、聊天票据和未揭令不得进入日志、测试夹具或 Git。聊天用一次性票据连接 `/api/v1/chat/ws`。查看版本与状态用 `profile`，复制阵容用只读 `formation/preview`。
 
 - 写入沿用各路由的请求号、版本和归属校验。网络重试保留原请求号和原参数。冲突时刷新档案后重新决策。`jade/finish` 以 battleId 结算去重，首胜补件有账号级唯一性。不能把客户端上报的胜负或掉落当作结算依据。
-- `internal/store/store.go` 启动时执行 schema、pvp、story、jade_rematch 四份 SQL。新增表注意幂等。已有表加列要设计可重跑的迁移，建表语句本身不会补列。测试空库和升级库，保留旧战报读取路径。
+- `internal/store/store.go` 启动时执行 schema、pvp、story、jade_rematch、roster 五份 SQL。新增表注意幂等。已有表加列要设计可重跑的迁移，建表语句本身不会补列。测试空库和升级库，保留旧战报读取路径。
 - 玩家、共享房间、业务快照、回执和 `snapshot_outbox` 按事务边界落 MySQL。提交后发布 Redis，失败由 `RunSnapshotRepair` 每 3 秒重试，每批至多 16 键。查积压用 `SELECT COUNT(*), MIN(queued_at) FROM snapshot_outbox`。缓存摘要不符回源 MySQL。定位故障时先查 `/healthz` 和服务日志，避免通过清卷重置状态。
+
+## 重构清档
+
+本项目玩法重构时，清理本机开发环境的老账号和全部关联数据。以五名初始侠客和 50 张招募帖重新开始，取消老号继承和补偿。每次重构切换只执行一次，禁止挂入常规启动、构建或健康检查。普通重启不重复执行。
+
+1. 停止本仓本地 API，确保无人写库，保留本地 MySQL 和 Redis 运行。若之前执行过 `make stop`，先用 `make db`。只处理本仓根目录 compose.yaml 的本机 `taf` 项目，保持独立预览和部署环境不变。
+2. 运行 `python3 scripts/reset-local-accounts.py` 查看逐表计数。核对数据归属与表清单。新增玩家表须纳入[清档脚本](../scripts/reset-local-accounts.py)。脚本拒绝未知表与远程 Docker。
+3. 执行 `make reset-local-accounts`。这一步会永久删除本机旧账号、会话、对战、阵容、积累资产、奖励回执、聊天、榜单和快照待写记录，清理 Redis 的 `taf:*` 键。保留表结构和礼品码定义。再次执行只读计数，确认账号表和玩法表为零。
+4. 同步递增客户端 `ProgressReset.ts` 的清档版本。用隔离预览库验证同名账号重建、五名自有侠客含江听澜、50 帖、未签到、旧离线存档失效、二次启动可继续。记录清档范围、前后行数和结果。线上发布与清档需有明确的环境授权。
 
 ## 临时库与常驻库
 

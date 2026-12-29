@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbCut,Cut,true,cuts.csv,id,map,,镜头节奏与着力,,
+,TbFraming,Framing,true,framing.csv,,one,,取景和减弱系数,,

@@ -4,6 +4,14 @@ CREATE TABLE IF NOT EXISTS players (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- Named logins are private and distinct from the guest key namespace.
+-- A null uid only exists during the first login transaction.
+CREATE TABLE IF NOT EXISTS named_accounts (
+    account_hash BINARY(32) PRIMARY KEY,
+    uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin UNIQUE,
+    FOREIGN KEY (uid) REFERENCES players(uid) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash BINARY(32) PRIMARY KEY,
     uid CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

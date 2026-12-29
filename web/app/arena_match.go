@@ -15,11 +15,11 @@ type arenaTicket struct {
 	ID                      string
 	Started, Last, Deadline int64
 	Games, Wins             int
-	Rules                   arena.MatchRules
+	admission
 }
 
 func (q *arenaTicket) view() object {
-	return object{"id": q.ID, "pollMs": q.Rules.PollMs, "deadline": q.Deadline, "suggestAt": q.Started + int64(q.Rules.SuggestSeconds)*1000}
+	return object{"buildGapPct": q.Rules.BuildGapPct, "expandAt": q.Started + int64(q.Rules.ExpandSeconds)*1000, "id": q.ID, "pollMs": q.Rules.PollMs, "deadline": q.Deadline, "suggestAt": q.Started + int64(q.Rules.SuggestSeconds)*1000}
 }
 func (q *arenaTicket) expired() bool { return q.Deadline <= time.Now().UnixMilli() }
 func (q *arenaTicket) gap(now int64) int {
@@ -37,23 +37,27 @@ func (p *pvpTx) loadQueue(uid string, dst **arenaTicket) error {
 	if err != nil {
 		return err
 	}
-	if !q.expired() && (json.Unmarshal(raw, &q.Rules) != nil || q.Rules.Validate() != nil) {
-		return problem{409, "快配规则不兼容"}
+	if !q.expired() && (json.Unmarshal(raw, &q.admission) != nil || !q.valid()) {
+		// Older tickets have no frozen gear, so let the user start afresh.
+		q.Deadline = 0
 	}
 	*dst = &q
 	return nil
 }
 
 func (p *pvpTx) enqueue(r arena.MatchRules) error {
-	if !p.rules.ValidFormation(p.formation) {
-		return problem{409, "可用侠客已变化，请重新保存阵容"}
+	if !p.eligible(p.formation) {
+		return rosterChanged
 	}
 	now := time.Now().UnixMilli()
-	q := &arenaTicket{ID: randomHex(16), Started: now, Last: now, Deadline: now + int64(r.TimeoutSeconds)*1000, Rules: r}
-	if err := p.QueryRowContext(p, `SELECT COUNT(*),COALESCE(SUM(outcome=1),0) FROM arena_results WHERE uid=?`, p.uid).Scan(&q.Games, &q.Wins); err != nil {
+	q := &arenaTicket{ID: randomHex(16), Started: now, Last: now, Deadline: now + int64(r.TimeoutSeconds)*1000}
+	if err := q.admit(p, r); err != nil {
 		return err
 	}
-	raw, err := json.Marshal(r)
+	if err := p.QueryRowContext(p, `SELECT COUNT(*),COALESCE(SUM(outcome=1),0) FROM arena_results a INNER JOIN arena_rated_rooms m ON a.room_id=m.room_id WHERE uid=?`, p.uid).Scan(&q.Games, &q.Wins); err != nil {
+		return err
+	}
+	raw, err := json.Marshal(q.admission)
 	if err != nil {
 		return err
 	}
@@ -75,12 +79,16 @@ func (p *pvpTx) dequeue() error {
 func (p *pvpTx) candidates(now int64) ([]string, error) {
 	q := p.queue
 	gap := q.gap(now)
-	// Compare a smoothed win rate after the game-count distance. Do not
-	// use any inventory, progression or client-supplied skill estimate.
+	// Filter by both equipment multipliers before limiting results. Check
+	// the other player's own search radius again under their player lock.
+	minPower, maxPower := band(q.Power, q.buildGap(now))
+	minHP, maxHP := band(q.Health, q.buildGap(now))
 	rows, err := p.QueryContext(p, `SELECT uid FROM arena_queue WHERE uid<>? AND deadline_ms>? AND last_ms+online_ms>?
         AND games BETWEEN ? AND ?
-        ORDER BY ABS(games-?), ABS((wins+1)/(games+2)-?), started_ms,uid LIMIT 32`,
-		p.uid, now, now, q.Games-gap, q.Games+gap, q.Games, float64(q.Wins+1)/float64(q.Games+2))
+        AND CAST(rules->>'$.power' AS UNSIGNED) BETWEEN ? AND ?
+        AND CAST(rules->>'$.health' AS UNSIGNED) BETWEEN ? AND ?
+        ORDER BY ABS((wins+1)/(games+2)-?), ABS(games-?), started_ms,uid LIMIT 32`,
+		p.uid, now, now, q.Games-gap, q.Games+gap, minPower, maxPower, minHP, maxHP, float64(q.Wins+1)/float64(q.Games+2), q.Games)
 	if err != nil {
 		return nil, err
 	}
@@ -102,6 +110,9 @@ func (p *pvpTx) candidates(now int64) ([]string, error) {
 func (p *pvpTx) pair() error {
 	now := time.Now().UnixMilli()
 	q := p.queue
+	if !p.eligible(p.formation) {
+		return p.dequeue()
+	}
 	if _, err := p.ExecContext(p, "UPDATE arena_queue SET last_ms=? WHERE uid=?", now, p.uid); err != nil {
 		return err
 	}
@@ -127,15 +138,15 @@ func (p *pvpTx) pair() error {
 			continue
 		}
 		delta := other.Games - q.Games
-		if max(delta, -delta) > min(q.gap(now), other.gap(now)) {
+		if max(delta, -delta) > min(q.gap(now), other.gap(now)) || !q.compatible(other, now) {
 			continue
 		}
-		peer := &pvpTx{request: p.request, Tx: p.Tx, snapshotCache: p.snapshotCache, rules: p.rules, queue: other}
+		peer := &pvpTx{api: p.api, request: p.request, Tx: p.Tx, snapshotCache: p.snapshotCache, rules: p.rules, queue: other}
 		peer.uid = uid
 		if err = peer.load(); err != nil {
 			return err
 		}
-		if peer.room != nil || !p.rules.ValidFormation(peer.formation) {
+		if peer.room != nil || !peer.eligible(peer.formation) {
 			continue
 		}
 		if q.expired() {
@@ -144,10 +155,13 @@ func (p *pvpTx) pair() error {
 		if err = p.create(); err != nil {
 			return err
 		}
-		if err = p.room.join(uid, peer.formation, time.Now().UnixMilli()); err != nil {
+		if err = peer.enter(p.room, time.Now().UnixMilli()); err != nil {
 			return err
 		}
 		peer.room = p.room
+		if _, err = p.ExecContext(p, "INSERT INTO arena_rated_rooms(room_id) VALUES(?)", p.room.ID); err != nil {
+			return err
+		}
 		if err = p.saveRoom(); err != nil {
 			return err
 		}
@@ -249,6 +263,26 @@ func (m *pvpRoom) lessonFor(side int) string {
 	rounds := m.Battle.Rounds
 	for i := len(rounds) - 1; i >= 0; i-- {
 		r := rounds[i]
+		if t := r.Tactic; t != nil {
+			// Read the revealed counter. A shield in the combat timeline can
+			// come from a field and is not evidence of a successful ward.
+			for _, skill := range m.Battle.Skills {
+				if t.Blocked[side] && r.Orders[side].Skill == skill.ID {
+					switch skill.Mode {
+					case "focus":
+						return "blockedFocus"
+					case "charge":
+						return "blockedCharge"
+					case "drain":
+						return "blockedDrain"
+					}
+				}
+				if !t.Blocked[1-side] && skill.Mode == "focus" && r.Orders[1-side].Skill == skill.ID {
+					return "unprotected"
+				}
+			}
+			continue
+		}
 		for _, skill := range m.Battle.Skills {
 			if skill.Mode != "focus" {
 				continue

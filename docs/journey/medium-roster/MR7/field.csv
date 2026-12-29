@@ -1,0 +1,9 @@
+##var,id,name,trigger,effect,roundMax,duelMax,battleMax,seat,shieldBP,damage,gateRage,drain,resistRounds,bossDamage,hpBP,healBP,normalHealBP,normalMax,directBP
+##type,int,string,string,string,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int
+##,侠客编号,阵名,加速,阵内效果,每轮上限,论剑每轮上限,整场上限零不限,指定站位,盾万分比,附伤点,命中前怒门槛,扣怒点,同目标免控后续轮数,首领替代点,危线万分比,急救万分比,普攻治疗万分比,普攻治疗场次上限,本招主目标直击实扣比例万分比非零时damage作上限
+,10034,回潮阵,guard,shield,2,1,0,1,800,0,0,0,0,0,0,0,0,0,0
+,10035,焚羽阵,crit,feather,2,2,0,0,0,64,0,0,0,0,0,0,0,0,0
+,10036,锁夜阵,rage,bell,1,1,0,0,0,0,60,15,2,72,0,0,0,0,0
+,10037,回春阵,heal,spring,1,1,3,0,0,0,0,0,0,0,4000,300,150,4,0
+,10038,奔雷阵,focus,thunder,1,1,0,0,0,80,0,0,0,0,0,0,0,0,1450
+,10039,渡魂阵,danger,lamp,1,1,4,0,0,110,0,0,0,0,4000,0,0,0,1900

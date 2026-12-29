@@ -1,0 +1,4 @@
+##var,id,threshold,act,guard,maxCasters,openMs
+##type,int,int,int,int,int,int
+##,规则版本,通灵上限,每次独立出手,首个护卫,每队上限,开阵插入毫秒
+,1,100,8,8,1,320

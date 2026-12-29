@@ -17,11 +17,17 @@ func TestRematchBandValidation(t *testing.T) {
 	}
 }
 func TestRematchFrozenChallenge(t *testing.T) {
-	r, err := Load()
+	base := rules(t)
+	live, err := base.WithMediums()
 	if err != nil {
 		t.Fatal(err)
 	}
-	scales := RematchScales(len(StoryStages()))
+	t.Run("orders", func(t *testing.T) { checkRematch(t, base) })
+	t.Run("automatic", func(t *testing.T) { checkRematch(t, live) })
+}
+
+func checkRematch(t *testing.T, r *Rules) {
+	scales := r.RematchScales(len(StoryStages()))
 	for stage, d := range scales {
 		ordinary, err := r.StartStory(stage, r.Default)
 		if err != nil {
@@ -32,6 +38,9 @@ func TestRematchFrozenChallenge(t *testing.T) {
 			t.Fatal(err)
 		}
 		for i, u := range ordinary.Units {
+			if u.Rage != b.Units[i].Rage {
+				t.Fatalf("stage %d rematch changed rage for %d", stage, u.ID)
+			}
 			if u.ID > 0 && !reflect.DeepEqual(u, b.Units[i]) {
 				t.Fatalf("stage %d changed ally", stage)
 			}

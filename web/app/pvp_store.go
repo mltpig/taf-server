@@ -10,23 +10,29 @@ import (
 	"strconv"
 	"time"
 
+	"taf-server/internal/arena"
+	"taf-server/internal/jade"
 	"taf-server/internal/pvp"
+	"taf-server/internal/roster"
 	"taf-server/internal/turn"
 
 	"github.com/go-sql-driver/mysql"
 )
 
 // Lock order is always the caller's player row, then the shared room by PK.
-// No operation takes the other player's lock. Both seats observe the same
+// Quick matching tries the peer lock with SKIP LOCKED. Both seats see the same
 // immutable replay prefix even when commands arrive on different servers.
 type pvpTx struct {
 	request
 	*sql.Tx
 	*snapshotCache
+	api       *api
+	roster    *roster.Profile
 	rules     *pvp.Rules
 	formation pvp.Formation
 	room      *pvpRoom
 	queue     *arenaTicket
+	arena     *arena.Tables
 }
 
 // MySQL normalizes JSON. Fetch its canonical bytes after writing so the
@@ -50,11 +56,27 @@ func (p *pvpTx) cacheProfile() error {
 }
 
 func (p *pvpTx) load() error {
+	// Initialize ownership before creating any PvP profile. Otherwise a
+	// fresh guest can be mistaken for a pre-upgrade account.
+	var err error
+	p.roster, err = p.api.rosterFor(p.request, p.Tx)
+	if err != nil {
+		return err
+	}
 	raw, err := p.readSnapshot(p, p.Tx, p.profileKey(),
 		"SELECT UNHEX(SHA2("+pvpDocument+",256)) FROM pvp_profiles WHERE uid=?",
 		pvpDocumentQuery, p.uid)
 	if errors.Is(err, sql.ErrNoRows) {
 		p.formation = p.rules.Default
+		team := p.roster.Team(p.formation.Team)
+		if team == nil {
+			// The default is a presentation-only preview for mirror practice.
+			return nil
+		}
+		p.formation.Team = team
+		if !p.eligible(p.formation) {
+			return rosterChanged
+		}
 		return p.saveProfile()
 	}
 	if err != nil {
@@ -103,6 +125,12 @@ func (p *pvpTx) load() error {
 		}
 		return p.saveProfile()
 	}
+	if m.phase() == "done" {
+		if err = p.followRunback(now); err != nil {
+			return err
+		}
+		m = p.room
+	}
 	advanced, err := m.advance(now)
 	if err != nil || !advanced {
 		return err
@@ -138,6 +166,9 @@ func (p *pvpTx) lockRoom(id string) (*pvpRoom, error) {
 	if m.Battle != nil && m.Rules.SpiritMax > 0 && len(m.Battle.Spirits) != len(m.Seats) {
 		return nil, errors.New("incomplete pvp spirit snapshot")
 	}
+	if m.Build != nil && !m.Build.valid([2][]int{m.Seats[0].Heroes, m.Seats[1].Heroes}) {
+		return nil, errors.New("incomplete duel equipment snapshot")
+	}
 	return m, nil
 }
 
@@ -159,8 +190,13 @@ func (p *pvpTx) saveProfile() error {
 }
 
 func (p *pvpTx) create() error {
+	build := &duelBuild{Growth: make(pvp.DuelGrowth), Equipment: make(jade.Equipment)}
+	if err := p.freeze(build, false); err != nil {
+		return err
+	}
 	m := &pvpRoom{
-		ID: randomHex(16), Rev: 1, Rules: p.rules,
+		Build: build,
+		ID:    randomHex(16), Rev: 1, Rules: p.rules,
 		Seats:      [2]turn.Seat{{UID: p.uid, Heroes: p.formation.Team}},
 		HostCells:  p.formation.Cells,
 		HostSpirit: p.formation.Spirit,
@@ -209,6 +245,20 @@ func (p *pvpTx) create() error {
 // Clients use the unambiguous full ID for all later operations.
 func (p *pvpTx) saveRoom() error {
 	m := p.room
+	if m.phase() == "done" && len(m.Battle.Rounds) > 0 {
+		if err := p.recordResult(); err != nil {
+			return err
+		}
+		if err := p.offerRunback(); err != nil {
+			return err
+		}
+	}
+	return p.persistRoom()
+}
+
+// Poll and consent updates never record a second victory.
+func (p *pvpTx) persistRoom() error {
+	m := p.room
 	raw, err := json.Marshal(m)
 	if err != nil {
 		return err
@@ -217,9 +267,6 @@ func (p *pvpTx) saveRoom() error {
 	p.put(pvpRoomKey(m.ID), raw)
 	_, err = p.ExecContext(p, `UPDATE pvp_rooms SET rev=?,invite_code=NULL,deadline_ms=?,snapshot=COMPRESS(?)
 		WHERE id=?`, m.Rev, m.Deadline, raw, m.ID)
-	if err == nil && m.phase() == "done" && len(m.Battle.Rounds) > 0 {
-		return p.recordResult()
-	}
 	return err
 }
 

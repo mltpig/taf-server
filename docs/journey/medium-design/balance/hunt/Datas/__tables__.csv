@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbReplayTempo,ReplayTempo,true,tempo.csv,id,map,,按全演出时长插值复刷的动作窗口,,
+,TbAwakenSource,AwakenSource,true,../../../../../../configs/tinglan/Datas/hero.csv,,one,,只读角色试阵的觉醒时长,,

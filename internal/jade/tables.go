@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"taf-server/internal/pvp"
+	"taf-server/internal/roster"
 )
 
 //go:embed config/*.json
@@ -156,7 +157,29 @@ func Load() (*Tables, error) {
 // Restore rebuilds derived lookup tables from a frozen server snapshot.
 func (t *Tables) Restore() error { return t.validate() }
 
-func (t *Tables) Published(id int) bool { return len(t.Roster[id].Ultimate) > 0 }
+// LoadGame extends the shared five-seat engine after validating the older
+// four-seat tables. The latter still own their archived roster and equipment.
+func LoadGame() (*Tables, error) {
+	t, err := Load()
+	if err != nil {
+		return nil, err
+	}
+	t.Five, err = t.Five.WithMediums()
+	if err != nil {
+		return nil, err
+	}
+	// All live modes use the permanent starter party in formation cell
+	// order. Keep the original lineup for fixed drills and legacy replays.
+	t.Five.Default.Team = roster.Config().Starters
+	if !t.Five.ValidFormation(t.Five.Default) {
+		return nil, fmt.Errorf("invalid five-seat starter formation")
+	}
+	return t, nil
+}
+
+func (t *Tables) Published(id int) bool {
+	return len(t.Roster[id].Ultimate) > 0 || (t.Five.Automatic() && t.Five.Lab.Fields[id].ID > 0)
+}
 
 func (t *Tables) validate() error {
 	j, a, b := t.Jade, t.Abyss, t.Battle

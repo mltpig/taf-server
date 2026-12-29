@@ -35,6 +35,10 @@ type pvpRoom struct {
 	RollSeed   [32]byte `json:",omitzero"`
 	Orders     [2]*pvp.Order
 	Misses     [2]int
+	Build      *duelBuild        `json:",omitempty"`
+	Runback    *runback          `json:",omitempty"`
+	PreviousID string            `json:",omitempty"`
+	Difference *attackDifference `json:",omitempty"`
 }
 
 func (m *pvpRoom) phase() string {
@@ -72,8 +76,20 @@ func (m *pvpRoom) view(uid string) object {
 		"side": side, "names": names, "deadline": m.Deadline,
 		"locked": [2]bool{m.Orders[0] != nil, m.Orders[1] != nil}, "misses": m.Misses,
 	}
+	if m.phase() == "done" {
+		out["deadline"] = int64(0)
+		if m.Runback != nil && side >= 0 {
+			out["again"] = m.Runback.view(side, m.Deadline)
+		}
+		if m.Difference != nil {
+			out["difference"] = m.Difference
+		}
+	}
 	if m.Battle != nil {
 		out["battle"] = m.Battle
+		if m.Build != nil {
+			out["growth"] = m.Build.Growth
+		}
 	}
 	if side >= 0 && m.Orders[side] != nil {
 		out["mine"] = *m.Orders[side]
@@ -102,13 +118,33 @@ func (m *pvpRoom) join(uid string, f pvp.Formation, now int64) error {
 	if err != nil {
 		return err
 	}
+	if m.Build != nil {
+		if err = m.Rules.ApplyOpening(&battle, m.Build.Growth); err != nil {
+			return err
+		}
+	}
 	if m.Rules.SpiritMax == 0 {
 		rand.Read(m.RollSeed[:])
 	}
 	m.Seats[1] = turn.Seat{UID: uid, Heroes: f.Team}
 	m.Battle = &battle
-	m.Deadline = now + int64(m.Rules.FirstMs)
+	m.openRound(now)
 	return nil
+}
+
+// The decision window belongs to the opening snapshot. Give both clients
+// the full previous playback budget even when one player skips the animation.
+func (m *pvpRoom) openRound(base int64) {
+	first, next := m.Rules.FirstMs, m.Rules.DecisionMs
+	if t := m.Battle.Tactics; t != nil {
+		first, next = t.FirstMs, t.DecisionMs
+	}
+	rounds := m.Battle.Rounds
+	if len(rounds) == 0 {
+		m.Deadline = base + int64(first)
+		return
+	}
+	m.Deadline = base + int64(next) + int64(rounds[len(rounds)-1].PlaybackMs)
 }
 
 func (m *pvpRoom) finish(winner int, reason string) {
@@ -125,8 +161,12 @@ func (m *pvpRoom) order(uid string, round int, order pvp.Order, now int64) error
 	if m.phase() != "playing" || now >= m.Deadline || round != m.Battle.Round || m.Orders[side] != nil {
 		return duelStale
 	}
+	// Only pre-tactics automatic rooms can advance on one request.
+	if m.Rules.Automatic() && m.Battle.Tactics == nil {
+		return m.resolve(now)
+	}
 	if !m.Rules.ValidOrder(m.Battle, side, order) {
-		return problem{400, "通灵指令、目标或灵力无效"}
+		return problem{400, "请检查灵令冷却、目标和剩余灵力"}
 	}
 	m.Orders[side] = &order
 	if m.Orders[1-side] != nil {
@@ -153,10 +193,16 @@ func (m *pvpRoom) resolve(base int64) error {
 	var orders [2]pvp.Order
 	var auto, lost [2]bool
 	for i, o := range m.Orders {
+		if m.Rules.Automatic() && m.Battle.Tactics == nil {
+			auto[i] = true
+			continue
+		}
 		if o == nil {
 			auto[i] = true
 			m.Misses[i]++
-			lost[i] = m.Misses[i] >= m.Rules.TimeoutLimit
+			// A missing tactic is a forced pass, never a forfeit. Legacy
+			// sealed matches retain their consecutive-timeout rule.
+			lost[i] = m.Battle.Tactics == nil && m.Misses[i] >= m.Rules.TimeoutLimit
 		} else {
 			orders[i] = *o
 			m.Misses[i] = 0
@@ -172,25 +218,30 @@ func (m *pvpRoom) resolve(base int64) error {
 		m.finish(winner, "timeout")
 		return nil
 	}
-	if err := m.Rules.Resolve(m.Battle, orders, auto, m.RollSeed); err != nil {
+	var err error
+	if m.Build == nil {
+		err = m.Rules.Resolve(m.Battle, orders, auto, m.RollSeed)
+	} else {
+		err = m.Rules.ResolveDuel(m.Battle, orders, auto, m.RollSeed, m.Build.Growth, m.Build.Equipment.Move)
+	}
+	if err != nil {
 		return err
 	}
 	m.Orders = [2]*pvp.Order{}
 	m.Deadline = 0
 	if m.phase() == "playing" {
-		rounds := m.Battle.Rounds
-		m.Deadline = base + int64(m.Rules.DecisionMs) + int64(rounds[len(rounds)-1].PlaybackMs)
+		m.openRound(base)
 	}
 	return nil
 }
 
 // Omission preserves a returning player's selection and the exact bytes of
-// pre-spirit receipts. Explicit zero and null are not valid selections.
+// pre-spirit receipts. Zero also requests the default when the client hides this field.
 type pvpSpirit int
 
 func (s *pvpSpirit) UnmarshalJSON(raw []byte) error {
 	var id int
-	if json.Unmarshal(raw, &id) != nil || id <= 0 {
+	if json.Unmarshal(raw, &id) != nil || id < 0 || bytes.Equal(raw, []byte("null")) {
 		return invalid
 	}
 	*s = pvpSpirit(id)
@@ -207,7 +258,7 @@ type pvpInput struct {
 	Phase     string    `json:"phase"`
 	Round     int       `json:"round"`
 	Skill     *int      `json:"skill"`
-	Target    int       `json:"target"`
+	Target    *int      `json:"target"`
 	Spirit    pvpSpirit `json:"spirit,omitempty"`
 }
 
@@ -220,7 +271,7 @@ func (a *api) duelRoute(op string, tables *arena.Tables) func(request) (object, 
 		var in pvpInput
 		dec := json.NewDecoder(bytes.NewReader(r.body))
 		dec.DisallowUnknownFields()
-		if dec.Decode(&in) != nil || (op != "profile" && op != "record" && !requestID.MatchString(in.RequestID)) || (op != "save" && in.Spirit != 0) {
+		if dec.Decode(&in) != nil || (op != "profile" && op != "record" && !requestID.MatchString(in.RequestID)) || (op != "save" && op != "adjust" && in.Spirit != 0) {
 			return nil, invalid
 		}
 		if op == "profile" && in.ID != "" && in.Rev > 0 {
@@ -239,9 +290,17 @@ func (a *api) duelRoute(op string, tables *arena.Tables) func(request) (object, 
 			}
 		}
 		return a.withSnapshots(r, func(tx *sql.Tx, c *snapshotCache) (object, error) {
-			p := &pvpTx{request: r, Tx: tx, rules: a.pvp, snapshotCache: c}
+			p := &pvpTx{api: a, request: r, Tx: tx, rules: a.pvp, snapshotCache: c, arena: tables}
 			if err := p.load(); err != nil {
 				return nil, err
+			}
+			// Require an explicit zero target for a tactical pass. Older
+			// commands and their receipt hashes use zero when omitted.
+			if in.Target == nil {
+				if op == "drillOrder" || op == "order" && p.room != nil && p.room.Battle != nil && p.room.Battle.Tactics != nil {
+					return nil, invalid
+				}
+				in.Target = new(int)
 			}
 			return p.command(op, in, tables)
 		})
@@ -273,18 +332,24 @@ func (p *pvpTx) apply(op string, in pvpInput) error {
 			}
 			f.Cells = append(f.Cells, *cell)
 		}
+		if p.rules.TooManyMediums(f.Team) {
+			return mediumLimit
+		}
 		if !p.rules.ValidFormation(f) {
 			return problem{400, "请检查五名侠客、阵位及通灵选择"}
 		}
+		if !p.eligible(f) {
+			return rosterChanged
+		}
 		p.formation = f
 	case "create":
-		if !p.rules.ValidFormation(p.formation) {
-			return problem{409, "可用侠客已变化，请重新保存阵容"}
-		}
 		if err := p.create(); err != nil {
 			return err
 		}
 	case "join":
+		if !p.eligible(p.formation) {
+			return rosterChanged
+		}
 		if !inviteCode.MatchString(in.Code) {
 			return invalid
 		}
@@ -303,7 +368,7 @@ func (p *pvpTx) apply(op string, in pvpInput) error {
 		if m == nil || m.Code != in.Code {
 			return duelNotFound
 		}
-		if err := m.join(p.uid, p.formation, time.Now().UnixMilli()); err != nil {
+		if err := p.enter(m, time.Now().UnixMilli()); err != nil {
 			return err
 		}
 		p.room = m
@@ -314,7 +379,12 @@ func (p *pvpTx) apply(op string, in pvpInput) error {
 		if in.Skill == nil {
 			return invalid
 		}
-		order := pvp.Order{Skill: *in.Skill, Target: in.Target}
+		// A deadline, another device or a retry may already have resolved
+		// this round. Never apply an old order to the next round.
+		if p.room.Rules.Automatic() && p.room.Battle != nil && in.Round > 0 && in.Round <= len(p.room.Battle.Rounds) {
+			return nil
+		}
+		order := pvp.Order{Skill: *in.Skill, Target: *in.Target}
 		if err := p.room.order(p.uid, in.Round, order, time.Now().UnixMilli()); err != nil {
 			return err
 		}
@@ -332,6 +402,20 @@ func (p *pvpTx) apply(op string, in pvpInput) error {
 				return err
 			}
 		case "done":
+			// Each participant acknowledges under their own lock. Replaying
+			// this receipt cannot award a second task or touch a newer room.
+			if p.room.Runback != nil {
+				p.room.Runback = nil
+				p.room.Deadline = 0
+				if err := p.persistRoom(); err != nil {
+					return err
+				}
+			}
+			if b := p.room.Battle; len(b.Rounds) > 0 && (b.Reason == "wipe" || b.Reason == "limit") {
+				if err := p.api.countWeekly(p.request, p.Tx, "arena"); err != nil {
+					return err
+				}
+			}
 			p.room = nil
 		}
 	}

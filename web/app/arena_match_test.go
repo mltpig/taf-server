@@ -9,12 +9,13 @@ import (
 	"time"
 
 	"taf-server/internal/arena"
+	gear "taf-server/internal/jade"
 	"taf-server/internal/pvp"
 )
 
 func TestPVPArenaAuth(t *testing.T) {
 	post := testPostClient(t, nil, nil)
-	for _, op := range []string{"match", "cancel", "record"} {
+	for _, op := range []string{"match", "cancel", "record", "again", "adjust"} {
 		post("pvp/"+op, "", object{}, 401)
 	}
 }
@@ -33,7 +34,7 @@ func queueTicket(t *testing.T, data object) string {
 
 func TestPVPArenaQueue(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	u := post("login", "", object{}, 200)
 	user := u["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
@@ -88,12 +89,12 @@ func TestPVPArenaQueue(t *testing.T) {
 
 func TestPVPArenaQueueSelection(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
-	rules, err := pvp.Load()
+	post := duelTestClient(t, db)
+	game, err := gear.LoadGame()
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := arena.Load(rules)
+	cfg, err := arena.Load(game.Five)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,18 +135,19 @@ func TestPVPArenaQueueSelection(t *testing.T) {
 
 func TestPVPArenaMatchReplay(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	accounts := [2]object{post("login", "", object{}, 200), post("login", "", object{}, 200)}
 	tokens := [2]string{accounts[0]["token"].(string), accounts[1]["token"].(string)}
 	other := post("login", "", object{}, 200)["token"].(string)
 	profile := func(i int) object { return post("pvp/profile", tokens[i], object{}, 200) }
-	rules, err := pvp.Load()
+	tb, err := gear.LoadGame()
 	if err != nil {
 		t.Fatal(err)
 	}
+	rules := tb.Five
 
-	// Give only one account an actual PvE attack bonus. Compare every public
-	// round (including damage, meters and targeting) to the bare PvP engine.
+	// Give only one account an attack bonus. Build a parallel reference
+	// timeline from its actual inventory and freeze it at match formation.
 	for i := 1; i <= 3; i++ {
 		post("jade/action", tokens[0], object{"requestId": randomHex(16), "op": "equip", "id": 10001, "uid": i}, 200)
 	}
@@ -170,7 +172,20 @@ func TestPVPArenaMatchReplay(t *testing.T) {
 	post("pvp/cancel", tokens[0], object{"requestId": randomHex(16), "id": id}, 409)
 	want, err := rules.Start([2]pvp.Formation{rules.Default, rules.Default}, a.Battle.Priority)
 	if err != nil || want.RoundLimit != 20 || !reflect.DeepEqual(a.Battle, &want) {
-		t.Fatal("unfair starting rules", err)
+		t.Fatal("jade must not change opening HP", err)
+	}
+	var ledger gear.Ledger
+	raw, err := json.Marshal(equipped["profile"])
+	if err != nil || json.Unmarshal(raw, &ledger) != nil {
+		t.Fatal("unreadable jade ledger")
+	}
+	kit := tb.FreezeDuel(rules.Default.Team, tb.Bonuses(&ledger), a.Side == 1)
+	for id, h := range tb.FreezeDuel(rules.Default.Team, nil, b.Side == 1) {
+		kit[id] = h
+	}
+	growth := pvp.DuelGrowth{}
+	for _, u := range want.Units {
+		growth[u.ID] = 0
 	}
 	for want.Reason == "pending" {
 		round := want.Round
@@ -202,11 +217,11 @@ func TestPVPArenaMatchReplay(t *testing.T) {
 			}
 		}
 		got := roomFrom(t, post("pvp/order", tokens[1], pvpOrder(a.ID, round, theirs.Skill, theirs.Target), 200))
-		if err := rules.Resolve(&want, orders, [2]bool{}, [32]byte{}); err != nil {
+		if err := rules.ResolveDuel(&want, orders, [2]bool{}, [32]byte{}, growth, kit.Move); err != nil {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(got.Battle, &want) || !reflect.DeepEqual(roomFrom(t, post("pvp/order", tokens[0], input, 200)).Battle, &want) {
-			t.Fatalf("round %d diverged from fixed PvP rules or retry changed replay", round)
+			t.Fatalf("round %d diverged from frozen personal rules or retry changed replay", round)
 		}
 	}
 
@@ -258,7 +273,7 @@ func TestPVPArenaMatchReplay(t *testing.T) {
 // observe the new room, never turn a stale cancel into a resignation.
 func TestPVPArenaMatchRace(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	server, err := NewServer(db, Config{Addr: "127.0.0.1:19105"})
 	if err != nil {
 		t.Fatal(err)

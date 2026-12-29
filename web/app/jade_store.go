@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"taf-server/internal/jade"
+	"taf-server/internal/roster"
 )
 
 // Mutations and request receipts share the player lock and MySQL transaction.
@@ -17,11 +18,16 @@ type jadeTx struct {
 	*sql.Tx
 	*snapshotCache
 	profile *jade.Ledger
+	owner   *roster.Profile
 }
 
 func (a *api) withJade(r request, fn func(*jadeTx) (object, error)) (object, error) {
 	return a.withSnapshots(r, func(tx *sql.Tx, c *snapshotCache) (object, error) {
-		j := &jadeTx{request: r, Tx: tx, snapshotCache: c}
+		owner, err := a.rosterFor(r, tx)
+		if err != nil {
+			return nil, err
+		}
+		j := &jadeTx{request: r, Tx: tx, snapshotCache: c, owner: owner}
 		raw, err := j.snapshot("")
 		switch {
 		case errors.Is(err, sql.ErrNoRows):
@@ -63,6 +69,26 @@ func (j *jadeTx) snapshot(id string) ([]byte, error) {
 		args = append(args, id)
 	}
 	return j.readSnapshot(j, j.Tx, j.key(id), meta, body, args...)
+}
+
+// Read the equipped items under the player lock. Starting a story or duel
+// must not issue starter jade or change the player's hunt formation.
+func (j *jadeTx) equippedBonuses(t *jade.Tables) (map[int]jade.Bonus, error) {
+	raw, err := j.snapshot("")
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var ledger jade.Ledger
+	if err = json.Unmarshal(raw, &ledger); err != nil {
+		return nil, err
+	}
+	if err = t.CheckItems(ledger.Bag); err != nil {
+		return nil, err
+	}
+	return t.Bonuses(&ledger), nil
 }
 
 func (j *jadeTx) save() error {

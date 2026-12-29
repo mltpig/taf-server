@@ -1,0 +1,3 @@
+duels.csv
+power.csv
+admitted.csv

@@ -48,7 +48,9 @@ func TestFirstRewardAndFit(t *testing.T) {
 func TestHanjiangJourney(t *testing.T) {
 	tb := ledgerTables(t)
 	f, hunt := tb.FirstReward, tb.Hunts[tb.FirstReward.Region]
-	for _, tc := range []struct{ n, ms, hits, damage int }{{3, 21610, 0, 0}, {4, 19320, 5, 445}, {6, 18080, 8, 868}} {
+	// With the tide broken, the first four-piece clear can finish one normal
+	// cast earlier depending on which side wins the opening speed tie.
+	for _, tc := range []struct{ n, msA, msD, hits, damage int }{{3, 18080, 18080, 0, 0}, {4, 16220, 16840, 4, 374}, {6, 14980, 14980, 8, 911}} {
 		d := &Ledger{Next: 1}
 		for slot := range tc.n {
 			d.add(Jade{Set: f.Set, Grade: f.Grade, Slot: slot, Owner: f.Hero, Sub: []int{slot % 3}, Roll: []int{1}})
@@ -79,7 +81,11 @@ func TestHanjiangJourney(t *testing.T) {
 				}
 			}
 			t.Logf("id=%s pieces=%d win=%t duration=%dms hits=%d damage=%d byThreshold=%v", id, tc.n, b.Win, b.DurationMs, hits, damage, groups)
-			if !b.Win || b.RoundLimit != 20 || b.DurationMs != tc.ms || hits != tc.hits || damage != tc.damage || tc.n == 6 && len(groups) != 2 {
+			ms := tc.msA
+			if id == "d" {
+				ms = tc.msD
+			}
+			if !b.Win || b.RoundLimit != 20 || b.DurationMs != ms || hits != tc.hits || damage != tc.damage || tc.n == 6 && len(groups) != 2 {
 				t.Fatal("unexpected encounter outcome")
 			}
 		}

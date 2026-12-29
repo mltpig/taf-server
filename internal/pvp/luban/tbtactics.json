@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "firstMs": 30000,
+    "decisionMs": 16000,
+    "restBonus": 1,
+    "counterBonus": 1,
+    "cooldown": 1
+  }
+]

@@ -1,0 +1,4 @@
+##var,id,version,threshold,act,bonus,maxCasters,openMs
+##type,int,string,int,int,int,int,int
+##,试验编号,候选版本,通灵上限,完整行动,本轮首次达成,每队上限,原地觉醒毫秒
+,1,MR7,100,8,8,1,1800

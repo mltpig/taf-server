@@ -103,6 +103,9 @@ func (a *api) storyPuzzle(r request) (object, error) {
 						return nil, problem{400, "灵令、目标或灵力无效"}
 					}
 					if g.Won {
+						if err := a.countWeekly(r, tx, "puzzle"); err != nil {
+							return nil, err
+						}
 						first := g.View().Battle.Rounds[0].Orders[0]
 						if !slices.Contains(state.Openers, first) {
 							state.Openers = append(state.Openers, first)

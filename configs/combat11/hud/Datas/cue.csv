@@ -1,0 +1,4 @@
+##var,hitMs,impactMs,feedbackMs,fadeMs,rise,home,away,rage,ink,gold,paper
+##type,int,int,int,int,int,string,string,string,string,string,string
+##,命中保留毫秒,数字强调毫秒,阵效与通灵记录毫秒,消隐毫秒,上浮距离,我方色,敌方色,怒气色,底墨色,金色,纸色
+,430,110,600,110,26,78f1da,ffa58c,ffb454,041620,ffda87,fff2d4

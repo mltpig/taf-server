@@ -1,0 +1,4 @@
+##var,starters,initialTickets,storySupport,storyBorrow,firstStage,firstTickets,batch,choiceEvery,wishShards,compose,duplicate,exchange,steps,stepBP,cardPct,largePct,largeShards,smallShards
+##type,"(list#sep=|),int",int,"(list#sep=|),int",int,int,int,int,int,int,int,int,int,int,int,int,int,int,int
+##,初始持有及默认上阵顺序,新账号招募帖,主线助战候选,常规助战上限,发帖首通阵号,一次性帖数,整卡周期,自选周期,每份心愿碎片,合成整卡耗片,重复整卡转片,满星余片兑换比,每星修炼次数,每次加成万分比,普通位整卡百分比,普通位大片百分比,大片数量,小片数量
+,10001|10010|10034|10007|10002,50,10006,1,2,10,10,30,10,20,20,5,5,40,5,15,5,2

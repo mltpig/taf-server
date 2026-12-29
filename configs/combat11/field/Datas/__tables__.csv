@@ -1,0 +1,4 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbChargeArt,ChargeArt,true,charge.csv,pct,map,,已结算通灵占比与脚下刻度,,
+,TbFieldArt,FieldArt,true,field.csv,id,map,,六阵纹样与两侧光色,,
+,TbFieldCue,FieldCue,true,cue.csv,,one,,以服务端原地觉醒时长为基准的表现节点,,

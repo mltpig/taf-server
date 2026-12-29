@@ -1,0 +1,4 @@
+##var,id,pairBP,softBP,sixBP,mixBP
+##type,int,int,int,int,int
+##,编号,每两件套攻击万分比,装备直伤增幅软上限万分比,六件替换四件的倍率万分比,四加二追击倍率万分比
+,1,400,2000,15000,14300

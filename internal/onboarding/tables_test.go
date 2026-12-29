@@ -38,3 +38,19 @@ func TestGoalSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestWeeklyTrainingReward(t *testing.T) {
+	tab, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tab.Week[0].TrainingShards != 2 || tab.Week[0].Required != 3 {
+		t.Fatal("unexpected training rewards", tab.Week[0])
+	}
+	for _, n := range []int{0, -1} {
+		tab.Week[0].TrainingShards = n
+		if err := tab.validateWeek(); err == nil {
+			t.Fatal("invalid training shards", n)
+		}
+	}
+}

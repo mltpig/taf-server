@@ -9,25 +9,27 @@ import (
 )
 
 type Battle struct {
-	SpiritMax  int       `json:"spiritMax,omitempty"`
-	Strategy   *Strategy `json:"strategy,omitempty"`
-	Decision   *Decision `json:"decision,omitempty"`
-	Spirit     int       `json:"spirit,omitempty"`
-	Mode       string    `json:"mode"`
-	ID         string    `json:"id"`
-	Team       []int     `json:"team"`
-	Cells      []int     `json:"cells"`
-	Region     int       `json:"region"`
-	Tier       int       `json:"tier"`
-	BossID     int       `json:"bossId"`
-	HP         int       `json:"hp"`
-	DurationMs int       `json:"durationMs"`
-	RoundLimit int       `json:"roundLimit"`
-	Win        bool      `json:"win"`
-	RageMax    int       `json:"rageMax"`
-	Reason     string    `json:"reason"`
-	Units      []Unit    `json:"units"`
-	Events     []Attack  `json:"events"`
+	Actions    []pvp.RosterFrame `json:"actions,omitempty"`
+	Tide       *TideReport       `json:"tide,omitempty"`
+	SpiritMax  int               `json:"spiritMax,omitempty"`
+	Strategy   *Strategy         `json:"strategy,omitempty"`
+	Decision   *Decision         `json:"decision,omitempty"`
+	Spirit     int               `json:"spirit,omitempty"`
+	Mode       string            `json:"mode"`
+	ID         string            `json:"id"`
+	Team       []int             `json:"team"`
+	Cells      []int             `json:"cells"`
+	Region     int               `json:"region"`
+	Tier       int               `json:"tier"`
+	BossID     int               `json:"bossId"`
+	HP         int               `json:"hp"`
+	DurationMs int               `json:"durationMs"`
+	RoundLimit int               `json:"roundLimit"`
+	Win        bool              `json:"win"`
+	RageMax    int               `json:"rageMax"`
+	Reason     string            `json:"reason"`
+	Units      []Unit            `json:"units"`
+	Events     []Attack          `json:"events"`
 }
 
 // Unit describes the immutable initial state on one side of the board.
@@ -49,23 +51,24 @@ type Unit struct {
 }
 
 type Attack struct {
-	Guard       bool     `json:"guard,omitempty"`
-	Immune      bool     `json:"immune,omitempty"`
-	Dodge       bool     `json:"dodge,omitempty"`
-	Block       bool     `json:"block,omitempty"`
-	Crit        bool     `json:"crit,omitempty"`
-	HeroMeter   *int     `json:"heroMeter,omitempty"`
-	TargetMeter *int     `json:"targetMeter,omitempty"`
-	Channel     *Channel `json:"channel,omitempty"`
-	Tactic      *Tactic  `json:"tactic,omitempty"`
-	Round       int      `json:"round"`
-	At          int      `json:"at"`
-	End         int      `json:"end"`
-	Hero        int      `json:"hero"`
-	Target      int      `json:"target"`
-	Kind        string   `json:"kind"`
-	Rage        int      `json:"rage"`
-	Hits        []Hit    `json:"hits"`
+	Tide        *TideStep `json:"tide,omitempty"`
+	Guard       bool      `json:"guard,omitempty"`
+	Immune      bool      `json:"immune,omitempty"`
+	Dodge       bool      `json:"dodge,omitempty"`
+	Block       bool      `json:"block,omitempty"`
+	Crit        bool      `json:"crit,omitempty"`
+	HeroMeter   *int      `json:"heroMeter,omitempty"`
+	TargetMeter *int      `json:"targetMeter,omitempty"`
+	Channel     *Channel  `json:"channel,omitempty"`
+	Tactic      *Tactic   `json:"tactic,omitempty"`
+	Round       int       `json:"round"`
+	At          int       `json:"at"`
+	End         int       `json:"end"`
+	Hero        int       `json:"hero"`
+	Target      int       `json:"target"`
+	Kind        string    `json:"kind"`
+	Rage        int       `json:"rage"`
+	Hits        []Hit     `json:"hits"`
 }
 
 type Hit struct {
@@ -86,7 +89,7 @@ func (t *Tables) ValidTeam(team []int, region, tier int) bool {
 		return false
 	}
 	for i, id := range team {
-		if !t.Published(id) || slices.Contains(team[:i], id) {
+		if !t.Published(id) || t.Battle.Skills[id].Name == "" || slices.Contains(team[:i], id) {
 			return false
 		}
 	}

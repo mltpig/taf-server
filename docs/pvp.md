@@ -1,6 +1,6 @@
 # 墨渡 · 渡口论剑协议
 
-两位已登录玩家各自布置五名侠客并选择一位通灵守护，可由房主建房，对方凭六位数字加入，也可直接匹配在线对手。双方同时暗选灵令。每回合两人都锁定或达到截止时间，服务器才揭令并生成战报。所有人使用同一套竞技属性。侠客被动、守护加成、反制示例、九宫格编号、同速先手、上限裁定与配置生成见[约战 Luban 表说明](../configs/pvp/README.md)。
+两位已登录玩家各自布置五名侠客并选择一位通灵守护，可由房主建房，对方凭六位数字加入，也可直接匹配在线对手。采用[六阵通灵](journey/medium-game.md)和[暗选灵令](../configs/pvp/README.md)。房号、快配和再战共用同一套灵令，双方锁定或到期后同时揭令。房号与快配要求各自持有五名侠客，双方独立计算[修炼与装备](../configs/roster/README.md)。不足五人仍可玩三段演练。侠客被动、守护加成、反制示例、九宫格编号、同速先手、上限裁定与配置生成见[约战 Luban 表说明](../configs/pvp/README.md)。
 
 ## 接口
 
@@ -12,10 +12,12 @@
 | `save` | `{"team":[10001,10010,10006,10007,10002],"cells":[2,3,6,8,5],"spirit":1}` | 无房间且未排队时保存该账号独立阵容。五名不同侠客，站位一一对应且互异，下标为 0 到 8。守护编号必须来自 `rules.spirits`。省略时保留现有选择。 |
 | `create` | `{}` | 以当前阵容建房，锁定配置快照与房主席位。 |
 | `join` | `{"code":"123456"}` | 以当前阵容加入。只允许另一个账号，首个成功加入的请求消耗房号。 |
-| `order` | `{"id":"…","round":1,"skill":1,"target":-10001}` | 锁定当前回合的灵令。主动留手用 `"skill":0,"target":0`。对手锁定前只能看到对方是否已锁定。 |
+| `order` | `{"id":"…","round":1,"skill":0,"target":0}` | 锁定本轮灵令。双零为主动留手，其他令使用本局 skill 编号与带正负号的 target。已结算回合的迟到请求只同步战报。 |
 | `leave` | `{"id":"…","phase":"waiting"}` | 必须带客户端所见阶段。候场取消整间房，战中认负并返回结果，已完则只确认本人的结果。过时的取消不会被当作认负。 |
 
-成功时 HTTP 200，响应为 `{"status":0,"data":{...}}`。除未变化的轮询外，所有成功响应的 `data` 均含服务器毫秒时间戳 `time`、个人阵容 `formation`、当前规则 `rules`，在房内另有 `room`。房间、棋谱、演练各用开局快照，其余使用新局规则。竞技场不读写点睛、深渊或塔防存档，不产出数值奖励。
+成功时 HTTP 200，响应为 `{"status":0,"data":{...}}`。除未变化的轮询外，所有成功响应的 `data` 均含服务器毫秒时间戳 `time`、个人阵容 `formation`、当前规则 `rules`，在房内另有 `room`。房间、棋谱、演练各用开局快照，其余使用新局规则。真人占席时只读本人已穿戴的魂玉。完成真人对局或作答一段演练能推进对应的周任务。阵容、背包与塔防存档不互相写入。
+
+个人信息包含 `owned`、`bonusBP`、`canDuel`。模板不能直接参战。缺少已招募侠客时保存阵容、创建、加入与快配会返回 409。真人房间的 `room.growth` 按带正负号的战斗编号保存修炼加成，单位为万分之一。每方独立冻结[论剑魂玉](journey/turn.md)与触发记录。公开规则的 `duelGear` 只含配表，不公开对手背包。战报可含 `kind=jade` 的追击，旧房间沿用原规则。
 
 错误状态码同时作为 HTTP 状态及 JSON 的 `status`，说明在 `data.error`。参数、目标或灵力无效返回 400，身份失效返回 401，房间不可访问或邀请码过期返回 404，过时回合、已锁、重复占房或请求号冲突返回 409。冲突后用空对象拉取完整档案。
 
@@ -31,14 +33,18 @@
 | `drillRetry` | `{id,rev}` | 已揭令且允许再试时回到本段开局，保留原对手令。 |
 | `drillReset` | `{id,rev}` | 玩家明确选择重开，生成新 ID 和新脚本。旧快照无法恢复返回 422，可用本人的 drillRef 重开。 |
 | `match` | `{}` | 加入唯一队列，返回 `queue` 或已开战的 `room`。 |
+| `again` | `{id}` | 接受自然终局的再战邀请。 |
+| `adjust` | `{id,cells,spirit}` | 双方同意后锁定一次互换及守护灵。 |
 | `cancel` | `{id}` | 仅能取消本人对应的 queue.id，过时、已成房或已换票返回 409。 |
 | `record` | `{}` | 本人的首场完整棋谱，返回 `archive=true`、`recordId`、本人视角的终局 `room` 和原规则。没有可看棋谱返回 404。 |
 
-**三次首轮。** `drill` 含 `id,rev,stage,side,done,hasNext,canRetry,allowed,battle,history`。stage 为 1 至 3。明示的前两段有 `enemy`、`hint`，第三段只给已完成的两份 history，服务端开档时已抽定私有令。三段均用 `done` 判断是否已揭令，揭令后播放 `battle.rounds[0]`，不要再提交第二轮。此时才有本段 `result`、对方令，以及重试对比用的 `previous`。摘要含双方指令 `orders`、观察席 `attacker`、点杀是否被金钟化解 `blocked` 与按整招合并的 `hits[{hero,target,guard,damage,absorbed}]`。演练无真人倒计时、奖励和战绩。配置位于 [arena 源表](../configs/arena/Datas)，使用与 PvP 相同的 LUBAN_HOME，运行 `sh scripts/generate-arena.sh` 和 `sh scripts/generate-arena.sh --check`，产物只嵌入服务端。
+**三段演练**　`drill` 含 `id,rev,stage,side,done,hasNext,canRetry,allowed,battle,history`。每段开放真人局四道灵令与留手，使用相同的 `battle.tactics`、`battle.skills` 和逐招战报。前两段有 `enemy`、`hint`。第三段揭令前公开抢势候选 `candidates`、同序的 `tieFirst` 和前两段战报。每个 `tieFirst[i]` 是双方同时抢势该侠客时先出手者的带符号编号，以未加抢势的出手顺序为准。对手的选择在开档时确定，重试不重抽。
 
-**排队。** `queue={id,deadline,suggestAt,pollMs}` 的时间戳按服务器毫秒计。按 pollMs 轮询 `profile {}` 恢复心跳与成房，不延长 deadline。只考虑心跳有效且场次差落在双方当前范围内的玩家，按场次差、平滑胜率差和等待顺序选择。达到 suggestAt 可主动取消再进演练，超时后返回大厅和 `queueExpired=true`。不会自动转人机。排队期间再次入队、保存、开房、加入或演练返回 409。成房后只走原有房间接口。快配仅在事务内占用并消耗邀请码，外部不能再凭码加入。
+每段只打一轮，无倒计时，不计真人战绩。以 `done` 判断是否已揭令。揭令后播放 `battle.rounds[0]`，此时才有本段 `result`、对方令和重试用的 `previous`。摘要含双方指令 `orders`、灵令效果 `tactic`、队首的带符号编号 `first`、观察席 `attacker`、观察席的令是否被反制 `blocked` 与该席前两招 `hits[{hero,target,guard,damage,absorbed}]`。每招标明主目标，伤害与吸收按整招合并。版本 1 的演练存档在续练时升级，保留演练 ID、段数与玩家作答，按新脚本重算并递增一次 `rev`，不重复计周任务。配置位于 [arena 源表](../configs/arena/Datas)，使用与 PvP 相同的 LUBAN_HOME，运行 `sh scripts/generate-arena.sh` 和 `sh scripts/generate-arena.sh --check`，产物只嵌入服务端。
 
-**战绩。** 至少揭过一轮的真人终局计入战绩。确认结果后大厅有 `recordId` 即可重看。优先首个自然完局，尚无自然完局时可先看第一份有战报的认负或超时局。只读回看不占席，返回时拉 `profile {}`，无需 leave。连续失利时 `suggestPractice` 和 `suggestion` 根据末局已揭令回合提示练习换目标、金钟或通用演练，绝不预测未揭令。
+**排队与再战**　[快配与盲调规则](journey/queue.md)使用入队时的星级、魂玉和阵容。按双方可接受的气血与输出倍率差、独立快配经验筛选，再看平滑胜率。轮询 `profile` 更新心跳，不延长搜索时限。排队时禁止交叉操作，取消或超时后可转演练。双方同意再战后可以暗调一对位置和守护灵，切换同速先手。再战保留实装，不覆盖原棋谱。
+
+**战绩。** 至少揭过一轮的真人终局计入战绩。确认结果后大厅有 `recordId` 即可重看。优先首个自然完局，尚无自然完局时可先看第一份有战报的认负或超时局。只读回看不占席，返回时拉 `profile {}`，无需 leave。连续失利时 `suggestPractice` 和 `suggestion` 根据末局已揭令回合提示换目标、防守、抢势或截脉，绝不预测未揭令。
 
 ## 身份与数据
 
@@ -51,10 +57,13 @@ type Passive = {
   initial:number, gain:number, threshold:number
 }
 type Order = {skill:number, target:number}
+type Impact = {hero:number, target:number, damage:number}
 type Room = {
   id:string, code:string, rev:number, phase:"waiting"|"playing"|"done",
   side:0|1, names:string[], deadline:number, locked:boolean[],
-  misses:number[], mine?:Order, battle?:Battle
+  misses:number[], mine?:Order, battle?:Battle, growth?:Record<number,number>,
+  again?:{deadline:number, accepted:boolean[], locked:boolean[], mine?:Formation},
+  difference?:{round:number, before:Impact, after:Impact}
 }
 type Skill = {
   id:number, name:string, cost:number, aim:"ally"|"enemy",
@@ -67,7 +76,9 @@ type Unit = {
   // 仅旧房快照可能含有以下几率
   immunePct?:number, dodgePct?:number, blockPct?:number, critPct?:number
 }
+type Tactics = {firstMs:number, decisionMs:number, restBonus:number, counterBonus:number, cooldown:number}
 type Rules = {
+  automatic?:boolean, tactics?:Tactics, tacticSkills?:Skill[],
   heroes:(Unit & {normalDamage:number,ultimateDamage:number})[], skills:Skill[],
   numbers:number[], guardSeat:number, guardHits:number, guardPct:number,
   rageMax:number, rageAttack:number, rageHit:number, manaMax:number, startMana:number,
@@ -76,11 +87,13 @@ type Rules = {
   ultimateHoldMs:number, spirits?:Spirit[], defaultSpirit?:number, spiritMax?:number
 }
 type Battle = {
+  tactics?:Tactics,
   round:number, roundLimit:number, priority:0|1, rageMax:number, manaMax:number,
   mana:number[], units:Unit[], skills:Skill[], rounds:Round[], winner:-1|0|1,
   reason:"pending"|"wipe"|"limit"|"timeout"|"resign", spirits?:number[]
 }
 type Round = {
+  queue?:number[], tactic?:{before:number[], after:number[], blocked:boolean[], rage:number[]},
   round:number, orders:Order[], auto:boolean[], start:Unit[],
   events:Attack[], durationMs:number, playbackMs?:number
 }
@@ -101,6 +114,14 @@ type Hit = {
 - `rules.heroes[].guard` 表示可担任护卫。战斗内 `unit.guard` 表示实际站在指定阵位的护卫。`priority` 只处理跨队同速，首轮由服务器等概率抽签，后续逐轮轮换。
 - `round` 从 1 开始。每轮从应用双方灵令后的 `start` 播放，时间均为相对本回合起点的毫秒。按 `events` 更新行动者怒气，按 `hits` 更新受击气血、怒气与吸收值。服务端完整历史只能追加。客户端仅播放新片段，播放后与 `battle.units` 同步。
 - `winner=-1` 在 `pending` 时表示尚无结果，结束时表示平局。其他数值均为胜者席位。终局阶段固定为 `done`，`deadline=0`。战中认负会结束对局，双方各自再发 `leave` 并带 `phase:"done"` 才能各自开新房。一方确认不影响另一方查看结果。
+
+## 暗选与反制
+
+`rules.automatic=true` 代表六阵通灵的逐招战报格式。客户端以 `battle.tactics` 判断是否进入暗选，按 `battle.skills` 显示本局灵令。大厅说明读 `rules.tactics`、`rules.tacticSkills`。演练按脚本选择对手令。缺少新表的旧自动房间仍可由任一方推进。
+
+1. 两人基于同一轮初状态锁令。服务器验证席位、轮数、灵力、冷却、目标阵营与存活。只提交一方时不修改公开战场、灵力或上一轮战报。锁令后禁止换令。
+2. 双方指向同一带符号编号时，护心挡破阵或截脉，截脉打断抢势。双方均扣费并进入冷却。抢势保留两人原先的相对顺序，排到队首，不重复行动。实际队列见 `round.queue`。
+3. `round.tactic` 的四个数组均按下令席位排列。`blocked[i]` 表示自己的令被化解，`rage[i]` 记录自己的令实际造成的有符号怒气变化，`before[i]` 和 `after[i]` 是揭令前与扣费回灵后的灵力。对局仅公开已结算的这组结果，再战从初始灵力和空冷却开始。
 
 ## 被动、守护与战报
 
@@ -137,11 +158,11 @@ type Hit = {
 
 ## 超时和恢复
 
-服务器以锁住房间时的时间为准。候场 10 分钟自动失效。首回合预留 55 秒，后续决策 35 秒，另加刚生成战报的 `playbackMs`。客户端根据 `deadline - time` 显示剩余时间。
+服务器以锁住房间时的时间为准。候场 10 分钟自动失效。[真人灵令表](../configs/pvp/Datas/tactics.csv)配置首回合 30 秒，后续决策 16 秒，另加刚生成战报的 `playbackMs`。客户端根据 `deadline - time` 显示剩余时间。
 
-到期仅为未提交的一方补留手，`auto` 对应值为真。主动锁定打断连续超时。连续两轮未提交直接判负，同时达到次数则平局。触发判负的这一轮没有攻击，战报保留到最后一轮已执行的行动。时限全部来自[独立配置](../configs/pvp/Datas/rule.csv)。
+到期只给未提交的席位补留手，`auto` 对应值为真。主动留手额外回灵，超时仅回基础灵力。连续缺席记录在 `misses`，不再判负。旧手令快照保留原超时判负规则。
 
-没有常驻房间计时器。两人均离线时，下一次访问从原截止时刻逐次补算，离线与服务重启不会延长时限。每个完整响应都含已确认战报。客户端恢复时应先请求 `profile {}`，核对房间、席位、版本与历史前缀，丢弃旧响应。重连需要沿用原账号的 `guestKey`。
+没有常驻房间计时器。两人均离线时，下一次访问从原截止时刻逐次补算，离线与服务重启不会延长时限。每个完整响应都含已确认战报。客户端恢复时应先请求 `profile {}`，核对房间、席位、版本与历史前缀，丢弃旧响应。重连时登录原账号。
 
 ## 事务与重试
 

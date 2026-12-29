@@ -1,0 +1,2 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbAccount,Account,true,account.csv,,one,,免密账号的 ASCII 字母和数字长度范围,,

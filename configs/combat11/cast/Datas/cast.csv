@@ -1,0 +1,4 @@
+##var,id,waterTail,boltTail,procTail,dragonPct,splashPct,echoPct,voices,masterPct,staleMs
+##type,int,int,int,int,int,int,int,int,int,int
+##,编号,水花毫秒,落雷毫秒,收益毫秒,龙首缩放百分比,次目标缩放百分比,次目标亮度百分比,音效总并发,总线音量百分比,跳帧静音阈值实毫秒
+,1,222,171,470,110,60,32,3,44,185

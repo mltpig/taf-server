@@ -1,3 +1,5 @@
 ##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
 ,TbLesson,Lesson,true,lesson.csv,id,map,,首次主线决策与预告,,
 ,TbGoal,Goal,true,goal.csv,id,map,,主线行动与首胜分流,,
+,TbWeeklyTask,WeeklyTask,true,weekly_task.csv,id,map,,回合制周目标与招募帖,,
+,TbWeeklyRule,WeeklyRule,true,weekly_rule.csv,,one,,周目标结算,,

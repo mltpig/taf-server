@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbBlade,Blade,true,blade.csv,id,map,,沈照红动作节奏与刀光,,
+,TbReaction,Reaction,true,reaction.csv,,one,,陆横舟反应与命中留帧,,

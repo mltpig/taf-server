@@ -1,4 +1,4 @@
-##var,initialGap,expandGap,expandSeconds,suggestSeconds,timeoutSeconds,onlineSeconds,pollMs,lossStreak
-##type,int,int,int,int,int,int,int,int
-##,初始最大场次差,每次增加场次差,扩圈间隔秒,可转演练建议秒,快配超时秒,在线心跳有效秒,排队轮询毫秒,推荐复练的连败场数
-,3,5,5,15,45,8,1400,2
+##var,initialGap,expandGap,expandSeconds,suggestSeconds,timeoutSeconds,onlineSeconds,pollMs,lossStreak,buildGapPct,probeCasts,probeTargets,inviteSeconds,adjustSeconds
+##type,int,int,int,int,int,int,int,int,"(list#sep=|),int","(list#sep=|),int","(list#sep=|),int",int,int
+##,初始最大场次差,每次增加场次差,扩圈间隔秒,可转演练建议秒,快配超时秒,在线心跳有效秒,排队轮询毫秒,推荐复练的连败场数,入队及扩圈及可演练时实装倍率最大差百分比,试招顺序零为普攻一为绝招,试招固定靶气血百分比,再战邀请秒,盲调秒
+,3,5,5,15,45,8,1400,2,5|8|12,0|0|1|0|1,100|50,12,15

@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbDuelTrial,DuelTrial,true,duel.csv,id,map,,仅适用于同速轮换论剑的候选折算,,
+,TbSearch,Search,true,../../queue/Datas/search.csv,id,map,,读取快配候选原表,,

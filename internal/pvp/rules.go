@@ -25,6 +25,8 @@ var tables embed.FS
 // Rules contains all data needed to finish a match after a table update.
 // The room persists this private, immutable snapshot when it opens.
 type Rules struct {
+	Lab                                                         *RosterLab `json:"medium,omitempty"`
+	DuelGear                                                    *DuelGear  `json:",omitempty"`
 	ID, RoomMs, FirstMs, DecisionMs, TimeoutLimit               int
 	RoundLimit, RageMax, RageAttack, RageHit                    int
 	ManaMax, StartMana, ManaGain                                int
@@ -91,6 +93,9 @@ func Load() (*Rules, error) {
 	if rematchErr != nil {
 		return nil, rematchErr
 	}
+	if orderRematchErr != nil {
+		return nil, orderRematchErr
+	}
 	if err := r.validateStory(); err != nil {
 		return nil, err
 	}
@@ -132,6 +137,10 @@ func loadDuelRules() (*Rules, error) {
 		return nil, fmt.Errorf("pvp: expected one rule and one formation")
 	}
 	r, f := &rules[0], board[0]
+	var gearErr error
+	if r.DuelGear, gearErr = loadDuelGear(); gearErr != nil {
+		return nil, gearErr
+	}
 	r.Default, r.Numbers = f.Formation, f.Numbers
 	r.GuardSeat, r.GuardHits, r.GuardPct = f.GuardSeat, f.GuardHits, f.GuardPct
 	r.Skills = skills
@@ -179,9 +188,7 @@ func loadDuelRules() (*Rules, error) {
 		h.Passive, h.Meter = &p, p.Initial
 		r.Heroes[row.ID] = h
 	}
-	for i, s := range skills {
-		skills[i].Hint = strings.ReplaceAll(s.Hint, "{value}", strconv.Itoa(s.Value))
-	}
+	formatOrderHints(skills)
 	if err := r.validate(); err != nil {
 		return nil, err
 	}
@@ -217,9 +224,19 @@ func (r *Rules) validate() error {
 			return fmt.Errorf("pvp: invalid hero %d", id)
 		}
 	}
+	return r.validateSkills(r.Skills)
+}
+
+func formatOrderHints(skills []Skill) {
+	for i, s := range skills {
+		skills[i].Hint = strings.ReplaceAll(s.Hint, "{value}", strconv.Itoa(s.Value))
+	}
+}
+
+func (r *Rules) validateSkills(skills []Skill) error {
 	aims := map[string]string{"focus": "enemy", "drain": "enemy", "charge": "ally", "ward": "ally"}
 	seen := map[int]bool{}
-	for _, s := range r.Skills {
+	for _, s := range skills {
 		if s.ID <= 0 || seen[s.ID] || s.Name == "" || s.Hint == "" || s.Cost < 0 || s.Cost > r.ManaMax ||
 			s.Value <= 0 || s.Aim == "" || aims[s.Mode] != s.Aim {
 			return fmt.Errorf("pvp: invalid order %d", s.ID)
@@ -233,8 +250,24 @@ func (r *Rules) validate() error {
 	return nil
 }
 
+func (r *Rules) TooManyMediums(team []int) bool {
+	if !r.Automatic() {
+		return false
+	}
+	count := 0
+	for _, id := range team {
+		if _, ok := r.Lab.Fields[id]; ok {
+			count++
+		}
+		if count > r.Lab.Rule.MaxCasters {
+			return true
+		}
+	}
+	return false
+}
+
 func (r *Rules) ValidFormation(f Formation) bool {
-	if len(f.Team) != teamSize || len(f.Cells) != teamSize || f.Spirit != 0 && r.spirit(f.Spirit).ID == 0 {
+	if len(f.Team) != teamSize || len(f.Cells) != teamSize || f.Spirit != 0 && r.spirit(f.Spirit).ID == 0 || r.TooManyMediums(f.Team) {
 		return false
 	}
 	for i, id := range f.Team {
@@ -255,11 +288,24 @@ func (r *Rules) Public() map[string]any {
 	}
 	slices.SortFunc(units, func(a, b rosterUnit) int { return a.ID - b.ID })
 	public := map[string]any{
-		"skills": r.Skills, "heroes": units, "guardSeat": r.GuardSeat, "guardHits": r.GuardHits, "guardPct": r.GuardPct,
+		"duelGear": r.DuelGear,
+		"skills":   r.Skills, "heroes": units, "guardSeat": r.GuardSeat, "guardHits": r.GuardHits, "guardPct": r.GuardPct,
 		"numbers": r.Numbers, "roundLimit": r.RoundLimit, "manaGain": r.ManaGain, "manaMax": r.ManaMax, "startMana": r.StartMana,
 		"rageMax": r.RageMax, "rageAttack": r.RageAttack, "rageHit": r.RageHit,
 		"blockReductionPct": r.BlockReductionPct, "critDamagePct": r.CritDamagePct, "ultimateHoldMs": r.UltimateHoldMs,
 		"turnSeconds": r.DecisionMs / 1000, "firstSeconds": r.FirstMs / 1000, "roomSeconds": r.RoomMs / 1000, "missLimit": r.TimeoutLimit,
+	}
+	if r.Automatic() {
+		public["automatic"] = true
+		public["skills"] = []Skill{}
+		if t := r.Lab.Tactics; t != nil && r.Story == nil {
+			public["tactics"], public["tacticSkills"] = t, r.Lab.TacticSkills
+			public["firstSeconds"], public["turnSeconds"] = t.FirstMs/1000, t.DecisionMs/1000
+			public["missLimit"] = 0 // A missed decision only forfeits the rest bonus.
+		}
+		public["channelMax"] = r.Lab.Rule.Threshold
+		public["maxCasters"] = r.Lab.Rule.MaxCasters
+		public["openMs"] = r.Lab.Rule.OpenMs
 	}
 	if r.SpiritMax > 0 {
 		public["spirits"], public["spiritMax"], public["defaultSpirit"] = r.Spirits, r.SpiritMax, r.Default.Spirit

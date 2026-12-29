@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publish only the two onboarding tables, leaving battle data untouched.
+# Publish onboarding and weekly tables, leaving battle data untouched.
 set -eu
 root=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 out="$root/internal/onboarding/luban"
@@ -17,7 +17,7 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 "$DOTNET" "$LUBAN_DLL" --conf "$root/configs/onboarding/luban.conf" -t server --strict -d json -x "outputDataDir=$tmp"
 if [ "$*" != --check ]; then mkdir -p "$out"; fi
-for name in tblesson tbgoal; do
+for name in tblesson tbgoal tbweeklytask tbweeklyrule; do
     src="$tmp/$name.json"
     dst="$out/$name.json"
     if [ "$*" = --check ]; then

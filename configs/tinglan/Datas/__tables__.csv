@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbTinglan,Tinglan,true,hero.csv,,one,,江听澜试阵角色和通灵参数,,
+,TbTrial,Trial,true,trial.csv,route,map,s,五对五试阵阵容,,

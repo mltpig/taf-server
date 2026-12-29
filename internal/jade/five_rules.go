@@ -14,11 +14,12 @@ import (
 var huntTable []byte
 
 type HuntRule struct {
-	ID        int    `json:"id"`
-	Team      []int  `json:"team"`
-	Cells     []int  `json:"cells"`
-	Advice    string `json:"advice"`
-	AttackPct []int  `json:"attackPct"`
+	Tide      *TideRule `json:"tide,omitempty"`
+	ID        int       `json:"id"`
+	Team      []int     `json:"team"`
+	Cells     []int     `json:"cells"`
+	Advice    string    `json:"advice"`
+	AttackPct []int     `json:"attackPct"`
 }
 
 // Only new battles read these tables. Four-hero saves restore their own snapshot.
@@ -53,6 +54,12 @@ func (t *Tables) loadFive() error {
 		}
 		t.Hunts[row.ID-1] = row
 	}
+	if err := t.loadTides(rules); err != nil {
+		return err
+	}
+	if err := t.checkDuelGear(rules); err != nil {
+		return err
+	}
 	t.Five = rules
 	return nil
 }
@@ -61,10 +68,17 @@ func (t *Tables) loadFive() error {
 // a default guardian to the abyss client, even when the duel lobby changes.
 func (t *Tables) FivePublic() map[string]any {
 	r := t.Five
-	return map[string]any{
-		"heroes": r.Public()["heroes"], "team": r.Default.Team, "cells": r.Default.Cells, "regions": t.Hunts,
+	public := r.Public()
+	out := map[string]any{
+		"heroes": public["heroes"], "team": r.Default.Team, "cells": r.Default.Cells, "regions": t.Hunts,
 		"guardSeat": r.GuardSeat, "guardHits": r.GuardHits, "guardPct": r.GuardPct,
 		"roundLimit": r.RoundLimit, "rageMax": r.RageMax, "rageAttack": r.RageAttack, "rageHit": r.RageHit,
 		"spiritMax": r.SpiritMax, "blockReductionPct": r.BlockReductionPct, "critDamagePct": r.CritDamagePct,
 	}
+	if r.Automatic() {
+		for _, key := range []string{"automatic", "channelMax", "maxCasters", "openMs"} {
+			out[key] = public[key]
+		}
+	}
+	return out
 }

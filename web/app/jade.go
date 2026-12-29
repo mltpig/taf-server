@@ -11,7 +11,7 @@ import (
 )
 
 func (a *api) jadeData(j *jadeTx) object {
-	return object{"profile": j.profile, "bonuses": a.jade.Bonuses(j.profile)}
+	return object{"profile": j.profile, "bonuses": a.jade.Bonuses(j.profile), "canHunt": j.profile.Loadout != nil && requirePersonalTeam(j.owner, j.profile.Loadout.Team) == nil}
 }
 
 func (a *api) jadeProfile(r request) (object, error) {
@@ -57,6 +57,9 @@ func (a *api) jadeAction(r request) (object, error) {
 			return nil, err
 		}
 		if !retry {
+			if in.Op != "craft" && !j.owner.Owns(in.ID) {
+				return nil, problem{400, "仅已招募的侠客可以操作魂玉"}
+			}
 			if !a.jade.Apply(j.profile, in) {
 				return nil, problem{400, "魂玉操作无效或材料不足"}
 			}
@@ -133,6 +136,9 @@ func (a *api) jadeStart(r request) (object, error) {
 				return nil, err
 			}
 			saved := j.profile.Loadout
+			if err := requirePersonalTeam(j.owner, saved.Team); err != nil {
+				return nil, err
+			}
 			if *in.LoadoutRev != saved.Rev {
 				return nil, huntChanged
 			}
@@ -151,7 +157,9 @@ func (a *api) jadeStart(r request) (object, error) {
 			}
 			id = randomHex(16)
 			saved := j.profile.Loadout
-			b := a.jade.SimulateFive(id, saved.Team, saved.Cells, *in.Region, *in.Tier, a.jade.Bonuses(j.profile))
+			battleTables := *a.jade
+			battleTables.Five = a.jade.Five.WithGrowth(saved.Team, j.owner.BonusBP)
+			b := battleTables.SimulateFive(id, saved.Team, saved.Cells, *in.Region, *in.Tier, a.jade.Bonuses(j.profile))
 			raw, err = json.Marshal(b)
 			if err != nil {
 				return nil, err
@@ -229,6 +237,9 @@ func (a *api) jadeFinish(r request) (object, error) {
 		if !state.Settled {
 			if state.Win {
 				if err = a.jade.CheckItems(state.Loot); err != nil {
+					return nil, err
+				}
+				if err := a.countWeekly(r, j.Tx, "hunt"); err != nil {
 					return nil, err
 				}
 				j.profile.Deposit(state.Loot, state.Dust, state.Region, state.Tier)

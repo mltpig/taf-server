@@ -24,6 +24,7 @@ func TestJadeLoadout(t *testing.T) {
 	t.Cleanup(hub.Close)
 	post := testPostClient(t, db, hub)
 	login := post("login", "", object{}, 200)
+	seedFullRoster(t, db, login["uid"].(string))
 	uid, token := login["uid"].(string), login["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
 	key := "taf:jade:" + uid + ":profile"

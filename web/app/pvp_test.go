@@ -7,7 +7,9 @@ import (
 	"testing"
 	"time"
 
+	"taf-server/internal/jade"
 	"taf-server/internal/pvp"
+	"taf-server/internal/roster"
 	"taf-server/internal/turn"
 )
 
@@ -160,17 +162,19 @@ func pvpLeave(id, phase string) object {
 
 func TestPVPAPI(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	u := post("login", "", object{}, 200)
 	v := post("login", "", object{}, 200)
 	left, right := u["token"].(string), v["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
 	profile := func(token string) object { return post("pvp/profile", token, object{}, 200) }
 	fresh := profile(right)
-	if fresh["room"] != nil || len(fresh["rules"].(map[string]any)["heroes"].([]any)) != 19 {
-		t.Fatal("fresh account should have the fair roster")
+	available := len(roster.Config().Pool)
+	if fresh["room"] != nil || len(fresh["rules"].(map[string]any)["heroes"].([]any)) != available ||
+		fresh["canDuel"] != true || len(fresh["owned"].([]any)) != available {
+		t.Fatal("migrated account lost ownership or reference catalog")
 	}
-	team := []int{10001, 10002, 10003, 10004, 10006}
+	team := []int{10001, 10002, 10007, 10010, 10006}
 	save := object{"requestId": randomHex(16), "team": team, "cells": []any{nil, 5, 7, 8, 3}}
 	post("pvp/save", left, save, 400)
 	save["cells"] = []int{0, 5, 7, 8, 3}
@@ -209,6 +213,12 @@ func TestPVPAPI(t *testing.T) {
 		post("pvp/profile", other, poll, 200)["room"] != nil {
 		t.Fatal("conditional poll authorization")
 	}
+	badPass := pvpOrder(w.ID, 1, 0, 0)
+	delete(badPass, "target")
+	post("pvp/order", left, badPass, 400)
+	badPass["target"] = nil
+	post("pvp/order", left, badPass, 400)
+	post("pvp/order", left, pvpOrder(w.ID, 1, 0, 10001), 400)
 	forged := pvpOrder(w.ID, 1, 1, -10001)
 	forged["side"] = 0
 	post("pvp/order", right, forged, 400)
@@ -252,7 +262,13 @@ func TestPVPAPI(t *testing.T) {
 		!reflect.DeepEqual(next.Battle, roomFrom(t, post("pvp/order", left, focus, 200)).Battle) {
 		t.Fatal("sealed orders were not resolved once")
 	}
-	post("pvp/order", right, pvpOrder(w.ID, 1, 0, 0), 409)
+	if r := next.Battle.Rounds[0]; r.Tactic == nil || r.Tactic.Blocked != [2]bool{true, false} || r.Tactic.After != next.Battle.Mana {
+		t.Fatal("missing reveal or broken mana snapshot")
+	}
+	if late := roomFrom(t, post("pvp/order", right, pvpOrder(w.ID, 1, 0, 0), 200)); !reflect.DeepEqual(late, next) {
+		t.Fatal("late request locked or advanced a different round")
+	}
+	post("pvp/order", left, pvpOrder(w.ID, 2, 1, -10001), 400) // cooldown
 	for next.Phase == "playing" {
 		round := next.Battle.Round
 		if round > 20 {
@@ -287,7 +303,7 @@ func TestPVPAPI(t *testing.T) {
 
 func TestPVPExpiryAndResign(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	left := post("login", "", object{}, 200)["token"].(string)
 	right := post("login", "", object{}, 200)["token"].(string)
 	expire := func(id string, deadline int64) {
@@ -311,10 +327,13 @@ func TestPVPExpiryAndResign(t *testing.T) {
 		locked := roomFrom(t, post("pvp/order", left, pvpOrder(w.ID, 1, 0, 0), 200))
 		if reason == "timeout" {
 			expire(w.ID, time.Now().UnixMilli()-1)
-			post("pvp/order", right, pvpOrder(w.ID, 1, 0, 0), 409)
+			late := roomFrom(t, post("pvp/order", right, pvpOrder(w.ID, 1, 1, 10001), 200))
 			poll := object{"id": w.ID, "rev": locked.Rev}
-			if resumed := roomFrom(t, post("pvp/profile", left, poll, 200)); resumed.Misses != [2]int{0, 1} || resumed.Battle.Round != 2 {
-				t.Fatal("expired order")
+			resumed := roomFrom(t, post("pvp/profile", left, poll, 200))
+			if resumed.Misses != [2]int{0, 1} || resumed.Battle.Round != 2 || !reflect.DeepEqual(late.Battle, resumed.Battle) ||
+				resumed.Locked != [2]bool{} || resumed.Battle.Rounds[0].Auto != [2]bool{false, true} ||
+				resumed.Battle.Rounds[0].Orders != [2]pvp.Order{} || resumed.Battle.Mana[0] <= resumed.Battle.Mana[1] {
+				t.Fatal("late order changed a forced pass or received the voluntary rest bonus")
 			}
 			post("pvp/order", left, pvpOrder(w.ID, 2, 0, 0), 200)
 			expire(w.ID, 1)
@@ -327,9 +346,16 @@ func TestPVPExpiryAndResign(t *testing.T) {
 		}
 		a := roomFrom(t, post("pvp/profile", left, object{}, 200))
 		b := roomFrom(t, post("pvp/profile", right, object{}, 200))
-		if a.Phase != "done" || a.Battle.Reason != reason || a.Battle.Winner != 0 || a.Deadline != 0 ||
-			a.Locked != [2]bool{} || !reflect.DeepEqual(a.Battle, b.Battle) {
+		if a.Phase != "done" || a.Deadline != 0 || a.Locked != [2]bool{} || a.Mine != nil || b.Mine != nil ||
+			!reflect.DeepEqual(a.Battle, b.Battle) {
 			t.Fatal("inconsistent result", reason)
+		}
+		if reason == "timeout" {
+			if a.Battle.Reason != "wipe" && a.Battle.Reason != "limit" || len(a.Battle.Rounds) <= 2 {
+				t.Fatal("absent players must reach a natural ending without forfeiting")
+			}
+		} else if a.Battle.Reason != reason || a.Battle.Winner != 0 || len(a.Battle.Rounds) != 0 {
+			t.Fatal("resignation should discard both sealed orders")
 		}
 		for _, token := range []string{left, right} {
 			post("pvp/leave", token, pvpLeave(w.ID, "playing"), 409)
@@ -340,12 +366,12 @@ func TestPVPExpiryAndResign(t *testing.T) {
 
 func TestPVPConcurrentJoinAndLock(t *testing.T) {
 	db := testDatabase(t)
-	rules, err := pvp.Load()
+	tb, err := jade.LoadGame()
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := api{db: db, pvp: rules}
-	post := testPostClient(t, db, nil)
+	a := api{db: db, pvp: tb.Five, jade: tb}
+	post := duelTestClient(t, db)
 	host := post("login", "", object{}, 200)
 	left := host["uid"].(string)
 	token := host["token"].(string)
@@ -379,9 +405,10 @@ func TestPVPConcurrentJoinAndLock(t *testing.T) {
 	if right == "" {
 		t.Fatal("no winning joiner")
 	}
+	opened := roomFrom(t, post("pvp/profile", token, object{}, 200))
 	for range 6 {
-		go invoke(left, "order", pvpOrder(w.ID, 1, 0, 0))
-		go invoke(right, "order", pvpOrder(w.ID, 1, 0, 0))
+		go invoke(left, "order", pvpOrder(w.ID, 1, 4, 10001))
+		go invoke(right, "order", pvpOrder(w.ID, 1, 3, 10001))
 	}
 	wins := map[string]int{}
 	for range 12 {
@@ -393,7 +420,11 @@ func TestPVPConcurrentJoinAndLock(t *testing.T) {
 		}
 	}
 	next := roomFrom(t, post("pvp/profile", token, object{}, 200))
-	if wins[left] != 1 || wins[right] != 1 || next.Battle.Round != 2 || len(next.Battle.Rounds) != 1 {
-		t.Fatal("multiple resolutions", wins)
+	// Late callers can read the committed round. Only two requests may
+	// have written a revision, the initial lock and the simultaneous reveal.
+	if wins[left] == 0 || wins[right] == 0 || next.Rev != opened.Rev+2 || next.Battle.Round != 2 ||
+		len(next.Battle.Rounds) != 1 || next.Locked != [2]bool{} || next.Battle.Rounds[0].Tactic == nil ||
+		next.Battle.Rounds[0].Tactic.Blocked != [2]bool{true, false} {
+		t.Fatal("missing lock or multiple resolutions", wins)
 	}
 }

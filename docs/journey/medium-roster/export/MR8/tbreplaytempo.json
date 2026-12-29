@@ -1,0 +1,27 @@
+[
+  {
+    "id": 18000,
+    "normalMs": 620,
+    "ultimateMs": 1050
+  },
+  {
+    "id": 24000,
+    "normalMs": 490,
+    "ultimateMs": 945
+  },
+  {
+    "id": 30000,
+    "normalMs": 405,
+    "ultimateMs": 800
+  },
+  {
+    "id": 36000,
+    "normalMs": 346,
+    "ultimateMs": 675
+  },
+  {
+    "id": 41000,
+    "normalMs": 310,
+    "ultimateMs": 525
+  }
+]

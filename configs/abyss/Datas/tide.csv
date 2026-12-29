@@ -1,0 +1,4 @@
+##var,id,firstRound,windows,paths,breakPct,weakenPct,guardRounds,guardPct
+##type,int,int,"(list#sep=|),int","(list#sep=|),int",int,int,int,int
+##,猎首区域序号,首次怒潮最早轮次,各档考验次数,优先级从左至右每三项为一条阵位编号路线,破阵当轮增伤百分比,破阵减伤百分比,连续拦截所需轮数且期间至少一次格挡,连守减伤百分比
+,1,3,1|1|2,1|4|5|1|4|6|1|4|7|1|2|5|1|3|6,20,40,2,50

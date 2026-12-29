@@ -1,0 +1,4 @@
+##var,leadMs,step,lockMs,guardMs,hurtMs,crackMs,restMs,recoil,jolt,shardsMs,contactMs,guardReach
+##type,int,int,int,int,int,int,int,int,int,int,int,double
+##,护卫挺身前摇毫秒,护卫前移,格挡硬直毫秒,拦截毫秒,受击后仰毫秒,崩盾毫秒,收步毫秒,退步距离,格挡振幅,碎片余韵毫秒,触点留帧毫秒,锤柄接点身高比
+,213,21,121,135,146,133,151,18,6,214,142,0.28

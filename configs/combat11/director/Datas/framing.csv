@@ -1,0 +1,4 @@
+##var,id,reduced,focus,lead,riseMs,releaseMs,sideInset,safeX
+##type,int,double,double,double,int,int,int,int
+##,编号,减弱档系数,向主角或主目标偏移比例,绝招命中前的推进比例,重击推进毫秒,收镜毫秒,最外排脚点距边缘,推镜时脚点最小留白
+,1,0.4,0.75,0.55,78,205,165,132

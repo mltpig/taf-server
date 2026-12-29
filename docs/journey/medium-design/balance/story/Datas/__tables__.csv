@@ -1,0 +1,5 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbReaction,Reaction,true,reaction.csv,stage,map,,十阵自动机制,,
+,TbAutoBand,AutoBand,true,band.csv,untilStage,map,,自动战斗难度及验证套装,,
+,TbHardJade,HardJade,true,hardjade.csv,,one,,困难套装追击预算,,
+,TbAutoDragon,AutoDragon,true,dragon.csv,,one,,普通驭龙专项倍率,,

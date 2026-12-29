@@ -62,6 +62,7 @@ func TestStoryPuzzleHTTP(t *testing.T) {
 	weekly := object{"mode": "weekly", "action": "profile"}
 	post(route, "", daily, 401)
 	player := post("login", "", object{}, 200)
+
 	uid, token := player["uid"].(string), player["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
 	post(route, token, object{"mode": "daily", "action": "profile", "uid": uid}, 400)
@@ -141,6 +142,7 @@ func TestStoryPuzzleRollover(t *testing.T) {
 	for _, mode := range []string{"daily", "weekly"} {
 		t.Run(mode, func(t *testing.T) {
 			player := post("login", "", object{}, 200)
+			seedFullRoster(t, db, player["uid"].(string))
 			uid, token := player["uid"].(string), player["token"].(string)
 			post("story/profile", token, object{}, 200)
 			post("story/start", token, storyCommand(1, object{"stage": 0}), 200)

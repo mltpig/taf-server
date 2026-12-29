@@ -16,18 +16,19 @@ type Practice struct {
 }
 
 type PracticeRule struct {
-	ID        int      `json:"id"`
-	Version   int      `json:"version"`
-	Highlight int      `json:"highlight"`
-	Threat    string   `json:"threat,omitempty"`
-	Events    []string `json:"events"`
-	Name      string   `json:"name"`
-	Goal      string   `json:"goal"`
-	Next      string   `json:"next"`
+	RescueRounds int      `json:"rescueRounds,omitempty"`
+	ID           int      `json:"id"`
+	Version      int      `json:"version"`
+	Highlight    int      `json:"highlight"`
+	Threat       string   `json:"threat,omitempty"`
+	Events       []string `json:"events"`
+	Name         string   `json:"name"`
+	Goal         string   `json:"goal"`
+	Next         string   `json:"next"`
 }
 
 func (p PracticeRule) valid(stage int) bool {
-	if p.ID != stage+1 || p.Version != 1 || p.Highlight < 0 || p.Highlight > 20 ||
+	if p.RescueRounds < 0 || p.RescueRounds > 20 || p.ID != stage+1 || p.Version != 1 || p.Highlight < 0 || p.Highlight > 20 ||
 		p.Name == "" || p.Goal == "" || p.Next == "" || len(p.Events) == 0 {
 		return false
 	}
@@ -101,14 +102,16 @@ type PracticeTurn struct {
 }
 
 type Comparison struct {
-	Rule     PracticeRule  `json:"rule"`
-	Before   []Unit        `json:"before"`
-	Mana     int           `json:"mana"`
-	RageMax  int           `json:"rageMax"`
-	Skills   []Skill       `json:"skills"`
-	Numbers  []int         `json:"numbers"`
-	Original PracticeTurn  `json:"original"`
-	Trial    *PracticeTurn `json:"trial,omitempty"`
+	Result     *PracticeEnding `json:"result,omitempty"`
+	Projection *PracticeEnding `json:"projection,omitempty"`
+	Rule       PracticeRule    `json:"rule"`
+	Before     []Unit          `json:"before"`
+	Mana       int             `json:"mana"`
+	RageMax    int             `json:"rageMax"`
+	Skills     []Skill         `json:"skills"`
+	Numbers    []int           `json:"numbers"`
+	Original   PracticeTurn    `json:"original"`
+	Trial      *PracticeTurn   `json:"trial,omitempty"`
 }
 
 func practiceCopy(b Battle) Battle {
@@ -209,6 +212,9 @@ func (p *Practice) Compare(r *Rules, stage int, b *Battle, round int, order *Ord
 	if order == nil {
 		return c, nil
 	}
+	if finishedForPractice(b) {
+		c.Result = practiceEnding(b)
+	}
 	trial := practiceCopy(before)
 	if !r.ValidOrder(&trial, 0, *order) {
 		return nil, ErrPracticeOrder
@@ -218,6 +224,9 @@ func (p *Practice) Compare(r *Rules, stage int, b *Battle, round int, order *Ord
 	}
 	changed := r.practiceTurn(stage, before, trial.Rounds[round-1], p.Rule)
 	c.Trial = &changed
+	if c.Result != nil {
+		c.Projection = r.projectStory(stage, b, trial)
+	}
 	return c, nil
 }
 
@@ -225,13 +234,14 @@ func (p *Practice) Compare(r *Rules, stage int, b *Battle, round int, order *Ord
 // when available. On a loss highlight pressure on our team, on a win a seal
 // or decisive strike. The returned index always refers to a revealed attack.
 type PracticeSummary struct {
-	Protected int    `json:"protected,omitempty"`
-	Round     int    `json:"round"`
-	Index     int    `json:"index"`
-	SealRound int    `json:"sealRound,omitempty"`
-	Name      string `json:"name"`
-	Goal      string `json:"goal"`
-	Next      string `json:"next"`
+	RescueRound int    `json:"rescueRound,omitempty"`
+	Protected   int    `json:"protected,omitempty"`
+	Round       int    `json:"round"`
+	Index       int    `json:"index"`
+	SealRound   int    `json:"sealRound,omitempty"`
+	Name        string `json:"name"`
+	Goal        string `json:"goal"`
+	Next        string `json:"next"`
 }
 
 func (p *Practice) Summarize(r *Rules, stage int, b *Battle) (*PracticeSummary, *PracticeTurn) {
@@ -251,6 +261,9 @@ func (p *Practice) Summarize(r *Rules, stage int, b *Battle) (*PracticeSummary, 
 	}
 	err := p.reconstruct(r, stage, b, len(b.Rounds), func(before Battle, t Round) {
 		turn := r.practiceTurn(stage, before, t, p.Rule)
+		if summary.RescueRound == 0 && finishedForPractice(b) && b.Winner != 0 && t.Round <= p.Rule.RescueRounds && r.canReverse(stage, b, before, t) {
+			summary.RescueRound = t.Round
+		}
 		if turn.Seal != nil && first == nil {
 			first = &turn
 			summary.SealRound = t.Round

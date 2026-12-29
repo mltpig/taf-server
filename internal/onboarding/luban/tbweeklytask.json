@@ -1,0 +1,32 @@
+[
+  {
+    "id": "story",
+    "name": "主线获胜",
+    "goal": 3,
+    "tickets": 3
+  },
+  {
+    "id": "hunt",
+    "name": "深渊猎首获胜",
+    "goal": 3,
+    "tickets": 3
+  },
+  {
+    "id": "channel",
+    "name": "主线通灵开阵",
+    "goal": 1,
+    "tickets": 3
+  },
+  {
+    "id": "puzzle",
+    "name": "解开残局",
+    "goal": 1,
+    "tickets": 3
+  },
+  {
+    "id": "arena",
+    "name": "作答一段演练或完成论剑",
+    "goal": 1,
+    "tickets": 3
+  }
+]

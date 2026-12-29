@@ -2,7 +2,9 @@
 
 [新手与首周开发约定、基准和任务索引](journey/README.md)
 
-主线破阵、[约战](pvp.md)、[深渊和魂玉](jade.md)共用游客身份，分别管理阵容。主线沿用约战的 5v5、速度、护卫、怒气、通灵守护和灵令规则。[Luban 关卡表](../configs/story/Datas/stage.csv)定义三十阵及各自的难度和提示，[异兽表](../configs/story/Datas/beast.csv)配置招式与被动。[战斗机制](../internal/pvp/story_effects.go)按机制键处理阵法效果，[战斗模块](../internal/pvp/story.go)控制异兽。服务器只接收玩家意图，计算每次命中、胜负、解锁和最佳回合数。登录不导入客户端旧成绩。
+主线破阵、[约战](pvp.md)、[深渊和魂玉](jade.md)共用账号，分别管理阵容。主线沿用约战的 5v5、速度、护卫、怒气和[六阵通灵规则](journey/medium-game.md)。新局按阵容自动推进，下文教学停表、改令复练和超时判负仅针对历史规则。[Luban 关卡表](../configs/story/Datas/stage.csv)定义五十阵及各自的难度和提示，[异兽表](../configs/story/Datas/beast.csv)配置招式与被动。[战斗机制](../internal/pvp/story_effects.go)按机制键处理阵法效果，[战斗模块](../internal/pvp/story.go)控制异兽。服务器只接收玩家意图，计算每次命中、胜负、解锁和最佳回合数。登录不导入客户端旧成绩。
+
+[破阵养成路线与十四种破招](journey/story-growth.md)记录普通与困难的实测样例。普通新局使用主线阵容，按上阵的自有侠客冻结修炼和已穿魂玉，助战使用基础属性。服务端只读装备记录，未进入点睛也能开战。客户端收到 `room.equipped=true` 时可展示我方追击与合招，私有装备配置不随响应下发。中途换装、修炼仅影响下一场。既有战局沿用原有规则。
 
 ### 配置和开局快照
 
@@ -11,11 +13,17 @@
 ```sh
 sh scripts/generate-story.sh
 sh scripts/generate-story.sh --check
+sh scripts/generate-practice.sh
+sh scripts/generate-practice.sh --check
 go run ./docs/journey/baseline.go
 STORY_REPORT="$PWD/docs/journey/after.md" go test -count=1 -v ./internal/pvp -run '^TestStory(Migration|Routes)$'
 ```
 
-新局调用 `rules.ForStory(stage)` 固定当前一阵、五只异兽、敌令偏好、提示和机制参数，并将返回值随对局私存。重连调用 `RestoreStory`，原存档缺少 `Rules.Story` 时使用 [V1 兼容表](../configs/story/Datas/v1/)，未知版本或关号不符时报错。复算使用开局规则，轮初效果不会在恢复时重放。进行中的关卡说明也取自该快照。可选的 `room.forecast` 只描述当前公开阵面和已揭历史，客户端在下令前显示，缺省时沿用 `stages[stage].hint`。阵法说明页仍可查看完整提示。
+新局调用 `rules.ForStory(stage)` 固定当前一阵、五只异兽、敌令偏好、提示和机制参数，并将返回值随对局私存。重连调用 `RestoreStory`，原存档缺少 `Rules.Story` 时使用 [V1 兼容表](../configs/story/Datas/v1/)，未知版本或关号不符时报错。复算使用开局规则，轮初效果不会在恢复时重放。进行中的关卡说明也取自该快照。可选的 `room.forecast` 只描述当前公开阵面和已揭历史，自动战斗把同一提示写入 `room.battle.rounds[].forecast`，客户端按播放到的回合展示。阵法说明页仍可查看完整提示。
+
+### 升级到五十阵
+
+历史三十阵的编号和 V1 兼容表保持原样。第 31 阵起使用相同的 V2 开局快照，不需要 SQL 迁移。已有 30 条首通成绩的账号可以直接选择第 31 阵（`stage=30`），原先选中的应龙关卡仍可重打。第 50 阵通关后 `best` 长度为 50，选中关卡停在 49。重打只保留更少的回合数。服务端用 `go:embed` 打包主线、复练和带玉再战配置，更新时要重编服务并配套发布能显示全部 50 位阵主的客户端。
 
 ## 主线接口
 
@@ -23,16 +31,16 @@ STORY_REPORT="$PWD/docs/journey/after.md" go test -count=1 -v ./internal/pvp -ru
 
 | 路径 | 额外字段 | 结果 |
 | --- | --- | --- |
-| `profile` | 空对象，无需版本和请求编号 | 获取当前档案，补算超时回合 |
-| `select` | `stage` | 选择已解锁的副本。第 1 关传 0，第 30 关传 29 |
+| `profile` | 空对象，无需版本和请求编号 | 获取当前档案，恢复上次进度 |
+| `select` | `stage` | 选择已解锁的副本。第 1 关传 0，第 50 关传 49 |
 | `save` | `team`、`cells`、`spirit` | 保存五名侠客、五个不重复的九宫格位置和通灵守护 |
 | `start` | `stage` | 使用已保存的阵容进入关卡。上一场结束后可重试或进入下一关 |
-| `order` | `id`、`round`、`skill`、`target` | 本场编号、从 1 开始的回合号、灵令和目标。留手传两个 0，异兽目标为负数 |
+| `order` | `id`、`round`、`skill`、`target` | 本场编号、从 1 开始的回合号，后两项传 0，服务器结算一轮 |
 | `ack` | `id` | 结束当前教学停表，保留这一步的提示，按剩余决策时间启动倒计时 |
 | `skip` | 房内传 `id`，首页省略 | 跳过该账号的后续新手教学和首胜分流。如正在停表则恢复倒计时 |
 | `leave` | `id` | 撤出当前对局或关闭已结算的战报，保留已获得的进度 |
 
-响应的 `data` 含服务器毫秒时间、版本、阵容、选中关卡、已通关的连续成绩数组 `best`、规则、异兽名称和机制。存在 `room` 时可继续或查看结果。服务器开战时固定本场约战数值配置，并在每轮开始时先保存敌方灵令。连续两轮超时判负。通常截止时间包含上一回合的演出时长，查看阵法、刷新或重连不会重置时限。胜利的战报和通关记录在同一笔事务保存，无客户端报胜或写分接口。
+响应的 `data` 含服务器毫秒时间、版本、阵容、选中关卡、已通关的连续成绩数组 `best`、规则、异兽名称和机制。存在 `room` 时可继续或查看结果。自动破阵每次请求推进一轮，离线时停留在已保存的轮次。旧手令房间才有封令和连续超时判负。胜利的战报和通关记录在同一笔事务保存，无客户端报胜或写分接口。
 
 ### 首六阵教学
 
@@ -41,6 +49,8 @@ STORY_REPORT="$PWD/docs/journey/after.md" go test -count=1 -v ./internal/pvp -ru
 只有前两阵的首次教学点可出现 `room.lesson.paused=true`。此时 `deadline=0` 且 `remainingMs` 为冻结的决策毫秒数。允许直接下令、确认、跳过、撤退。重登保持原步骤，撤退后已出现的单次教学不再停表。未带教学快照的历史对局保留原时限。仅第一阵第二轮教学可在 `lesson.preview` 显示已经锁定且匹配配置的传功令。其他暗令一律待揭令后读取。`lessonNote` 指向已揭示回合，具体伤害、吸收与气血取自对应事件。详见[验收日志](../../ta/docs/modu/journey/01-onboarding.md)。
 
 ### 已揭令复练、战术印记与山海残局
+
+完整败局的 `room.review.rescueRound` 可指向一个可逆转的回合，省略代表未找到。已正常结算的本人战报提交试令后，`comparison.result` 和 `comparison.projection` 返回原局与推演终局，具体规则见[改令推演](journey/turn.md)。
 
 复练沿用登录和请求回执，版本以所读战报或残局为准。结算的 `room.review` 提供回合号、攻击下标、可选印记与首次达成轮。缺失时仍可看原战报。第一个回合是 1，攻击下标从 0 起算。
 

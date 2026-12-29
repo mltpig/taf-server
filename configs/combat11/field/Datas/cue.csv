@@ -1,0 +1,4 @@
+##var,id,focus,change,expand,respond,settle,gainMs,pulseMs,y,rx,ry,footRadius,restAlpha,footAlpha,home,away
+##type,int,double,double,double,double,double,int,int,int,int,int,int,double,double,string,string
+##,序号,汇聚,换装峰值,扩阵起点,首位响应,回稳起点,蓄力余韵毫秒,获益余韵毫秒,中心高,横半径,纵半径,脚阵半径,大阵常驻亮度,脚阵常驻亮度,我方阵沿,敌方阵沿
+,1,0.28,0.50,0.51,0.57,0.83,420,560,381,289,142,67,0.37,0.62,34625b,aa3023

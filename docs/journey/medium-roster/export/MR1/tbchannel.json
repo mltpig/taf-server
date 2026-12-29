@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "version": "MR1",
+    "threshold": 100,
+    "act": 8,
+    "bonus": 8,
+    "maxCasters": 1,
+    "openMs": 1800
+  }
+]

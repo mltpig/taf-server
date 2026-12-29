@@ -45,6 +45,10 @@ func TestStoryPuzzlePeriod(t *testing.T) {
 
 func TestStoryPuzzleVariants(t *testing.T) {
 	r := rules(t)
+	live, err := r.WithMediums()
+	if err != nil {
+		t.Fatal(err)
+	}
 	original := encode(t, r)
 	// Each question has a losing hold line and at least two distinct valid
 	// opening skills. No winning transcript is shipped with the table.
@@ -59,7 +63,13 @@ func TestStoryPuzzleVariants(t *testing.T) {
 	}
 	anchor := time.Date(2026, time.December, 21, 0, 0, 0, 0, time.UTC)
 	for i, pair := range lines {
-		p := getPuzzle(t, r, "daily", anchor.AddDate(0, 0, i))
+		date := anchor.AddDate(0, 0, i)
+		p := getPuzzle(t, r, "daily", date)
+		fromCampaign := getPuzzle(t, live, "daily", date)
+		if fromCampaign.Rules.Automatic() || !live.Automatic() || *fromCampaign.Rules.Story != *p.Rules.Story ||
+			!bytes.Equal(encode(t, fromCampaign.Battle), encode(t, p.Battle)) {
+			t.Fatalf("%s did not preserve the fixed command puzzle", p.Key)
+		}
 		w := getPuzzle(t, r, "weekly", anchor.AddDate(0, 0, 7*i))
 		v := p.View()
 		if p.Puzzle.ID != i+1 || v.Title != w.View().Title || v.Hint == "" || !bytes.Equal(encode(t, p.Battle), encode(t, w.Battle)) ||

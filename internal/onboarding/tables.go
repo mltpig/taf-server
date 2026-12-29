@@ -32,13 +32,15 @@ type Goal struct {
 }
 
 type Tables struct {
+	Tasks   []WeekTask
+	Week    []WeekRule
 	Lessons []Lesson
 	Goals   []Goal
 }
 
 func Load() (*Tables, error) {
 	var t Tables
-	for name, dst := range map[string]any{"tblesson": &t.Lessons, "tbgoal": &t.Goals} {
+	for name, dst := range map[string]any{"tblesson": &t.Lessons, "tbgoal": &t.Goals, "tbweeklytask": &t.Tasks, "tbweeklyrule": &t.Week} {
 		raw, err := files.ReadFile("luban/" + name + ".json")
 		if err != nil {
 			return nil, err
@@ -48,6 +50,9 @@ func Load() (*Tables, error) {
 		if err = d.Decode(dst); err != nil {
 			return nil, err
 		}
+	}
+	if err := t.validateWeek(); err != nil {
+		return nil, err
 	}
 	return &t, t.validate()
 }
@@ -77,7 +82,7 @@ func (t *Tables) validate() error {
 	for _, g := range t.Goals {
 		completion := map[string]string{"playing": "settled", "settled": "leave", "selected": "win", "cleared": "win", "firstWin": "leave"}
 		entry := map[string]string{"playing": "resume", "settled": "resume", "selected": "start", "cleared": "start"}
-		if g.ID == "" || ids[g.ID] || g.Stage < -1 || g.Stage >= 30 || g.Copy == "" || g.Priority <= 0 ||
+		if g.ID == "" || ids[g.ID] || g.Stage < -1 || g.Copy == "" || g.Priority <= 0 ||
 			g.Skip != "never" && g.Skip != "skipped" || g.Complete == "" || g.Complete != completion[g.Trigger] ||
 			g.Trigger == "firstWin" && (g.Stage < 0 || g.Entry != "jade" && g.Entry != "arena") ||
 			g.Trigger != "firstWin" && g.Entry != entry[g.Trigger] {

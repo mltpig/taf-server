@@ -1,0 +1,4 @@
+##var,zone,required,bonus,trainingShards
+##type,string,int,int,int
+##,每周一重置时区,任选目标数,额外招募帖,每项目标的自选碎片
+,Asia/Shanghai,3,1,2

@@ -69,3 +69,10 @@ CREATE TABLE IF NOT EXISTS arena_results (
     UNIQUE KEY seat(uid, room_id),
     INDEX history(uid, seq)
 ) ENGINE=InnoDB;
+
+-- Only a successful random pairing is rated. Invitation matches and
+-- mutually agreed runbacks do not affect quick-match experience.
+CREATE TABLE IF NOT EXISTS arena_rated_rooms (
+    room_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    FOREIGN KEY (room_id) REFERENCES pvp_rooms(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

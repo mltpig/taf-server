@@ -56,6 +56,7 @@ func TestJadeAPI(t *testing.T) {
 	}
 	post := testPostClient(t, db, hub)
 	user := post("login", "", object{}, 200)
+	seedFullRoster(t, db, user["uid"].(string))
 	uid, token := user["uid"].(string), user["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
 	profileKey := "taf:jade:" + uid + ":profile"

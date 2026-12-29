@@ -20,9 +20,15 @@ type storyBeast struct {
 	Ranged                          bool
 }
 
+type storyMechanic struct {
+	Key, Forecast                                string
+	Period, Pct, AltPct, HPPct, Rage, Ward, Mana int
+	Quorum                                       int `json:",omitempty"`
+}
+
 type storyTuning struct {
-	Key, Opening, Forecast                              string
-	Period, Pct, AltPct, HPPct, Rage, Ward, Mana        int
+	storyMechanic
+	Opening                                             string
 	HP, LordHP, MeleeHP, GuardHP, InitialRage, LordRage int
 	Normal, LordNormal, Power, LordPower                int
 	DrainPhase, FinishHP, WardDivisor                   int
@@ -45,14 +51,35 @@ type storyRow struct {
 	LordSpeed int
 }
 
-const storyCount = 30
+// Fixed command puzzles and lessons depend on exact damage and rage timings.
+// Only stages with a different trigger need a complete mechanic override.
+type storyOrderStrength struct {
+	storyMechanic
+	Mechanic, Hint, Tip                          string
+	ID, HP, Normal, Power, InitialRage, LordRage int
+}
 
-var (
-	storyStages, storyErr   = readStory(load, "", 2)
-	legacyStages, legacyErr = readStory(load, "v1", 1)
+type storySource string
+
+const (
+	storyCount                   = 50
+	legacyStoryCount             = 30 // The V1 migration table is frozen.
+	liveStory        storySource = "live"
+	orderStory       storySource = "orders"
+	legacyStory      storySource = "v1"
 )
 
-func readStory(read func(string, any) error, suffix string, version int) ([]storySnapshot, error) {
+var (
+	storyStages, storyErr   = readStory(load, liveStory)
+	orderStages, orderErr   = readStory(load, orderStory)
+	legacyStages, legacyErr = readStory(load, legacyStory)
+)
+
+func readStory(read func(string, any) error, source storySource) ([]storySnapshot, error) {
+	count, version, suffix := storyCount, 2, ""
+	if source == legacyStory {
+		count, version, suffix = legacyStoryCount, 1, "v1"
+	}
 	var beasts []storyBeast
 	var rows []storyRow
 	if err := read("tbstorybeast"+suffix, &beasts); err != nil {
@@ -61,20 +88,46 @@ func readStory(read func(string, any) error, suffix string, version int) ([]stor
 	if err := read("tbstorystage"+suffix, &rows); err != nil {
 		return nil, err
 	}
-	if len(rows) != storyCount || len(beasts) != storyCount {
-		return nil, fmt.Errorf("story%s: expected %d stages and beasts, got %d and %d", suffix, storyCount, len(rows), len(beasts))
+	if len(rows) != count || len(beasts) != count {
+		return nil, fmt.Errorf("story%s: expected %d stages and beasts, got %d and %d", suffix, count, len(rows), len(beasts))
 	}
-	indexed := make([]storyBeast, storyCount)
+	if source == orderStory {
+		var strengths []storyOrderStrength
+		if err := read("tbstoryorders", &strengths); err != nil {
+			return nil, err
+		}
+		if len(strengths) != count {
+			return nil, fmt.Errorf("story orders: expected %d stages, got %d", count, len(strengths))
+		}
+		byID := make(map[int]storyOrderStrength, count)
+		for _, v := range strengths {
+			byID[v.ID] = v
+		}
+		for i := range rows {
+			s := &rows[i]
+			v, ok := byID[s.ID]
+			if !ok {
+				return nil, fmt.Errorf("story orders: missing stage %d", s.ID)
+			}
+			s.HP, s.Normal, s.Power = v.HP, v.Normal, v.Power
+			s.InitialRage, s.LordRage = v.InitialRage, v.LordRage
+			if v.Key != "" {
+				s.storyMechanic = v.storyMechanic
+				s.Mechanic, s.Hint, s.Tip = v.Mechanic, v.Hint, v.Tip
+			}
+		}
+	}
+	indexed := make([]storyBeast, count)
 	for _, b := range beasts {
-		if b.ID < 0 || b.ID >= storyCount || indexed[b.ID].Name != "" || b.Name == "" {
+		if b.ID < 0 || b.ID >= count || indexed[b.ID].Name != "" || b.Name == "" {
 			return nil, fmt.Errorf("story%s: invalid or duplicate beast %d", suffix, b.ID)
 		}
 		indexed[b.ID] = b
 	}
-	levels := make([]storySnapshot, storyCount)
+	levels := make([]storySnapshot, count)
 	for _, row := range rows {
 		s := row.storySnapshot
-		if s.ID < 0 || s.ID >= storyCount || levels[s.ID].Version != 0 || len(row.Foes) != teamSize || len(row.Cells) != teamSize {
+		if s.ID < 0 || s.ID >= count || levels[s.ID].Version != 0 || len(row.Foes) != teamSize || len(row.Cells) != teamSize {
 			return nil, fmt.Errorf("story%s: invalid id, duplicate stage or invalid team size at id %d", suffix, s.ID)
 		}
 		s.Version = version
@@ -95,10 +148,22 @@ func readStory(read func(string, any) error, suffix string, version int) ([]stor
 	return levels, nil
 }
 
-func StoryStages() []StoryStage {
-	levels := make([]StoryStage, len(storyStages))
-	for i := range storyStages {
-		levels[i] = storyStages[i].StoryStage
+func (r *Rules) stages() []storySnapshot {
+	if !r.Automatic() {
+		return orderStages
+	}
+	return storyStages
+}
+
+func StoryStages() []StoryStage { return publicStages(storyStages) }
+
+// Stage hints interpolate the lord's starting rage for the selected mode.
+func (r *Rules) StoryStages() []StoryStage { return publicStages(r.stages()) }
+
+func publicStages(stages []storySnapshot) []StoryStage {
+	levels := make([]StoryStage, len(stages))
+	for i := range stages {
+		levels[i] = stages[i].StoryStage
 	}
 	return levels
 }
@@ -116,12 +181,12 @@ func (r *Rules) story(stage int) *storySnapshot {
 		return nil
 	}
 	if r.Story != nil {
-		if r.Story.ID != stage || (r.Story.Version != 1 && r.Story.Version != 2) {
+		if r.Story.ID != stage || r.Story.Version == 1 && stage >= legacyStoryCount || (r.Story.Version != 1 && r.Story.Version != 2) {
 			return nil
 		}
 		return r.Story
 	}
-	return &storyStages[stage]
+	return &r.stages()[stage]
 }
 
 // ForStory returns a private rules copy to persist alongside the battle.

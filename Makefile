@@ -31,3 +31,8 @@ stop:
 .PHONY: jade-preview
 jade-preview:
 	@DUE_ETC="$(CURDIR)/etc" sh scripts/integration.sh preview
+
+# Destructive. Only run explicitly at a development data reset, with the API stopped.
+.PHONY: reset-local-accounts
+reset-local-accounts:
+	python3 scripts/reset-local-accounts.py --apply

@@ -16,11 +16,14 @@ type rematchBand struct {
 	RematchScale
 }
 
-var rematchScales, rematchErr = readRematch(load)
+var (
+	rematchScales, rematchErr           = readRematch(load, "tbrematch")
+	orderRematchScales, orderRematchErr = readRematch(load, "tborderrematch")
+)
 
-func readRematch(read func(string, any) error) ([]RematchScale, error) {
+func readRematch(read func(string, any) error, table string) ([]RematchScale, error) {
 	var bands []rematchBand
-	if err := read("tbrematch", &bands); err != nil {
+	if err := read(table, &bands); err != nil {
 		return nil, err
 	}
 	return expandRematch(bands, storyCount)
@@ -42,19 +45,29 @@ func expandRematch(bands []rematchBand, n int) ([]RematchScale, error) {
 	return result, nil
 }
 
-func RematchScales(unlocked int) []RematchScale { return slices.Clone(rematchScales[:unlocked]) }
+func (r *Rules) rematchScales() []RematchScale {
+	if !r.Automatic() {
+		return orderRematchScales
+	}
+	return rematchScales
+}
+
+func (r *Rules) RematchScales(unlocked int) []RematchScale {
+	return slices.Clone(r.rematchScales()[:unlocked])
+}
 
 // StartRematch is only for a new, already authorized equipped story. Apply
 // damage to a private snapshot; normal story and duels share no mutable rows.
 func (r *Rules) StartRematch(stage int, f Formation) (*Rules, Battle, error) {
-	if r.Story != nil || stage < 0 || stage >= len(rematchScales) {
+	scales := r.rematchScales()
+	if r.Story != nil || stage < 0 || stage >= len(scales) {
 		return nil, Battle{}, fmt.Errorf("invalid new rematch stage %d", stage)
 	}
 	rules, err := r.ForStory(stage)
 	if err != nil {
 		return nil, Battle{}, err
 	}
-	s, d := rules.Story, rematchScales[stage]
+	s, d := rules.Story, scales[stage]
 	for _, power := range []*int{&s.Normal, &s.LordNormal, &s.Power, &s.LordPower} {
 		*power = (*power*d.DamagePct + 50) / 100
 	}

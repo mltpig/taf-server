@@ -1,0 +1,8 @@
+##var,id,name,goal,tickets
+##type,string,string,int,int
+##,服务端事件,目标,要求次数,招募帖
+,story,主线获胜,3,3
+,hunt,深渊猎首获胜,3,3
+,channel,主线通灵开阵,1,3
+,puzzle,解开残局,1,3
+,arena,作答一段演练或完成论剑,1,3

@@ -1,0 +1,8 @@
+##var,id,name,profession,professionName,role,hp,rage,speed,normalName,normal,ultimate,damage,beats,fx,passive,effect,condition,initial,gain,spirit,act,bonus,threshold,awakenMs,version,trait,trigger,benefit,procName,damageFlat,limit,battleMax,gateRage,drain,resistRounds,hpBP,healBP,normalHealBP,normalMax
+##type,int,string,string,string,string,int,int,int,string,double,string,double,int,string,string,string,string,int,int,string,int,int,int,int,string,string,string,string,string,int,int,int,int,int,int,int,int,int,int
+##,侠客编号,侠客,职业键,职业,射程,生命,初始怒气,出手速度,普攻名,普攻倍率,绝招,单敌每段倍率,群攻每人段数,特效,被动,被动效果,被动条件,初势,增势,通灵技,整招通灵,每轮首次达成条件加速,开阵门槛,开阵毫秒,快照版本,阵法机制,每轮首个加速条件,阵内规则,触发名,附伤点,每轮上限,每场上限零不限,命中前怒气门槛,扣怒,同目标后续抵抗轮数,危险血线万分比,急救万分比,普攻治疗万分比,普攻治疗场次上限
+,10035,凤离歌,medium,通灵师,ranged,1700,20,156,掠羽,1.00,千翎燎原,2.12,3,feather,引焰,crit,faster,35,30,焚羽阵,8,8,100,1800,MR6,crit,暴击造成伤害,暴击后以火羽追击原目标,火羽,64,2,0,0,0,0,0,0,0,0
+,10036,夜无眠,medium,通灵师,ranged,1770,20,151,叩钟,1.05,夜幕沉钟,1.70,4,bell,听漏,dodge,incomingNormal,20,32,锁夜阵,8,8,100,1800,MR6,rage,命中高怒敌人,削减敌方怒气，满怒者除外,蚀怒,0,1,0,60,15,2,0,0,0,0
+,10037,苏长生,medium,通灵师,ranged,1820,20,143,拂叶,1.04,千叶回风,2.36,3,leaf,青囊,block,incomingRanged,20,30,回春阵,8,8,100,1800,MR6,heal,有效治疗,受击后为低血队友回春,青叶,0,1,3,0,0,0,4000,300,150,4
+,10038,楚惊雷,medium,通灵师,ranged,1820,20,147,掣电,1.15,九霄雷动,1.55,5,thunder,惊蛰,block,incomingMelee,25,40,奔雷阵,8,8,100,1800,MR6,focus,两人集火同一目标,两名队友集火后追加雷击,落雷,58,1,0,0,0,0,0,0,0,0
+,10039,洛九幽,medium,通灵师,ranged,1820,20,147,挑灯,1.12,百灯照夜,1.95,4,lamp,明灭,dodge,incomingMelee,25,34,渡魂阵,8,8,100,1800,MR6,danger,队友跌破血线或倒下,队友濒危存活时点灯，下一次主击协战,灯影,75,1,4,0,0,0,4000,0,0,0

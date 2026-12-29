@@ -75,11 +75,11 @@ func (a *api) rematchFormation(d *jade.Ledger) pvp.Formation {
 }
 
 func (s *rematchBook) view(a *api, d *jade.Ledger) object {
-	stages := pvp.StoryStages()[:len(s.Best)]
+	stages := a.pvp.StoryStages()[:len(s.Best)]
 	next := a.rematchFormation(d)
 	rules := a.pvp
 	out := object{"rev": s.Rev, "formation": next, "nextFormation": next, "loadoutRev": d.Loadout.Rev,
-		"difficulty": pvp.RematchScales(len(stages)),
+		"difficulty": rules.RematchScales(len(stages)),
 		"stage":      s.Stage, "stages": stages, "beasts": pvp.StoryBeasts(), "best": s.Best,
 		"rewardDust": a.jade.FirstReward.RematchDust, "dust": 0}
 	if m := s.Match; m != nil {
@@ -141,6 +141,9 @@ func (s *rematchBook) apply(op string, in rematchInput, a *api, d *jade.Ledger, 
 		return rematchStale
 	}
 	order := pvp.Order{Skill: *in.Skill, Target: *in.Target}
+	if m.Rules.Automatic() {
+		order = pvp.Order{}
+	}
 	if !m.Rules.ValidOrder(&m.Battle, 0, order) {
 		return problem{400, "灵令、目标或灵力无效"}
 	}
@@ -180,6 +183,9 @@ func (s *rematchBook) resolve(order pvp.Order, late bool, now int64) error {
 
 // Never reinterpret an expired order as the player's next decision.
 func (s *rematchBook) advance(now int64) error {
+	if s.Match != nil && s.Match.Rules.Automatic() {
+		return nil
+	}
 	for m := s.Match; m != nil && m.Battle.Reason == "pending" && now >= m.Deadline; {
 		if err := s.resolve(pvp.Order{}, true, m.Deadline); err != nil {
 			return err
@@ -231,7 +237,17 @@ func (a *api) rematchRoute(op string) func(request) (object, error) {
 					return nil, rematchStale
 				}
 				if !retry && s.Rev == rev {
-					if err := s.apply(op, in, a, j.profile, now); err != nil {
+					battleAPI := a
+					if op == "start" {
+						team := j.profile.Loadout.Team
+						if err := requirePersonalTeam(j.owner, team); err != nil {
+							return nil, err
+						}
+						personal := *a
+						personal.pvp = a.pvp.WithGrowth(team, j.owner.BonusBP)
+						battleAPI = &personal
+					}
+					if err := s.apply(op, in, battleAPI, j.profile, now); err != nil {
 						return nil, err
 					}
 					s.Rev++

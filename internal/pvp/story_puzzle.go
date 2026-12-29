@@ -100,7 +100,10 @@ func (r *Rules) NewStoryPuzzle(mode string, now time.Time) (*StoryPuzzle, error)
 		return nil, err
 	}
 	q := rows[index]
-	frozen, err := r.ForStory(q.Stage)
+	// Select command strength before freezing this daily or weekly position.
+	training := *r
+	training.Lab = nil
+	frozen, err := training.ForStory(q.Stage)
 	if err != nil {
 		return nil, err
 	}

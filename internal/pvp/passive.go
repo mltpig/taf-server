@@ -191,6 +191,7 @@ func (r *Rules) accumulate(u *Unit, spirit Spirit) (meter *int, bonus int, trigg
 }
 
 type roundEffects struct {
+	enemyUltimateFrom int // Only set by the single-boss adapter.
 	story             *storyTurn
 	encounter         func(Attack, Move) Move
 	spirits           [2]Spirit

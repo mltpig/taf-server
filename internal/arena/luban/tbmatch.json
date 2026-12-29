@@ -7,6 +7,24 @@
     "timeoutSeconds": 45,
     "onlineSeconds": 8,
     "pollMs": 1400,
-    "lossStreak": 2
+    "lossStreak": 2,
+    "buildGapPct": [
+      5,
+      8,
+      12
+    ],
+    "probeCasts": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "probeTargets": [
+      100,
+      50
+    ],
+    "inviteSeconds": 12,
+    "adjustSeconds": 15
   }
 ]

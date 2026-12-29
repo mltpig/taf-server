@@ -14,8 +14,16 @@ func validateGuidance(r *pvp.Rules) error {
 	if guidanceErr != nil {
 		return guidanceErr
 	}
+	for _, goal := range guidance.Goals {
+		if goal.Stage >= len(pvp.StoryStages()) {
+			return fmt.Errorf("unknown story goal stage %d", goal.Stage)
+		}
+	}
+	// The scripted lessons use orders, including the original thunder drum.
+	lessons := *r
+	lessons.Lab = nil
 	for _, l := range guidance.Lessons {
-		level, err := r.ForStory(l.Stage)
+		level, err := lessons.ForStory(l.Stage)
 		if err != nil {
 			return err
 		}

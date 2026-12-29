@@ -1,10 +1,12 @@
 # TAF 小游戏服务端
 
+**[六阵通灵](docs/journey/medium-game.md)与[论剑灵令](configs/pvp/README.md)**　常规游戏已接入六位通灵师。每个新号按[招募表](configs/roster/README.md)拥有五位一星侠客，含江听澜，并获 50 张招募帖。主线、真人论剑、带玉再战、深渊都按队伍自动积攒通灵值。真人局每轮暗选破阵、护心、截脉、抢势或留手，双方锁定或到期后同时揭令。
+
 **[AI 接手与运行手册](docs/HANDOFF.md)** · [双仓总目录、美术与技能](https://github.com/mltpig/taf-client/blob/main/docs/HANDOFF.md) · [配表回归](docs/HANDOFF.md#数据生成与回归) · [临时库清理](docs/HANDOFF.md#临时库与常驻库) · [容器发布](deploy/README.md)
 
 [客户端仓库](https://github.com/mltpig/taf-client) · [数据库结构](internal/store/schema.sql) · [全服聊天](#全服聊天) · [山海破阵和双写](docs/story.md) · [侠客约战](docs/pvp.md) · [魂玉与深渊](docs/jade.md)
 
-项目保留 Due v2.5 容器和 HTTP 组件，通过 HTTP 和 WebSocket 为 Cocos 客户端提供服务。MySQL 8.4 存储回合制对局、养成、游客、会话、排行榜、兑换记录和全服聊天。Redis 7.4 缓存已提交的战斗与养成快照、最近消息、保存一次性连接票据、限制发送频率，并用 Pub/Sub 通知各服务实例。
+项目保留 Due v2.5 容器和 HTTP 组件，通过 HTTP 和 WebSocket 为 Cocos 客户端提供服务。MySQL 8.4 存储回合制对局、养成、账号、游客、会话、排行榜、兑换记录和全服聊天。Redis 7.4 缓存已提交的战斗与养成快照、最近消息、保存一次性连接票据、限制发送频率，并用 Pub/Sub 通知各服务实例。
 
 ## 本机启动
 
@@ -32,28 +34,33 @@ Redis 只监听 `127.0.0.1:16379`，密码由 `make init` 生成并追加到项�
 
 ## 客户端协议
 
-统一前缀为 `http://127.0.0.1:18080/api/v1`，使用 POST 和 JSON 对象。除登录外均发送 `Authorization: Bearer <token>`。成功时 HTTP 200，响应为 `{"status":0,"data":{"time":毫秒时间戳,...}}`。业务错误返回 HTTP 4xx，`status` 对应 HTTP 状态码，`data.error` 为提示。登录过期时用保存的 guestKey 重登。
+统一前缀为 `http://127.0.0.1:18080/api/v1`，使用 POST 和 JSON 对象。除登录外均发送 `Authorization: Bearer <token>`。成功时 HTTP 200，响应为 `{"status":0,"data":{"time":毫秒时间戳,...}}`。业务错误返回 HTTP 4xx，`status` 对应 HTTP 状态码，`data.error` 为提示。业务请求的令牌过期后，客户端使用本次登录时选择的账号重新登录。
 
 | 路径 | 请求 | 成功时 data 的其他字段 |
 | --- | --- | --- |
-| `/login` | 首次 `{}`，以后 `{"guestKey":"..."}` | uid、guestKey、token、expiresAt（毫秒，7 天有效） |
+| `/login` | `{"account":"<账号>"}` | 自动建号或恢复，返回 uid、小写 account、token 和 expiresAt（毫秒，7 天有效） |
 | `/getServerTime` | `{}` | ver 为 1.1.49，verNum 为 1149，review 为 false，adMode 为 free |
 | `/getServerRank` | `{"index":1,"runeType":1}` | list，元素含 uid、name、wave、score |
 | `/updateServerRank` | index、runeType、data，格式见下文 | 仅 time |
 | `/getCode` | `{"code":"tttttd","requestId":"example_12345678"}` | code、totalCode，奖励值是客户端可 JSON.parse 的字符串 |
 
-可用以下命令检查登录和校时。请勿将 guestKey 和 token 写入日志或公开分享。
+账号同时包含 ASCII 字母和数字，共 2–24 位，不区分大小写。长度见 [Luban 源表](configs/account/Datas/account.csv)。同一账号可跨设备使用。首次并发创建受 `named_accounts` 唯一键保护。知道账号即可进入该存档，免密模式没有身份核验。账号、游客凭据和会话令牌不得写入日志或公开展示。
+
+旧调用方仍可单独发送 `{}` 或 `{"guestKey":"..."}` 进入游客流程。混传账号和游客密钥、重复键、空字符串和未知字段均返回 400。游客和命名账号相互独立。游戏客户端使用命名账号。
+
+以下命令仅用于隔离的本地预览库，每次生成临时账号并校时。
 
 ```sh
 base=http://127.0.0.1:18080/api/v1
-token=$(curl -fsS -H 'Content-Type: application/json' -d '{}' "$base/login" |
+account="Dev1$(openssl rand -hex 6)"
+token=$(curl -fsS -H 'Content-Type: application/json' -d "{\"account\":\"$account\"}" "$base/login" |
     python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["token"])')
 curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer $token" -d '{}' "$base/getServerTime"
 ```
 
 ## 全服聊天
 
-登录后在主界面进入「全服聊天」。同一浏览器的普通标签页通常共享游客身份，联调两个玩家时请用普通窗口和无痕窗口。HTTP 请求沿用上述前缀和 Bearer 鉴权。
+登录后在主界面进入「全服聊天」。联调两个玩家时使用两个不同账号。HTTP 请求沿用上述前缀和 Bearer 鉴权。
 
 | POST 路径 | 请求 | 响应 data |
 | --- | --- | --- |
@@ -81,7 +88,7 @@ curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer $token" 
 
 [建表脚本](internal/store/schema.sql) 在启动时执行。首次启动导入 [28 个原有兑换码](internal/store/gifts.json)。重启会补充缺失条目，保留同名条目的人工修改。停用某个码时设置 `gift_codes.enabled=0`。
 
-- **游客**。服务端只保存随机凭据的 SHA-256 摘要。公开 uid 不能用于登录。丢失 guestKey 后无法自助找回游客账号。已失效云环境的历史用户和榜单没有导入。回合制和养成记录按账号保存。塔防关卡与普通道具仍在客户端。
+- **兼容游客**。服务端只保存随机凭据的 SHA-256 摘要。公开 uid 不能用于登录。丢失 guestKey 后无法自助找回游客账号。已失效云环境的历史用户和榜单没有导入。回合制和养成记录按账号保存。塔防关卡与普通道具仍在客户端。
 - **排行**。普通地图 1–6、特殊地图 7–15，每张图按 runeType 1、2 分榜。上报的 data 含 name、wave、score、secret，兼容外层和内层 uid。secret 按原客户端对 uid、十进制波次、十进制积分依次拼接后做 Base64。身份来自会话，此校验无法证明真实战斗过程。波次须为正整数，按 1.1.49 版关卡表的 round 字段限制最大值（地图 9 为 539，地图 11 为 387，其余为 450）。积分按当前游戏每次加 10 的规则校验。每位玩家每榜只保留最佳成绩，按波次降序、积分降序、uid 升序取前 100。
 - **兑换**。同一玩家每个码只能领取一次。输入 666 会领取剩余全部有效码。每次操作生成 16–64 位字母、数字、下划线或短横线组成的 requestId。网络重试须沿用相同编号，以取回首次发放的内容。使用新编号重复领取返回 409。
 - **免费奖励**。广告中心不限制次数，无需播放、等待冷却或累计观看。战斗结算每场可额外领取一次。客户端直接发奖，无广告接口、票据或广告 SDK 配置要求。

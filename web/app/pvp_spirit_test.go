@@ -13,7 +13,11 @@ func TestPVPSpiritProfiles(t *testing.T) {
 	post := testPostClient(t, db, nil)
 	left := post("login", "", object{}, 200)
 	host := left["token"].(string)
-	guest := post("login", "", object{}, 200)["token"].(string)
+	right := post("login", "", object{}, 200)
+	guest := right["token"].(string)
+	for _, u := range []object{left, right} {
+		seedFullRoster(t, db, u["uid"].(string))
+	}
 	profile := func(token string) object { return post("pvp/profile", token, object{}, 200) }
 	spirit := func(data object) any { return data["formation"].(map[string]any)["spirit"] }
 	if spirit(profile(host)) != 1.0 || spirit(profile(guest)) != 1.0 {
@@ -22,7 +26,7 @@ func TestPVPSpiritProfiles(t *testing.T) {
 
 	team, cells := []int{10001, 10002, 10003, 10004, 10006}, []int{0, 5, 7, 8, 3}
 	save := object{"requestId": randomHex(16), "team": team, "cells": cells}
-	for _, bad := range []any{nil, 0, -1, 5, 1.5, "1"} {
+	for _, bad := range []any{nil, -1, 5, 1.5, "1"} {
 		save["spirit"] = bad
 		post("pvp/save", host, save, 400)
 	}
@@ -36,6 +40,11 @@ func TestPVPSpiritProfiles(t *testing.T) {
 	post("pvp/save", host, save, 409)
 	if spirit(post("pvp/save", guest, save, 200)) != 4.0 {
 		t.Fatal("different accounts must have independent receipts and selections")
+	}
+	// The live client hides this legacy field and may send zero.
+	save["spirit"], save["requestId"] = 0, randomHex(16)
+	if spirit(post("pvp/save", host, save, 200)) != 2.0 {
+		t.Fatal("zero spirit overwrote the player's selection")
 	}
 	delete(save, "spirit")
 	save["requestId"] = randomHex(16)
@@ -92,6 +101,7 @@ func TestPVPSpiritProfiles(t *testing.T) {
 }
 
 func usePreSpiritRules(r *pvp.Rules) {
+	r.Lab = nil
 	r.SpiritMax, r.Spirits, r.Default.Spirit = 0, nil, 0
 	for id, hero := range r.Heroes {
 		hero.Passive, hero.Meter = nil, 0
@@ -102,11 +112,11 @@ func usePreSpiritRules(r *pvp.Rules) {
 
 func TestPVPLegacyInvitationMigration(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	left := post("login", "", object{}, 200)
 	host := left["token"].(string)
 	guest := post("login", "", object{}, 200)["token"].(string)
-	team, cells := []int{10001, 10002, 10003, 10004, 10006}, []int{0, 5, 7, 8, 3}
+	team, cells := []int{10001, 10002, 10010, 10007, 10006}, []int{0, 5, 7, 8, 3}
 	save := object{"requestId": randomHex(16), "team": team, "cells": cells}
 	expected := post("pvp/save", host, save, 200)["formation"]
 	save["spirit"] = 4
@@ -123,6 +133,7 @@ func TestPVPLegacyInvitationMigration(t *testing.T) {
 		t.Fatal(err)
 	}
 	legacy.HostSpirit = 0
+	legacy.Build = nil
 	usePreSpiritRules(legacy.Rules)
 	raw, err := json.Marshal(legacy)
 	if err != nil {

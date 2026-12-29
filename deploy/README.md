@@ -1,36 +1,61 @@
 # Linux 服务器部署
 
-当前部署目录为 `/opt/taf-server`。API 通过宿主机 TCP 8080 转发到容器的 18080。MySQL 8.4、Redis 7.4 只在 Compose 网络内提供服务。MySQL 数据卷为 `taf-server_mysql-data`，Redis 用于临时缓存。
+当前部署目录为 `/opt/taf-server`。浏览器访问 `http://服务器IP:8080/`，Nginx 提供 Web Mobile 文件，将 `/api/v1/`（含聊天 WebSocket）与 `/healthz` 转发到内部 API 的 18080 端口。MySQL 8.4 与 Redis 7.4 仅在 Compose 网络内提供服务。MySQL 使用 `taf-server_mysql-data` 卷。Redis 用于临时缓存。
 
-服务器目录中的 `.env` 包含 `TAF_PORT`、`TAF_ORIGINS`、`TAF_DB_PASSWORD`、`MYSQL_ROOT_PASSWORD` 和 `TAF_REDIS_PASSWORD`。文件权限为 600。请单独备份该文件和数据库，更新代码时保留它们。修改已有数据库的密码需要同步修改 MySQL 账号。不要执行 `docker compose down -v`，该命令会删除数据卷。
+服务器目录的 `.env` 权限为 600，保存 `TAF_PORT`、`TAF_ORIGINS`、`TAF_DB_PASSWORD`、`MYSQL_ROOT_PASSWORD` 和 `TAF_REDIS_PASSWORD`。浏览器来源应包含协议、主机和端口，不带路径，多个来源用英文逗号分隔。默认监听所有 IPv4 地址，仅本机预览时可设置 `TAF_BIND=127.0.0.1`。账号名即可登录，请勿公开自己的账号。HTTP 会明文传输账号及会话，正式对外运营前应启用 HTTPS 并加强身份验证。
 
-## 更新现有服务
+## 在 Mac 打包
 
-在本地仓库根目录执行以下命令，生成适用于 Linux x86-64 的压缩包。包中只包含编译后的程序、运行配置、Dockerfile 和 Compose 配置。
+在服务端仓库根目录执行，假设客户端仓库位于 `../ta`。先检查两端测试结果（含 `make integration`）。构建需要 Go、Node.js、客户端依赖和 Cocos Creator 2.4.6。Go 程序内置时区库，周常结算可在精简镜像中加载上海时区。
 
 ```sh
 (
   set -eu
   make test
+  go vet ./...
+  (cd ../ta && npm test)
   mkdir -p bin
   stage=$(mktemp -d)
   trap 'rm -rf "$stage"' EXIT
+  stage=$(cd "$stage" && pwd -P)
+  sh ../ta/scripts/build-online.sh "$stage"
   mkdir "$stage/image"
   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$stage/image/taf" ./web
   cp etc/etc.toml deploy/image/Dockerfile "$stage/image/"
-  cp deploy/compose.yaml "$stage/"
-  COPYFILE_DISABLE=1 tar -czf bin/taf-server.tar.gz -C "$stage" compose.yaml image
+  cp deploy/compose.yaml deploy/nginx.conf "$stage/"
+  COPYFILE_DISABLE=1 tar --no-xattrs -czf bin/taf-server.tar.gz -C "$stage" compose.yaml image nginx.conf web-mobile
+  shasum -a 256 bin/taf-server.tar.gz
 )
 ```
 
-将 `bin/taf-server.tar.gz` 上传到服务器的 `/opt/taf-server/`，然后在服务器上执行以下命令。更新涉及表结构时先备份 MySQL。
+## 更新已有部署
 
-```sh
+上传压缩包至服务器的 `/opt/taf-server/` 并核对 SHA-256。先备份数据库和旧版本。更新保留原有 `.env` 和数据卷，禁止对线上项目执行 `docker compose down -v` 或开发清档。已有数据库修改密码需要同步更新 MySQL 账号。
+
+```bash
+set -eo pipefail
 cd /opt/taf-server
-tar --no-same-owner -xzf taf-server.tar.gz
-docker compose config -q && docker compose up -d --build --wait
+sha256sum taf-server.tar.gz
+umask 077
+backup="backups/$(date -u +%Y%m%d-%H%M%S)"
+mkdir -p "$backup"
+cp -a .env compose.yaml image "$backup/"
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysqldump -uroot --single-transaction --no-tablespaces --set-gtid-purged=OFF --routines --events --triggers taf' | gzip > "$backup/taf.sql.gz"
+gzip -t "$backup/taf.sql.gz"
+stage=$(mktemp -d ./release.XXXXXXXX)
+tar --no-same-owner -xzf taf-server.tar.gz -C "$stage"
+test -s "$stage/web-mobile/index.html"
+chmod -R a+rX "$stage/web-mobile"
+docker compose --env-file .env -f "$stage/compose.yaml" config -q
+for path in web-mobile nginx.conf; do
+  if [ -e "$path" ]; then mv "$path" "$backup/"; fi
+done
+cp -a "$stage/image/." image/
+mv "$stage/compose.yaml" "$stage/web-mobile" "$stage/nginx.conf" .
+docker compose up -d --build --wait --wait-timeout 180 --force-recreate --no-deps api web
 docker compose ps
 curl -fsS http://127.0.0.1:8080/healthz
+curl -fsSI http://127.0.0.1:8080/
 ```
 
-可用 `docker compose logs --tail 100 api` 查看服务日志。浏览器跨域联调时，把客户端实际来源（协议、主机和端口）加入 `TAF_ORIGINS`，多个来源用英文逗号分隔，再执行 `docker compose up -d --wait`。
+更换静态目录后需重建 web 容器以刷新挂载。用浏览器核验登录界面和 API 来源。若更新失败，查看 `docker compose logs --tail 100 api web`，恢复备份中的程序、配置和原有静态目录后重建对应容器。回退程序时保留当前数据库，避免覆盖上线后的新进度。

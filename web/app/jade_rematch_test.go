@@ -120,7 +120,7 @@ func TestJadeRematchAllStages(t *testing.T) {
 		d.Bag[i].Owner = tb.FirstReward.Hero
 		d.Bag[i].Sub = []int{i % len(tb.Jade.Stats)}
 	}
-	stages := pvp.StoryStages()
+	stages := tb.Five.StoryStages()
 	s := &rematchBook{Rev: 1, Best: make([]int, len(stages))}
 	for stage := len(stages) - 1; stage >= 0; stage-- {
 		if err := s.apply("start", rematchInput{Stage: &stage, LoadoutRev: d.Loadout.Rev}, a, d, 100); err != nil {
@@ -154,6 +154,7 @@ func TestJadeRematchIntegration(t *testing.T) {
 	ctx := t.Context()
 	post := testPostClient(t, db, hub)
 	login := post("login", "", object{}, 200)
+	seedFullRoster(t, db, login["uid"].(string))
 	uid, token := login["uid"].(string), login["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
 	profile := func() object { return post(rematchPath+"profile", token, object{}, 200) }

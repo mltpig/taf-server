@@ -1,0 +1,9 @@
+##var,id,holdMs,push,dim
+##type,string,int,double,double
+##,镜头,末次接触定格毫秒,推进增量,场景压暗
+,melee,38,0,0
+,ultimate,58,0.036,0.14
+,group,52,0.027,0.17
+,crit,74,0.048,0.13
+,awaken,0,0.042,0.19
+,finish,98,0.065,0.23

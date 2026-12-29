@@ -9,7 +9,8 @@
     "name": "护心",
     "goal": "让金钟实际吸收伤害",
     "next": "试让一面金钟接下两击",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 2,
@@ -23,7 +24,8 @@
     "name": "避火",
     "goal": "减少后排暴露，或在火雨轮保护后排",
     "next": "试让五人一同过阵",
-    "threat": "fire"
+    "threat": "fire",
+    "rescueRounds": 4
   },
   {
     "id": 3,
@@ -35,7 +37,8 @@
     "name": "绕卫",
     "goal": "越过护卫打伤阵主",
     "next": "试在前卫倒下前击退阵主",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 4,
@@ -47,7 +50,8 @@
     "name": "破甲",
     "goal": "用绝招打伤阵主",
     "next": "试让两位侠客接连开大",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 5,
@@ -60,7 +64,8 @@
     "name": "断势",
     "goal": "压住阵主绝招或在其开大前击退",
     "next": "试留一灵再挡第二次绝招",
-    "threat": "lord"
+    "threat": "lord",
+    "rescueRounds": 4
   },
   {
     "id": 6,
@@ -74,7 +79,8 @@
     "name": "听雷",
     "goal": "首声雷鼓时压制绝招、挡下绝招或提前击退阵主",
     "next": "试在雷鼓前先击退一兽",
-    "threat": "drum"
+    "threat": "drum",
+    "rescueRounds": 4
   },
   {
     "id": 7,
@@ -87,7 +93,8 @@
     "name": "护后",
     "goal": "吸收伤害或截住绝招",
     "next": "试护住后排全员",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 8,
@@ -100,7 +107,8 @@
     "name": "乘流",
     "goal": "催出绝招或绝招伤及阵主",
     "next": "试让前卫也提前开大",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 9,
@@ -113,7 +121,8 @@
     "name": "逐光",
     "goal": "催出绝招或抢先击退",
     "next": "试交替用近战与远攻收尾",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 10,
@@ -126,7 +135,8 @@
     "name": "息战",
     "goal": "压住敌方或催出己方绝招",
     "next": "试不用点杀就过阵",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 11,
@@ -139,7 +149,8 @@
     "name": "裂石",
     "goal": "抢先击退或用金钟吸伤",
     "next": "试先清阵主身边的护卫",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 12,
@@ -152,7 +163,8 @@
     "name": "破啼",
     "goal": "催出己方或压住敌方绝招",
     "next": "试让第二快的侠客率先开大",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 13,
@@ -165,7 +177,8 @@
     "name": "藏锋",
     "goal": "吸伤或绝招伤及阵主",
     "next": "试带盾出招",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 14,
@@ -178,7 +191,8 @@
     "name": "济弱",
     "goal": "吸收伤害或截住绝招",
     "next": "试护住一位半血侠客",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 15,
@@ -191,7 +205,8 @@
     "name": "弄潮",
     "goal": "催出绝招或抢先击退",
     "next": "试连用两轮灵令",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 16,
@@ -204,7 +219,8 @@
     "name": "折光",
     "goal": "绝招伤及阵主或抢先击退",
     "next": "试让主攻和阵主站同路",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 17,
@@ -217,7 +233,8 @@
     "name": "止吞",
     "goal": "压住绝招或抢先击退",
     "next": "试在偶数轮前用尽灵力",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 18,
@@ -230,7 +247,8 @@
     "name": "解厄",
     "goal": "截住绝招或吸收伤害",
     "next": "试保住最快侠客的怒气",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 19,
@@ -243,7 +261,8 @@
     "name": "变招",
     "goal": "催出己方或压住敌方绝招",
     "next": "试连换三种灵令",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 20,
@@ -256,7 +275,8 @@
     "name": "离群",
     "goal": "抢先击退或绝招伤及阵主",
     "next": "试先击退阵主同路的异兽",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 21,
@@ -269,7 +289,8 @@
     "name": "留灵",
     "goal": "绝招伤及阵主或截住绝招",
     "next": "试让全队开大时都留有灵力",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 22,
@@ -282,7 +303,8 @@
     "name": "回锋",
     "goal": "吸收伤害或抢先击退",
     "next": "试给上一轮主攻套金钟",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 23,
@@ -295,7 +317,8 @@
     "name": "惜雨",
     "goal": "催出己方或压住敌方绝招",
     "next": "试用一灵保住主攻",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 24,
@@ -308,7 +331,8 @@
     "name": "避浪",
     "goal": "吸收伤害或抢先击退",
     "next": "试连续两轮护住涨水一路",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 25,
@@ -321,7 +345,8 @@
     "name": "定心",
     "goal": "催出绝招或绝招伤及阵主",
     "next": "试在击退后接上传功",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 26,
@@ -334,7 +359,8 @@
     "name": "止戈",
     "goal": "截住绝招或吸收伤害",
     "next": "试阻止阵主连续开大",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 27,
@@ -347,7 +373,8 @@
     "name": "抢先",
     "goal": "抢先击退或催出绝招",
     "next": "试让最慢侠客先出手",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 28,
@@ -360,7 +387,8 @@
     "name": "叩门",
     "goal": "绝招伤及阵主或抢先击退",
     "next": "试在阵主倒下前少放一次绝招",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 29,
@@ -373,7 +401,8 @@
     "name": "藏意",
     "goal": "压住敌方或催出己方绝招",
     "next": "试不连续点杀同一目标",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
   },
   {
     "id": 30,
@@ -387,6 +416,288 @@
     "name": "渡劫",
     "goal": "吸伤或截住绝招或抢先击退",
     "next": "试换一套守护再过阵",
-    "threat": ""
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 31,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "interrupt"
+    ],
+    "name": "脱缠",
+    "goal": "让金钟吸伤或压住绝招",
+    "next": "试用金钟截断虎蛟追咬",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 32,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "lordUlt",
+      "earlyKO"
+    ],
+    "name": "解缚",
+    "goal": "绝招伤及阵主或抢先击退",
+    "next": "试让五人互不相邻",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 33,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "lordUlt"
+    ],
+    "name": "借风",
+    "goal": "催出绝招或绝招伤及阵主",
+    "next": "试让中央侠客抢先开大",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 34,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "earlyKO"
+    ],
+    "name": "辨影",
+    "goal": "催出绝招或抢先击退",
+    "next": "试让近战在偶数轮开大",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 35,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "interrupt"
+    ],
+    "name": "破仪",
+    "goal": "抢先击退或压住绝招",
+    "next": "试在第二轮打破五德",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 36,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "earlyKO"
+    ],
+    "name": "偃旗",
+    "goal": "压住绝招或抢先击退",
+    "next": "试不用传功过阵",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 37,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "lordUlt",
+      "accelerate"
+    ],
+    "name": "拔刺",
+    "goal": "绝招伤及阵主或催出绝招",
+    "next": "试用两招绝技破开针甲",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 38,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "bypass"
+    ],
+    "name": "折穗",
+    "goal": "抢先击退或绕卫打伤阵主",
+    "next": "试在第三轮前打伤五兽",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 39,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "interrupt"
+    ],
+    "name": "托足",
+    "goal": "金钟吸伤或压住绝招",
+    "next": "试为最慢的侠客挡下绝招",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 40,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "lordUlt"
+    ],
+    "name": "剪翼",
+    "goal": "抢先击退或绝招伤及阵主",
+    "next": "试先清上路再打英招",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 41,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "lordUlt"
+    ],
+    "name": "破伏",
+    "goal": "金钟吸伤或绝招伤及阵主",
+    "next": "试用慢手击退孟极",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 42,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "interrupt"
+    ],
+    "name": "截流",
+    "goal": "催出己方或压住敌方绝招",
+    "next": "试让耳鼠无法满怒",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 43,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "absorb"
+    ],
+    "name": "溯流",
+    "goal": "抢先击退或金钟吸伤",
+    "next": "试一轮打伤三名同伴",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 44,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "accelerate"
+    ],
+    "name": "避疫",
+    "goal": "金钟吸伤或催出绝招",
+    "next": "试让主攻摆脱疫痕",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 45,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "accelerate",
+      "interrupt"
+    ],
+    "name": "错音",
+    "goal": "催出己方或压住敌方绝招",
+    "next": "试分三轮连放绝招",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 46,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "earlyKO"
+    ],
+    "name": "登岸",
+    "goal": "金钟吸伤或抢先击退",
+    "next": "试守住四角",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 47,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "absorb",
+      "interrupt"
+    ],
+    "name": "引潮",
+    "goal": "金钟吸伤或压住绝招",
+    "next": "试主动引开化蛇",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 48,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "lordUlt",
+      "interrupt"
+    ],
+    "name": "止鼓",
+    "goal": "绝招伤及阵主或压住绝招",
+    "next": "试用多段绝招击退雷神",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 49,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "earlyKO",
+      "lordUlt"
+    ],
+    "name": "斩龙",
+    "goal": "抢先击退或绝招伤及阵主",
+    "next": "试逐一击退两龙",
+    "threat": "",
+    "rescueRounds": 4
+  },
+  {
+    "id": 50,
+    "version": 1,
+    "highlight": 0,
+    "events": [
+      "interrupt",
+      "accelerate",
+      "lordUlt"
+    ],
+    "name": "平灾",
+    "goal": "截住绝招、催出绝招或绝招伤及阵主",
+    "next": "试在第五轮击退西王母",
+    "threat": "",
+    "rescueRounds": 4
   }
 ]

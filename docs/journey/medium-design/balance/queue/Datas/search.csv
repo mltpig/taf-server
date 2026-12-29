@@ -1,0 +1,6 @@
+##var,id,initialGap,expandGap,buildGapPct
+##type,string,int,int,"(list#sep=|),int"
+##,方案,起始场次差,每次扩场数,双向实装差百分比
+,narrow,3,5,2|3|4
+,expand,5,8,2|3|4
+,front,8,5,2|3|4

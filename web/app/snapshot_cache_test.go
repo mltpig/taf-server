@@ -50,8 +50,11 @@ func TestPVPRedisSnapshots(t *testing.T) {
 	ctx := t.Context()
 	post := testPostClient(t, db, hub)
 	user := post("login", "", object{}, 200)
+	seedFullRoster(t, db, user["uid"].(string))
 	uid, token := user["uid"].(string), user["token"].(string)
-	other := post("login", "", object{}, 200)["token"].(string)
+	otherLogin := post("login", "", object{}, 200)
+	seedFullRoster(t, db, otherLogin["uid"].(string))
+	other := otherLogin["token"].(string)
 	profile := "taf:pvp:" + uid + ":profile"
 	post("pvp/profile", token, object{}, 200)
 	staleProfile := checkSnapshot(t, db, hub, profile, pvpDocumentQuery, uid)
@@ -96,7 +99,9 @@ func TestPVPRedisSnapshots(t *testing.T) {
 	if next.Battle.Round != 2 || bytes.Equal(roomBytes(), expected) {
 		t.Fatal("corrupt room blocked settlement")
 	}
-	cancelToken := post("login", "", object{}, 200)["token"].(string)
+	cancelTokenLogin := post("login", "", object{}, 200)
+	seedFullRoster(t, db, cancelTokenLogin["uid"].(string))
+	cancelToken := cancelTokenLogin["token"].(string)
 	invite := roomFrom(t, post("pvp/create", cancelToken, object{"requestId": randomHex(16)}, 200))
 	post("pvp/leave", cancelToken, pvpLeave(invite.ID, "waiting"), 200)
 	if hub.cache.Exists(ctx, pvpRoomKey(invite.ID)).Val() != 0 {
@@ -109,6 +114,7 @@ func TestSnapshotRepairAfterRedisOutage(t *testing.T) {
 	ctx := t.Context()
 	post := testPostClient(t, db, hub)
 	user := post("login", "", object{}, 200)
+	seedFullRoster(t, db, user["uid"].(string))
 	uid, token := user["uid"].(string), user["token"].(string)
 	key := "taf:jade:" + uid + ":profile"
 	post("jade/profile", token, object{}, 200)

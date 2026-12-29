@@ -19,7 +19,7 @@ trap 'exit 1' HUP INT TERM
 # Reject semantic errors before replacing even one embedded file.
 (cd "$root" && STORY_TABLES_DIR="$tmp" go test -count=1 ./internal/pvp -run '^TestStorySourceTables$')
 if [ "$*" != --check ]; then mkdir -p "$out"; fi
-for name in tbstorybeast tbstorystage tbstorybeastv1 tbstorystagev1 tbrematch; do
+for name in tbstorybeast tbstorystage tbstorybeastv1 tbstorystagev1 tbrematch tbstoryorders tborderrematch; do
     src="$tmp/$name.json"
     dst="$out/$name.json"
     if [ "$*" = --check ]; then

@@ -1,0 +1,8 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbChannel,Channel,true,channel.csv,,one,,六阵规则版本,,
+,TbMedium,Medium,true,medium.csv,id,map,,通灵师候选面板,,
+,TbField,Field,true,field.csv,id,map,,按同一侠客编号关联,,
+,TbSpread,Spread,true,spread.csv,id,map,,群攻整招分摊,,
+,TbReplayTempo,ReplayTempo,true,tempo.csv,id,map,,深渊复刷播放试算,,
+,TbGap,Gap,true,gap.csv,,one,,中高练度差独立对照,,
+,TbLineup,Lineup,true,lineup.csv,id,map,,一处换位对照用实装,,

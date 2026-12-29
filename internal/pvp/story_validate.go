@@ -10,15 +10,23 @@ import (
 // Allowed positive parameters by mechanism. All unused columns must be zero.
 // Damage modifiers are magnitudes, with the sign supplied by the mechanism.
 var storyParams = map[string]string{
+	"grainWard": "ward pct", "reckless": "rage hpPct pct", "breakDrum": "period rage quorum",
+	"stalk": "pct", "winded": "pct", "loneTide": "ward", "gulp": "rage", "readStep": "pct",
+	"moonVeil": "period pct altPct", "dryWind": "period hpPct rage", "nineGates": "pct",
+	"drumline": "rage", "resonance": "ward", "floodmark": "pct",
 	"weakest": "", "fire": "period pct", "rain": "ward", "armor": "pct altPct", "valor": "rage", "drum": "period rage",
 	"hunt": "", "tide": "rage", "dayNight": "pct", "wrath": "rage", "stone": "pct", "cry": "rage",
 	"barrier": "pct", "wounded": "hpPct pct", "spring": "mana", "refraction": "pct altPct", "swallow": "period mana rage", "poison": "rage",
 	"repeat": "", "chorus": "rage", "eclipse": "pct", "echo": "", "drought": "period mana", "flood": "pct",
 	"wail": "rage", "devour": "", "swap": "", "gate": "pct", "insight": "ward", "storm": "ward rage pct",
+	"coil": "pct", "tether": "pct", "scorch": "rage", "twins": "pct", "virtues": "ward pct",
+	"muster": "rage", "quills": "rage", "harvest": "pct", "talon": "pct", "flanks": "pct altPct",
+	"ambush": "pct altPct", "siphon": "rage", "streams": "pct", "blight": "pct", "chime": "mana",
+	"highland": "ward pct", "summons": "", "thunderclap": "rage", "dragons": "pct altPct", "calamities": "pct altPct rage",
 }
 
 func (s *storySnapshot) parameters() map[string]int {
-	return map[string]int{"period": s.Period, "pct": s.Pct, "altPct": s.AltPct, "hpPct": s.HPPct, "rage": s.Rage, "ward": s.Ward, "mana": s.Mana}
+	return map[string]int{"quorum": s.Quorum, "period": s.Period, "pct": s.Pct, "altPct": s.AltPct, "hpPct": s.HPPct, "rage": s.Rage, "ward": s.Ward, "mana": s.Mana}
 }
 
 func (s *storySnapshot) formatHints() error {
@@ -71,13 +79,13 @@ func (s *storySnapshot) validate(r *Rules) error {
 	if !ok {
 		return fmt.Errorf("unknown mechanic %q", s.Key)
 	}
-	limits := map[string]int{"period": r.RoundLimit, "pct": 200, "altPct": 200, "hpPct": 100, "rage": r.RageMax, "ward": 10000, "mana": r.ManaMax}
+	limits := map[string]int{"quorum": teamSize, "period": r.RoundLimit, "pct": 200, "altPct": 200, "hpPct": 100, "rage": r.RageMax, "ward": 10000, "mana": r.ManaMax}
 	switch s.Key {
-	case "stone":
+	case "stone", "streams":
 		limits["pct"] = 99 / (teamSize - 1)
-	case "armor", "eclipse", "gate":
+	case "readStep", "moonVeil", "armor", "eclipse", "gate", "tether", "twins", "flanks", "blight":
 		limits["pct"] = 99
-	case "refraction":
+	case "refraction", "dragons":
 		limits["altPct"] = 99
 	}
 	for k, v := range s.parameters() {
@@ -92,10 +100,13 @@ func (r *Rules) validateStory() error {
 	if storyErr != nil {
 		return storyErr
 	}
+	if orderErr != nil {
+		return orderErr
+	}
 	if legacyErr != nil {
 		return legacyErr
 	}
-	for _, set := range [][]storySnapshot{storyStages, legacyStages} {
+	for _, set := range [][]storySnapshot{storyStages, orderStages, legacyStages} {
 		for i := range set {
 			if err := set[i].validate(r); err != nil {
 				return fmt.Errorf("story v%d stage %d: %w", set[i].Version, i, err)

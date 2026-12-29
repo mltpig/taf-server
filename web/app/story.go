@@ -7,22 +7,24 @@ import (
 	"errors"
 	"time"
 
+	"taf-server/internal/jade"
 	"taf-server/internal/pvp"
 )
 
 // The only exception to sealed orders is an explicitly configured lesson
 // preview. Private rules and the match itself never go on the wire.
 type storyMatch struct {
-	ID       string
-	Stage    int
-	Rules    *pvp.Rules
-	Battle   pvp.Battle
-	Enemy    pvp.Order
-	Deadline int64
-	Misses   int
-	Guide    *storyGuide          `json:",omitempty"`
-	Practice *pvp.Practice        `json:",omitempty"`
-	Review   *pvp.PracticeSummary `json:",omitempty"`
+	ID        string
+	Stage     int
+	Rules     *pvp.Rules
+	Equipment jade.Equipment `json:",omitempty"`
+	Battle    pvp.Battle
+	Enemy     pvp.Order
+	Deadline  int64
+	Misses    int
+	Guide     *storyGuide          `json:",omitempty"`
+	Practice  *pvp.Practice        `json:",omitempty"`
+	Review    *pvp.PracticeSummary `json:",omitempty"`
 }
 
 type storyBook struct {
@@ -37,8 +39,14 @@ type storyBook struct {
 
 var storyStale = problem{409, "主线进度已更新，请同步后重试"}
 
+// The battle snapshot survives disconnects. Credit only the transition
+// into an open field, in the transaction that commits the same round.
+func (s *storyBook) fieldOpen() bool {
+	return s.Match != nil && s.Match.Battle.Channel[0].OpenRound > 0
+}
+
 func (s *storyBook) view(current *pvp.Rules) object {
-	stages, beasts := pvp.StoryStages(), pvp.StoryBeasts()
+	stages, beasts := current.StoryStages(), pvp.StoryBeasts()
 	result := object{"rev": s.Rev, "formation": s.Formation, "stage": s.Stage, "best": s.Best, "stages": stages, "beasts": beasts}
 	if m := s.Match; m != nil {
 		current = m.Rules
@@ -56,6 +64,9 @@ func (s *storyBook) view(current *pvp.Rules) object {
 		result["room"] = object{"id": m.ID, "stage": m.Stage, "rev": s.Rev, "phase": phase, "side": 0,
 			"names": []string{"我方", stages[m.Stage].Name}, "deadline": m.Deadline,
 			"locked": [2]bool{done, true}, "misses": [2]int{m.Misses, 0}, "battle": m.Battle}
+		if m.Equipment != nil {
+			result["room"].(object)["equipped"] = true
+		}
 		if hint := current.StoryForecast(m.Stage, &m.Battle); hint != "" {
 			result["room"].(object)["forecast"] = hint
 		}
@@ -63,7 +74,11 @@ func (s *storyBook) view(current *pvp.Rules) object {
 			result["room"].(object)["review"] = m.Review
 		}
 	}
-	s.showGuidance(result)
+	if current.Automatic() {
+		result["skipped"] = true
+	} else {
+		s.showGuidance(result)
+	}
 	result["rules"] = current.Public()
 	return result
 }
@@ -81,7 +96,12 @@ func (s *storyBook) resolve(order pvp.Order, late bool, base int64) error {
 	} else {
 		m.Misses = 0
 	}
-	if err := m.Rules.ResolveStory(m.Stage, b, [2]pvp.Order{order, m.Enemy}, [2]bool{late, false}); err != nil {
+	// Older matches keep the original unmodified attacks, including after a reconnect.
+	var move func([]pvp.Unit, pvp.Attack, pvp.Move) pvp.Move
+	if m.Equipment != nil {
+		move = m.Equipment.Move
+	}
+	if err := m.Rules.ResolveEquippedStory(m.Stage, b, [2]pvp.Order{order, m.Enemy}, [2]bool{late, false}, move); err != nil {
 		return err
 	}
 	turns := len(b.Rounds)
@@ -105,6 +125,9 @@ func (s *storyBook) resolve(order pvp.Order, late bool, base int64) error {
 // Resolve overdue choices from their original deadlines, even after a restart.
 // An order arriving late must never be applied to the following turn.
 func (s *storyBook) advance(now int64) error {
+	if s.Match != nil && s.Match.Rules.Automatic() {
+		return nil
+	}
 	for m := s.Match; m != nil && m.Battle.Reason == "pending" && !m.paused() && now >= m.Deadline; {
 		if err := s.resolve(pvp.Order{}, true, m.Deadline); err != nil {
 			return err
@@ -169,6 +192,9 @@ func (s *storyBook) apply(op string, in storyInput, rules *pvp.Rules, now int64)
 			return invalid
 		}
 		order := pvp.Order{Skill: *in.Skill, Target: *in.Target}
+		if m.Rules.Automatic() {
+			order = pvp.Order{}
+		}
 		if !m.Rules.ValidOrder(&m.Battle, 0, order) {
 			return problem{400, "灵令、目标或灵力无效"}
 		}
@@ -179,6 +205,9 @@ func (s *storyBook) apply(op string, in storyInput, rules *pvp.Rules, now int64)
 	}
 	if op == "save" {
 		f := pvp.Formation{Team: in.Team, Cells: in.Cells, Spirit: int(in.Spirit)}
+		if f.Spirit == 0 && rules.Automatic() {
+			f.Spirit = rules.Default.Spirit
+		}
 		if f.Spirit == 0 || !rules.ValidFormation(f) {
 			return problem{400, "布阵或守护无效"}
 		}
@@ -208,6 +237,9 @@ func (s *storyBook) apply(op string, in storyInput, rules *pvp.Rules, now int64)
 	}
 	s.Match = &storyMatch{ID: randomHex(16), Rules: rules, Stage: s.Stage, Battle: b,
 		Deadline: now + int64(rules.FirstMs), Enemy: rules.StoryOrder(s.Stage, &b)}
+	if rules.Automatic() {
+		return nil
+	}
 	s.Match.Practice, err = pvp.NewPractice(s.Stage, s.Formation)
 	if err != nil {
 		return err
@@ -235,6 +267,13 @@ func storyLoad(r request, tx *sql.Tx, c *snapshotCache, key string, rules *pvp.R
 		return nil, errors.New("invalid story snapshot")
 	}
 	if m := s.Match; m != nil {
+		if m.Equipment != nil {
+			for _, u := range m.Battle.Units {
+				if u.ID > 0 && m.Equipment[u.ID] == nil {
+					return nil, errors.New("incomplete story equipment")
+				}
+			}
+		}
 		if m.Rules, err = m.Rules.RestoreStory(m.Stage); err != nil {
 			return nil, err
 		}
@@ -263,6 +302,26 @@ func storyReceipt(r request, tx *sql.Tx, op string, in storyInput) (bool, error)
 	return true, nil
 }
 
+// Freeze only the deployed heroes on a new run. The story lineup is
+// independent of the hunt lineup. Borrowed heroes keep their base stats.
+func (a *api) startStory(j *jadeTx, s *storyBook, in storyInput, now int64) error {
+	team := s.Formation.Team
+	if err := s.apply("start", in, a.pvp.WithGrowth(team, j.owner.BonusBP), now); err != nil {
+		return err
+	}
+	kits, err := j.equippedBonuses(a.jade)
+	if err != nil {
+		return err
+	}
+	for _, id := range team {
+		if !j.owner.Owns(id) {
+			delete(kits, id)
+		}
+	}
+	s.Match.Equipment = a.jade.FreezeEquipment(team, kits)
+	return nil
+}
+
 func (a *api) storyRoute(op string) func(request) (object, error) {
 	return func(r request) (object, error) {
 		var in storyInput
@@ -272,11 +331,17 @@ func (a *api) storyRoute(op string) func(request) (object, error) {
 			return nil, invalid
 		}
 		return a.withSnapshots(r, func(tx *sql.Tx, c *snapshotCache) (object, error) {
+			owner, err := a.rosterFor(r, tx)
+			if err != nil {
+				return nil, err
+			}
 			key := "taf:story:" + r.uid + ":profile"
 			s, err := storyLoad(r, tx, c, key, a.pvp)
 			if err != nil {
 				return nil, err
 			}
+			wasPlaying := s.Match != nil && s.Match.Battle.Reason == "pending"
+			fieldWasOpen := s.fieldOpen()
 			rev := s.Rev
 			if rev == 0 {
 				s.Rev = 1
@@ -297,7 +362,28 @@ func (a *api) storyRoute(op string) func(request) (object, error) {
 					// Return the timed-out round instead of rolling the
 					// automatic action back or charging an extra command.
 					if s.Rev == rev {
-						if err = s.apply(op, in, a.pvp, now); err != nil {
+						if op == "start" || op == "save" {
+							team := s.Formation.Team
+							if op == "save" {
+								if a.pvp.TooManyMediums(in.Team) {
+									return nil, mediumLimit
+								}
+								if !a.pvp.ValidFormation(pvp.Formation{Team: in.Team, Cells: in.Cells, Spirit: int(in.Spirit)}) {
+									return nil, invalid
+								}
+								team = in.Team
+							}
+							if !storyOwned(owner, team) {
+								return nil, problem{409, "主线仅可借一位侠客，或使用原教学阵容"}
+							}
+						}
+						if op == "start" && a.pvp.Automatic() {
+							j := jadeTx{request: r, Tx: tx, snapshotCache: c, owner: owner}
+							err = a.startStory(&j, s, in, now)
+						} else {
+							err = s.apply(op, in, a.pvp, now)
+						}
+						if err != nil {
 							return nil, err
 						}
 						s.Rev++
@@ -318,6 +404,16 @@ func (a *api) storyRoute(op string) func(request) (object, error) {
 					return nil, err
 				}
 				c.put(key, raw)
+				if wasPlaying && !fieldWasOpen && s.fieldOpen() {
+					if err = a.countWeekly(r, tx, "channel"); err != nil {
+						return nil, err
+					}
+				}
+				if m := s.Match; wasPlaying && m != nil && m.Battle.Reason != "pending" && m.Battle.Winner == 0 {
+					if err = a.countWeekly(r, tx, "story"); err != nil {
+						return nil, err
+					}
+				}
 			}
 			return s.view(a.pvp), nil
 		})

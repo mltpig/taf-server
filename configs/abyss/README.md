@@ -1,17 +1,19 @@
 # 五人深渊
 
+[寒江潮甲](Datas/tide.csv)负责怒潮门槛、接力路线、格挡连守、减伤和增伤。配表顺序、战报与样本见[寒江破阵交接](../../docs/journey/tide.md)。
+
 [猎首表](Datas/boss.csv) 只维护五人深渊的推荐阵容、站位、提示和首领攻击倍率。区域编号从 1 开始，与协议中的 `region + 1` 相同。每行五个侠客编号一一对应五个不同格下标，格下标范围为 0 到 8。阵位显示编号由[约战阵位表](../pvp/Datas/formation.csv)提供，前卫在格下标 5 对应的 1 号位护卫。末列依次为浅渊、幽渊、极渊攻击百分比。各档气血、掉落和魂玉配置不随此表改变。
 
 - 侠客速度、技能、首领形象和动作来自[深渊公共表](../jade/Datas)。[约战表](../pvp/Datas)定义基础伤害、侠客修正、怒气、护卫、被动、格挡、暴击和回合上限。改共享规则同时影响两种模式。调整首领强度只改本表。
 - [五人战斗](../../internal/jade/five.go)调用[共享行动队列](../../internal/pvp/encounter.go)。首领普攻基数取 enemy.normal，绝技整招基数取 enemy.damage × enemy.beats，二者先乘本区本档百分比。格挡与护卫减伤相乘。英雄携带的点睛加成、追击、合招和墨影在深渊生效。
 - 深渊不选守护、不使用战术或灵令、没有破势门槛。每招首次命中时同步一次势。多段、墨影、追击与合招不增加第二次行动或受击回怒。
 
-从服务端根目录执行以下命令，环境变量 `LUBAN_HOME` 指向含 `runtime/dotnet` 与 `Luban/Luban.dll` 的工具目录。生成器只写 `internal/jade/luban/tbhunt.json`。生成后重新编译服务端，客户端从 `jade/profile.five` 读取。
+从服务端根目录执行以下命令，环境变量 `LUBAN_HOME` 指向含 `runtime/dotnet` 与 `Luban/Luban.dll` 的工具目录。生成器只写 `internal/jade/luban/tbhunt.json` 与 `internal/jade/luban/tbtide.json`。生成后重新编译服务端，客户端从 `jade/profile.five` 读取。
 
 ```sh
 ./scripts/generate-abyss.sh
 ./scripts/generate-abyss.sh --check
-go test -count=1 -run 'TestFive|TestHuntBalance' -v ./internal/jade
+go test -count=1 -run 'TestFive|TestHuntBalance|TestHanjiangJourney|TestTide' -v ./internal/jade
 ```
 
 ## 难度回归
@@ -20,7 +22,7 @@ go test -count=1 -run 'TestFive|TestHuntBalance' -v ./internal/jade
 
 | 首领 | 浅渊 | 幽渊 | 极渊 |
 |---|---|---|---|
-| 共工 | 400 / 400 / 400 / 400 | 339 / 386 / 400 / 400 | 0 / 14 / 149 / 335 |
+| 共工 | 400 / 400 / 400 / 400 | 366 / 380 / 400 / 400 | 4 / 36 / 189 / 310 |
 | 毕方 | 400 / 400 / 400 / 400 | 339 / 386 / 400 / 400 | 0 / 14 / 149 / 335 |
 | 夔牛 | 400 / 400 / 400 / 400 | 216 / 295 / 386 / 400 | 0 / 2 / 117 / 320 |
 | 刑天 | 400 / 400 / 400 / 400 | 192 / 272 / 381 / 400 | 0 / 2 / 117 / 320 |

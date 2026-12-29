@@ -51,13 +51,20 @@ async function guest() {
 
 // Keep full public state checks across requests. Never log tokens or guest keys.
 const a = await guest(), other = await guest()
-const initialPvP = await a('pvp/profile')
-const initialJade = await a('jade/profile')
+let initialPvP = await a('pvp/profile')
+let initialJade = await a('jade/profile')
+const newcomer = await a('roster/profile')
+assert.equal(newcomer.profile.counted,3)
+assert.equal("legacy" in newcomer.profile,false)
+assert.equal(initialPvP.canDuel,false)
+assert.equal(initialJade.canHunt,false)
+await a('pvp/create',payload(),409)
+await a('jade/start',payload({region:0,tier:0,loadoutRev:initialJade.profile.loadout.rev}),409)
 let story = await a('story/profile')
 const originalFormation = story.formation
 assert.equal(story.stage,0)
 assert.deepEqual(story.best,[])
-assert.equal(story.stages.length,30)
+assert.equal(story.stages.length,50)
 assert.equal(story.rules.roundLimit,20)
 assert.equal(story.goal.entry,'start')
 assert.equal(initialJade.first.status,'locked')
@@ -192,7 +199,46 @@ async function play(stage) {
         assert.deepEqual((await a('story/practice',{id:entry.id,rev:entry.rev,round:2})).comparison.original.log,archive.turn)
     }
 }
-for (let i=0;i<3;i++) await play(i)
+async function recruit(){
+    let {profile:p,rules:r,weekTasks}=await a('roster/profile')
+    const weekly=weekTasks.reduce((n,t,i)=>n+(p.paid[i]?t.tickets:0),0)
+    assert.ok(p.first && p.tickets===r.firstTickets+weekly && p.counted===3)
+    const act=async (op,fields={})=>{
+        const cmd=payload({rev:p.rev,op,...fields})
+        const res=await a('roster/action',cmd)
+        unchanged(res,await a('roster/action',cmd),'No duplicate roster '+op)
+        p=res.profile
+        return res
+    }
+    await act('signin')
+    assert.ok(p.counted===4 && !r.starters.includes(p.signin))
+    await a('roster/action',payload({op:'signin',rev:p.rev}),409)
+    const drawn=await act('draw',{count:r.batch})
+    assert.ok(p.firstChoice && p.choices===1 && p.wishes===1 && drawn.results[9].kind==='choice')
+    await a('roster/action',payload({op:'choose',rev:p.rev,id:10001}),409)
+    const id=[...r.storySupport,...r.pool].find(id=>!p.heroes[id].stars && p.heroes[id].shards<r.compose)
+    await act('choose',{id})
+    await act('wish',{id:10001})
+    // Random shards can leave enough for more than one star. Take exactly five steps.
+    for(let i=0;i<r.steps;i++) await act('train',{id:10001,count:1})
+    assert.equal(p.heroes[10001].bonusBP,200)
+    assert.equal(p.heroes[10001].stars,2)
+    assert.ok(p.counted>=5)
+    await a.login()
+    assert.deepEqual((await a('roster/profile')).profile,p)
+    initialPvP=await a('pvp/profile')
+    initialJade=await a('jade/profile')
+    assert.ok(initialPvP.canDuel && initialJade.canHunt)
+    assert.ok(initialJade.profile.loadout.team.every(id=>p.heroes[id].stars))
+    log('Three starters, delayed sign-in, second stage tickets, select and train',p.counted)
+}
+for (let i=0;i<3;i++) {
+    await play(i)
+    if (i===1) await recruit()
+}
+
+const shen=initialJade.five.heroes.find(u=>u.id===10001)
+const grown=n=>Math.round(n*102/100)
 
 async function hunt(prof, rule, index) {
     const fields = {loadoutRev:prof.loadout.rev, region:rule.region,tier:rule.tier}
@@ -200,6 +246,11 @@ async function hunt(prof, rule, index) {
     const startCmd = payload(fields)
     const opened = await a('jade/start',startCmd)
     const b = opened.battle
+    assert.equal(b.units.find(u=>u.id===shen.id).hp,grown(shen.maxHp))
+    const first=b.events.find(e=>e.hero===shen.id && e.round===1)
+    const gear=opened.bonuses?.[shen.id] ?? (await a('jade/profile')).bonuses[shen.id]
+    assert.ok(gear.stats.attack>0)
+    assert.equal(first.hits[0].damage,Math.round(grown(shen.normalDamage)*(1+gear.stats.attack)))
     assert.ok(b.win,'Recommended lineup failed the first hunt')
     assert.ok(b.durationMs>0 && b.durationMs<60000)
     assert.deepEqual(b.team,prof.loadout.team)
@@ -244,7 +295,8 @@ async function hunt(prof, rule, index) {
 async function jadeDetour(){
     unchanged(initialJade,await a('jade/profile'),'Initial stage clears left jade intact')
     const rule=initialJade.first.rule
-    const team=pick(initialJade.five.regions[rule.region],'team','cells')
+    const team=structuredClone(pick(initialJade.profile.loadout,'team','cells'))
+    ;[team.cells[0],team.cells[1]]=[team.cells[1],team.cells[0]]
     const change=payload({...team,rev:initialJade.profile.loadout.rev})
     const lineup=await a('jade/loadout',change)
     assert.deepEqual(pick(lineup.profile.loadout,'team','cells'),team)
@@ -283,6 +335,7 @@ async function rematch(jade) {
         book=await a('jade/rematch/start',start)
         assert.equal(book.difficulty.length,original.length)
         const scale=book.difficulty[0]
+        assert.equal(book.room.battle.units.find(u=>u.id===shen.id).maxHp,grown(shen.maxHp))
         assert.ok(scale.hpPct>100 && scale.damagePct>=100)
         for(const unit of book.room.battle.units.filter(u=>u.id<0)){
             const foe=opening.units.find(u=>u.id===unit.id)
@@ -303,6 +356,14 @@ async function rematch(jade) {
         const b=book.room.battle
         assert.equal(b.winner,0,'Equipped stage 1')
         assert.ok(jadeHits(b).length>0)
+        const strike=b.rounds[0].events.find(e=>e.hero===shen.id)
+        assert.equal(strike.kind,'normal')
+        const power=Math.round(grown(shen.normalDamage)*(1+jade.bonuses[shen.id].stats.attack))
+        const guard=strike.guard ? 100-book.rules.guardPct : 100
+        const block=strike.block ? 100-book.rules.blockReductionPct : 100
+        const crit=strike.crit ? book.rules.critDamagePct : 100
+        const first=strike.hits[0]
+        assert.equal(first.damage+(first.absorbed??0),Math.round(power*guard*block*crit/1e6))
         assert.equal(book.dust,n===0 ? book.rewardDust:0)
         assert.ok(book.best[0]>0 && book.best.slice(1).every(x=>!x))
         stats.rematch.push({turns:b.rounds.length,procs:jadeHits(b).length,dust:book.dust})

@@ -1,0 +1,3 @@
+##var,full_name,value_type,read_schema_from_file,input,index,mode,group,comment,tags,output
+,TbHudLayout,HudLayout,true,layout.csv,minWidth,map,,按画布的 CSS 宽度选择信息密度,,
+,TbHudCue,HudCue,true,cue.csv,,one,,六阵战报信息层表现,,

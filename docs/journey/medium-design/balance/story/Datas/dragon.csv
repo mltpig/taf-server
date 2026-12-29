@@ -1,0 +1,4 @@
+##var,stage,attackPct,guardPct
+##type,int,int,int
+##,界面阵号,应龙在场祝融增伤百分比,烛龙在场祝融减伤百分比
+,49,10,15

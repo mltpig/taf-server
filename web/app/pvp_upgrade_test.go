@@ -5,7 +5,9 @@ import (
 	"reflect"
 	"testing"
 
+	"taf-server/internal/jade"
 	"taf-server/internal/pvp"
+	"taf-server/internal/roster"
 )
 
 func TestPVPTwelvePassiveRoomAfterUpgrade(t *testing.T) {
@@ -16,6 +18,7 @@ func TestPVPTwelvePassiveRoomAfterUpgrade(t *testing.T) {
 	// Field all seven formerly unskilled heroes, including mirrored copies.
 	teams := [2][]int{{10004, 10011, 10017, 10021, 10024}, {10004, 10011, 10017, 10025, 10029}}
 	for side, token := range tokens {
+		seedFullRoster(t, db, users[side]["uid"].(string))
 		post("pvp/save", token, object{"requestId": randomHex(16), "team": teams[side], "cells": []int{2, 5, 8, 0, 6}, "spirit": 4}, 200)
 	}
 
@@ -32,7 +35,11 @@ func TestPVPTwelvePassiveRoomAfterUpgrade(t *testing.T) {
 		h.MaxHP, h.HP = hp*110/100, hp*110/100
 		previous.Heroes[id] = h
 	}
-	old := api{db: db, pvp: previous}
+	tables, err := jade.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := api{db: db, pvp: previous, jade: tables}
 	before := func(side int, op string, input object) roomView {
 		t.Helper()
 		body, err := json.Marshal(input)
@@ -58,7 +65,12 @@ func TestPVPTwelvePassiveRoomAfterUpgrade(t *testing.T) {
 		room := roomFrom(t, data)
 		var table struct{ Heroes []pvp.Unit }
 		raw, err := json.Marshal(data["rules"])
-		if err != nil || json.Unmarshal(raw, &table) != nil || len(table.Heroes) != 19 || len(room.Battle.Units) != 10 {
+		want := len(roster.Config().Pool)
+		if legacy {
+			want = len(previous.Heroes)
+		}
+		if err != nil || json.Unmarshal(raw, &table) != nil || len(table.Heroes) != want || len(room.Battle.Units) != 10 ||
+			(room.Battle.Tactics == nil) != legacy {
 			t.Fatal("incomplete roster")
 		}
 		for _, u := range append(table.Heroes, room.Battle.Units...) {

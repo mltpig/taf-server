@@ -1,27 +1,47 @@
 [
   {
     "untilStage": 6,
-    "hpPct": 140,
-    "damagePct": 115
+    "hpPct": 115,
+    "damagePct": 105
   },
   {
     "untilStage": 12,
-    "hpPct": 150,
-    "damagePct": 120
+    "hpPct": 120,
+    "damagePct": 106
   },
   {
     "untilStage": 18,
-    "hpPct": 175,
-    "damagePct": 125
+    "hpPct": 124,
+    "damagePct": 108
   },
   {
     "untilStage": 24,
-    "hpPct": 220,
-    "damagePct": 140
+    "hpPct": 128,
+    "damagePct": 110
   },
   {
     "untilStage": 30,
-    "hpPct": 265,
-    "damagePct": 155
+    "hpPct": 132,
+    "damagePct": 112
+  },
+  {
+    "untilStage": 35,
+    "hpPct": 136,
+    "damagePct": 114
+  },
+  {
+    "untilStage": 40,
+    "hpPct": 140,
+    "damagePct": 116
+  },
+  {
+    "untilStage": 45,
+    "hpPct": 144,
+    "damagePct": 118
+  },
+  {
+    "untilStage": 50,
+    "hpPct": 148,
+    "damagePct": 120
   }
 ]

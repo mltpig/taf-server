@@ -83,7 +83,7 @@ func readPreview(t *testing.T, post func(string, string, object, int) object, to
 
 func TestFormationPreviewIndependentSaves(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	user := post("login", "", object{}, 200)
 	token := user["token"].(string)
 	other := post("login", "", object{}, 200)["token"].(string)
@@ -126,7 +126,7 @@ func TestFormationPreviewIndependentSaves(t *testing.T) {
 
 func TestFormationPreviewQueueAndRoomDeadline(t *testing.T) {
 	db := testDatabase(t)
-	post := testPostClient(t, db, nil)
+	post := duelTestClient(t, db)
 	ctx := t.Context()
 	left, right := post("login", "", object{}, 200), post("login", "", object{}, 200)
 	token := left["token"].(string)
@@ -205,5 +205,53 @@ func TestFormationPreviewStoryDeadline(t *testing.T) {
 	}
 	if next := post("story/profile", token, object{}, 200); next["rev"].(float64) <= float64(book.Rev) {
 		t.Fatal("real profile did not process the timeout")
+	}
+}
+
+func TestFormationPreviewAfterRecruitment(t *testing.T) {
+	db := testDatabase(t)
+	post := testPostClient(t, db, nil)
+	u := post("login", "", object{}, 200)
+	token, uid := u["token"].(string), u["uid"].(string)
+	ctx := t.Context()
+	snapshot := func() string {
+		t.Helper()
+		var raw string
+		if err := db.QueryRowContext(ctx, `SELECT JSON_ARRAY(r.snapshot,p.formation,CONVERT(j.snapshot USING utf8mb4))
+			FROM players u LEFT JOIN roster_profiles r ON r.uid=u.uid LEFT JOIN pvp_profiles p ON p.uid=u.uid
+			LEFT JOIN jade_profiles j ON j.uid=u.uid WHERE u.uid=?`, uid).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		return raw
+	}
+	before := snapshot()
+	template := readPreview(t, post, token, "jade")
+	readPreview(t, post, token, "pvp")
+	story := readPreview(t, post, token, "story")
+	if snapshot() != before {
+		t.Fatal("preview created a roster or mode profile")
+	}
+	j := post("jade/profile", token, object{}, 200)
+	if j["canHunt"] != true {
+		t.Fatal("starter party should be ready without recruiting")
+	}
+	// Extra recruits must not displace the original five, even when the
+	// PvP profile has never been created.
+	if _, err := db.ExecContext(ctx, `UPDATE roster_profiles SET snapshot=JSON_SET(snapshot,
+		'$.heroes."10003".stars',1,'$.heroes."10004".stars',1) WHERE uid=?`, uid); err != nil {
+		t.Fatal(err)
+	}
+	before = snapshot()
+	jadeTeam := readPreview(t, post, token, "jade")
+	duelTeam := readPreview(t, post, token, "pvp")
+	if !reflect.DeepEqual(jadeTeam, template) || !reflect.DeepEqual(jadeTeam["team"], duelTeam["team"]) ||
+		!reflect.DeepEqual(story, readPreview(t, post, token, "story")) || snapshot() != before {
+		t.Fatal("preview displaced owned starters or wrote a save")
+	}
+	actualJade := post("jade/profile", token, object{}, 200)["profile"].(map[string]any)["loadout"].(map[string]any)
+	delete(actualJade, "rev")
+	actualDuel := post("pvp/profile", token, object{}, 200)["formation"]
+	if !reflect.DeepEqual(jadeTeam, actualJade) || !reflect.DeepEqual(duelTeam, actualDuel) {
+		t.Fatal("preview disagrees with newly opened source profile")
 	}
 }

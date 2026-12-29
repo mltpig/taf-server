@@ -1,0 +1,7 @@
+##var,id,order,wind,loft,holdMs,returnAt,glintMs,trail,edgePad,accent
+##type,string,int,double,int,int,double,int,int,double,string
+##,片名,带符号侠客独立普攻顺序（绝招为零）,起步占前摇,步高,命中定姿毫秒,归位起点比例,剑光余韵毫秒,剑光长度,穿越后镜头边缘留白像素,辅色
+,sweep,1,0.4,11,58,0.3,172,161,0,#ff583c
+,rise,2,0.34,6,42,0.42,190,134,0,#ff9551
+,thrust,3,0.53,7,70,0.25,158,203,0,#ffc668
+,rain,0,0.65,14,32,0.39,154,213,5,#ff4134

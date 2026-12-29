@@ -32,20 +32,19 @@ func TestStorySourceTables(t *testing.T) {
 		d.DisallowUnknownFields()
 		return d.Decode(v)
 	}
-	if _, err := readRematch(read); err != nil {
-		t.Fatal(err)
+	for _, table := range []string{"tbrematch", "tborderrematch"} {
+		if _, err := readRematch(read, table); err != nil {
+			t.Fatal(err)
+		}
 	}
-	for _, v := range []struct {
-		suffix  string
-		version int
-	}{{"", 2}, {"v1", 1}} {
-		stages, err := readStory(read, v.suffix, v.version)
+	for _, source := range []storySource{liveStory, orderStory, legacyStory} {
+		stages, err := readStory(read, source)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for i := range stages {
 			if err := stages[i].validate(r); err != nil {
-				t.Fatalf("story v%d stage %d: %v", v.version, i, err)
+				t.Fatalf("story %s stage %d: %v", source, i, err)
 			}
 		}
 	}
@@ -59,9 +58,27 @@ func TestStoryRejectsBrokenTables(t *testing.T) {
 				return fmt.Errorf("%s: %w", file, os.ErrNotExist)
 			}
 			return load(file, v)
-		}, "", 2)
+		}, liveStory)
 		if !errors.Is(err, os.ErrNotExist) || !strings.Contains(err.Error(), name) {
 			t.Fatal("missing file ignored", name)
+		}
+	}
+	for _, fail := range []string{"missing", "duplicate"} {
+		_, err := readStory(func(file string, v any) error {
+			if err := load(file, v); err != nil {
+				return err
+			}
+			if rows, ok := v.(*[]storyOrderStrength); ok {
+				if fail == "missing" {
+					*rows = (*rows)[1:]
+				} else {
+					(*rows)[1].ID = (*rows)[0].ID
+				}
+			}
+			return nil
+		}, orderStory)
+		if err == nil {
+			t.Fatalf("accepted %s command strength", fail)
 		}
 	}
 	for name, breakRow := range map[string]func(*storyRow){
@@ -80,7 +97,7 @@ func TestStoryRejectsBrokenTables(t *testing.T) {
 				breakRow(&(*rows)[1])
 			}
 			return nil
-		}, "", 2)
+		}, liveStory)
 		if err == nil {
 			t.Fatalf("accepted %s", name)
 		}
@@ -94,6 +111,9 @@ func TestStoryRejectsBrokenTables(t *testing.T) {
 		"unknown spirit":      func(s *storySnapshot) { s.Spirit = 12345 },
 		"unknown passive":     func(s *storySnapshot) { s.Beasts[0].PassiveHero = 0 },
 		"bad rage":            func(s *storySnapshot) { s.LordRage = r.RageMax + 1 },
+		"impossible quorum":   func(s *storySnapshot) { s.Quorum = teamSize + 1 },
+		"missing quorum":      func(s *storySnapshot) { s.Quorum = 0 },
+		"wrong phase":         func(s *storySnapshot) { s.Forecast = "wait|{remaining}|interrupted" },
 		"bad speed":           func(s *storySnapshot) { s.Beasts[0].Speed = 0 },
 		"unknown key":         func(s *storySnapshot) { s.Key = "thunder" },
 		"zero period":         func(s *storySnapshot) { s.Period = 0 },
@@ -108,6 +128,49 @@ func TestStoryRejectsBrokenTables(t *testing.T) {
 		if err := row.validate(r); err == nil {
 			t.Fatalf("accepted %s", name)
 		}
+	}
+}
+
+func TestStoryAutomaticOpening(t *testing.T) {
+	base := rules(t)
+	live, err := base.WithMediums()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for stage, level := range live.StoryStages() {
+		r, err := live.ForStory(stage)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := r.Story
+		if s.InitialRage != 50 || s.LordRage != 50 || s.StoryStage != level {
+			t.Fatalf("%s: expected 50 base rage for lord and companions", level.Name)
+		}
+		b, err := r.StartStory(stage, r.Default)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// The first round opens immediately after deployment. Harmonic allies
+		// and the siphoning lord still receive their configured round-one gains.
+		for i, u := range b.Units[teamSize:] {
+			want := 50
+			switch {
+			case s.Key == "chorus" && i != 0 && u.Cell/width == s.Cells[0]/width:
+				want += s.Rage
+			case s.Key == "siphon" && i == 0:
+				highest := 0
+				for _, id := range r.Default.Team {
+					highest = max(highest, r.Heroes[id].Rage)
+				}
+				want += min(highest, s.Rage)
+			}
+			if u.Rage != want {
+				t.Fatalf("%s %s: got %d opening rage, want %d", level.Name, u.Name, u.Rage, want)
+			}
+		}
+	}
+	if !strings.Contains(live.StoryStages()[9].Hint, "50怒") || !strings.Contains(base.StoryStages()[9].Hint, "40怒") {
+		t.Fatal("lord rage hints do not match the active mode")
 	}
 }
 

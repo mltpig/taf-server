@@ -1,0 +1,4 @@
+##var,minLength,maxLength
+##type,int,int
+##,账号最短长度,账号最长长度
+,2,24

@@ -13,12 +13,14 @@ import (
 )
 
 func (a *api) registerArena(v1 http.Router) error {
+	// Lessons use the same combat engine and orders as live duels.
+	// Their opponents and starting positions come from the lesson tables.
 	tables, err := arena.Load(a.pvp)
 	if err != nil {
 		return err
 	}
 	for _, op := range []string{"profile", "save", "create", "join", "order", "leave",
-		"drill", "drillOrder", "drillNext", "drillRetry", "drillReset", "match", "cancel", "record"} {
+		"again", "adjust", "drill", "drillOrder", "drillNext", "drillRetry", "drillReset", "match", "cancel", "record"} {
 		v1.Post("/pvp/"+op, a.handle(true, a.duelRoute(op, tables)))
 	}
 	return nil
@@ -51,6 +53,8 @@ func (p *pvpTx) command(op string, in pvpInput, tables *arena.Tables) (object, e
 	drill := strings.HasPrefix(op, "drill")
 	if !retry {
 		switch {
+		case op == "again" || op == "adjust":
+			err = p.runback(op, in)
 		case op == "cancel":
 			if p.queue == nil || p.queue.ID != in.ID {
 				return nil, duelStale
@@ -79,6 +83,7 @@ func (p *pvpTx) command(op string, in pvpInput, tables *arena.Tables) (object, e
 		}
 	}
 	data["formation"] = p.formation
+	p.showRoster(data)
 	rules := p.rules
 	if p.room == nil && p.queue == nil {
 		switch {
@@ -109,7 +114,9 @@ func (p *pvpTx) command(op string, in pvpInput, tables *arena.Tables) (object, e
 				if m == nil || m.side(p.uid) < 0 || m.phase() != "done" || len(m.Battle.Rounds) == 0 {
 					return nil, duelNotFound
 				}
-				data["room"], data["archive"], rules = m.view(p.uid), true, m.Rules
+				view := m.view(p.uid)
+				delete(view, "again")
+				data["room"], data["archive"], rules = view, true, m.Rules
 			}
 		}
 	} else if p.room != nil {
@@ -144,8 +151,24 @@ func (p *pvpTx) practice(op string, in pvpInput, tables *arena.Tables, retry boo
 			return nil, err
 		}
 	} else {
-		if json.Unmarshal(raw, &d.Drill) != nil || d.Drill == nil || d.Drill.Validate() != nil {
-			return nil, problem{422, "演练存档不兼容，可重新开始演练"}
+		incompatible := problem{422, "演练存档不兼容，可重新开始演练"}
+		if json.Unmarshal(raw, &d.Drill) != nil || d.Drill == nil {
+			return nil, incompatible
+		}
+		if d.Drill.Version == 1 {
+			// Never apply an old command to a different set of orders. Re-enter
+			// (or replay a receipt) to migrate once, without weekly credit.
+			d.Drill, err = tables.Upgrade(d.Drill)
+			if err != nil {
+				return nil, incompatible
+			}
+			if !retry && op != "drill" {
+				return nil, duelStale
+			}
+			return p.saveDrill(&d)
+		}
+		if d.Drill.Validate() != nil {
+			return nil, incompatible
 		}
 		if retry || op == "drill" {
 			return &d, nil
@@ -155,7 +178,10 @@ func (p *pvpTx) practice(op string, in pvpInput, tables *arena.Tables, retry boo
 			if in.Skill == nil {
 				return nil, invalid
 			}
-			err = d.Drill.Order(pvp.Order{Skill: *in.Skill, Target: in.Target})
+			err = d.Drill.Order(pvp.Order{Skill: *in.Skill, Target: *in.Target})
+			if err == nil && d.Drill.Previous == nil {
+				err = p.api.countWeekly(p.request, p.Tx, "arena")
+			}
 		case "drillNext":
 			err = d.Drill.Next()
 		case "drillRetry":
@@ -173,12 +199,16 @@ func (p *pvpTx) practice(op string, in pvpInput, tables *arena.Tables, retry boo
 			return nil, err
 		}
 	}
-	raw, err = json.Marshal(d.Drill)
+	return p.saveDrill(&d)
+}
+
+func (p *pvpTx) saveDrill(d *drillState) (*drillState, error) {
+	raw, err := json.Marshal(d.Drill)
 	if err != nil {
 		return nil, err
 	}
 	d.Rev++
 	_, err = p.ExecContext(p, `INSERT INTO arena_drills(uid,id,rev,snapshot) VALUES(?,?,?,COMPRESS(?)) AS new
         ON DUPLICATE KEY UPDATE id=new.id,rev=new.rev,snapshot=new.snapshot`, p.uid, d.ID, d.Rev, raw)
-	return &d, err
+	return d, err
 }

@@ -1,0 +1,24 @@
+[
+  {
+    "id": 10034,
+    "name": "江听澜",
+    "profession": "medium",
+    "professionName": "通灵师",
+    "role": "ranged",
+    "hp": 1800,
+    "rage": 20,
+    "speed": 138,
+    "normalName": "听潮",
+    "normal": 1.1,
+    "ultimate": "万川归海",
+    "damage": 0.7,
+    "beats": 3,
+    "fx": "tide",
+    "spirit": "回潮阵",
+    "act": 8,
+    "guard": 8,
+    "threshold": 100,
+    "shieldPct": 8,
+    "awakenMs": 1800
+  }
+]

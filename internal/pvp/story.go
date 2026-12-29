@@ -53,6 +53,9 @@ func (r *Rules) StartStory(stage int, f Formation) (Battle, error) {
 // Persist it privately before accepting the player's order. Ties follow the
 // displayed seat number, regardless of the order in which heroes were saved.
 func (r *Rules) StoryOrder(stage int, b *Battle) Order {
+	if r.Automatic() {
+		return Order{}
+	}
 	s := r.story(stage)
 	if s == nil || b == nil || b.Reason != "pending" || s.Opening == "hold" && b.Round == 1 {
 		return Order{}
