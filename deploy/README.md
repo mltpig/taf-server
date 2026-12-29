@@ -18,7 +18,9 @@
   stage=$(mktemp -d)
   trap 'rm -rf "$stage"' EXIT
   stage=$(cd "$stage" && pwd -P)
-  sh ../ta/scripts/build-online.sh "$stage"
+  python3 -m venv "$stage/web-tools"
+  "$stage/web-tools/bin/python" -m pip install -r ../ta/scripts/web-requirements.txt
+  PYTHON="$stage/web-tools/bin/python" sh ../ta/scripts/build-online.sh "$stage"
   npm install --no-audit --no-fund --prefix "$stage/tools" sharp@0.35.5
   NODE_PATH="$stage/tools/node_modules" node deploy/web-textures.cjs "$stage/web-mobile"
   mkdir "$stage/image"
@@ -31,6 +33,8 @@
 ```
 
 Web 构建时使用 Node.js 22.12+，在全新的导出目录为大于 100 KiB 的 PNG 生成 WebP 副本。保留原图和分辨率，使用有损颜色压缩及无损透明通道。Nginx 根据浏览器能力选择文件，副本不存在时返回原图。不要把旧版本的 WebP 文件留在新目录中。调试深渊加载时检查两段进度、实际出招和图片响应的 Content-Type。
+
+Creator 为资源路径加上内容版本号。入口 HTML 和无版本文件每次校验，带版本的文件可缓存一年。保留构建生成的 `.gz`、`.woff2` 及对应原文件，使用支持 `gzip_static` 的 Nginx。发布时先上线所有新资源，最后切换入口，保留上一版资源供已打开的页面使用。验证时分别用全新浏览器和普通刷新检查，确认登录框可用、版本化脚本命中缓存、关卡表在进入战场时可用。
 
 ## 更新已有部署
 
