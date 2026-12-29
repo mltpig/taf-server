@@ -19,6 +19,8 @@
   trap 'rm -rf "$stage"' EXIT
   stage=$(cd "$stage" && pwd -P)
   sh ../ta/scripts/build-online.sh "$stage"
+  npm install --no-audit --no-fund --prefix "$stage/tools" sharp@0.35.5
+  NODE_PATH="$stage/tools/node_modules" node deploy/web-textures.cjs "$stage/web-mobile"
   mkdir "$stage/image"
   CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w" -o "$stage/image/taf" ./web
   cp etc/etc.toml deploy/image/Dockerfile "$stage/image/"
@@ -27,6 +29,8 @@
   shasum -a 256 bin/taf-server.tar.gz
 )
 ```
+
+Web 构建时使用 Node.js 22.12+，在全新的导出目录为大于 100 KiB 的 PNG 生成 WebP 副本。保留原图和分辨率，使用有损颜色压缩及无损透明通道。Nginx 根据浏览器能力选择文件，副本不存在时返回原图。不要把旧版本的 WebP 文件留在新目录中。调试深渊加载时检查两段进度、实际出招和图片响应的 Content-Type。
 
 ## 更新已有部署
 
